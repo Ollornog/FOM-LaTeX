@@ -2,7 +2,7 @@
 id: T-3
 type: Task
 title: List of court decisions and other sources (Rechtsprechungs- und Quellenverzeichnis)
-status: offen
+status: erledigt
 milestone: M-2
 points: 3
 tags: [citations]
