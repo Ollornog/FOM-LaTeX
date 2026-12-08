@@ -42,11 +42,15 @@
 %                                                        (T-5, ADR-12)
 %   onlinestyle = full (default) | url                   Internet sources by URL
 %                                                        and access date (LF 2.6)
+%   legalsources = separate (default) | bibliography     court decisions and laws
+%                                                        in their own lists or in
+%                                                        the bibliography (LF 2.7)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
 \newcommand*\fom@language{german}
 \newcommand*\fom@onlinestyle{full}
+\newcommand*\fom@legalsources{separate}
 \newif\iffom@ibid
 \newif\iffom@itm
 \DeclareKeys[fom]{
@@ -62,6 +66,8 @@
   language.usage = load,
   onlinestyle.store = \fom@onlinestyle,
   onlinestyle.usage = load,
+  legalsources.store = \fom@legalsources,
+  legalsources.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -107,6 +113,12 @@
   \Ifstr{\fom@citestyle}{ieee}
     {\ClassWarningNoLine{fom-latex}{onlinestyle=url has no effect with citestyle=ieee}}
     {\fom@onlineurltrue}}{}
+% Court decisions and laws in the Rechtsprechungs- and Quellenverzeichnis (LF
+% 2.7, ADR-7) or, as some supervisors want, in the bibliography (T-14,
+% ADR-13). IEEE and guide=itm have one list either way.
+\fom@checkoption{legalsources}{\fom@legalsources}{separate,bibliography}{separate}
+\newif\iffom@legalbib
+\Ifstr{\fom@legalsources}{bibliography}{\fom@legalbibtrue}{}
 % Strings in the language of the paper (ADR-12).
 \input{fom-strings.def}
 

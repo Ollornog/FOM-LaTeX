@@ -123,7 +123,8 @@ Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
 ```
 
 `keywords = {source}` verschiebt einen Eintrag ins Quellenverzeichnis, `keywords = {literature}`
-hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis.
+hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis. Urteile und Gesetze für die ganze
+Arbeit im Literaturverzeichnis: `legalsources=bibliography` in `\documentclass`.
 
 ## Formeln
 

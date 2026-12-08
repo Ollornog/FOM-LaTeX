@@ -122,7 +122,8 @@ Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
 ```
 
 `keywords = {source}` moves any entry to the Quellenverzeichnis, `keywords = {literature}` keeps
-one in the bibliography. IEEE and `guide=itm`: one list.
+one in the bibliography. IEEE and `guide=itm`: one list. Court decisions and laws in the
+bibliography for the whole paper: `legalsources=bibliography` in `\documentclass`.
 
 ## Formulas
 

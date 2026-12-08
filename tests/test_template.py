@@ -688,6 +688,34 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Zentralarchiv" not in kqt and "Beispiel, Anna" in kqt and "Beispiel, Anna" not in klt,
             f"{kqt[:200]} || {klt[:200]}")
 
+    # Court decisions and laws in the bibliography (legalsources=bibliography, T-14, ADR-13): sorted with the
+    # literature by court or title, no Rechtsprechungsverzeichnis; standards, interviews and archives stay in
+    # the Quellenverzeichnis. The default (separate lists, ADR-7) is checked above.
+    lb_dirs = {n: variant(work, f"legalbib-{n}", **{"citestyle=chicago": f"citestyle={n}, legalsources=bibliography"})
+               for n in ("chicago", "harvard")}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        lb_res = dict(zip(lb_dirs, pool.map(lambda d: build(d, "thesis.tex"), lb_dirs.values())))
+    for n, d in lb_dirs.items():
+        lpdf = d / "thesis.pdf"
+        ok = lb_res[n].returncode == 0
+        llog = (d / "thesis.log").read_text(encoding="utf-8", errors="replace") if ok else ""
+        ltoc = flat(page_text(lpdf, 2) + page_text(lpdf, 3)) if ok else ""
+        pl = find_page(lpdf, "Literaturverzeichnis Autor") if ok else 0
+        pq = find_page(lpdf, "Quellenverzeichnis DIN", pl) if pl else 0
+        lbib = flat(" ".join(page_text(lpdf, p) for p in range(pl, pq))) if pl and pq else ""
+        lsrc = flat(page_text(lpdf, pq)) if pq else ""
+        r.check(f"legalsources=bibliography {n}: builds without warnings, no Rechtsprechungsverzeichnis, "
+                "Quellenverzeichnis stays", ok and not warnings_of(llog) and "Rechtsprechungsverzeichnis" not in ltoc
+                and "Quellenverzeichnis" in ltoc, lb_res[n].stdout[-300:] + " | ".join(warnings_of(llog)[:3]))
+        r.check(f"legalsources=bibliography {n}: court decision and law in the bibliography, alphabetical "
+                "(Beispiel, BVerfG, Gesetz, Herausgeber)",
+                re.search(r"Beispiel, Anna.*BVerfG, Beschl\. v\. 01\.03\.1979, 1 BvR 532/77, BVerfGE 50, 290–381 = "
+                          r"DB 32 \(1979\), S\. 593–605 Gesetz über Urheberrechte .*\(UrhG\) vom 09\.09\.1965 .* "
+                          r"Herausgeber, Heinz", lbib) is not None, lbib[:600])
+        r.check(f"legalsources=bibliography {n}: the law is not in the Quellenverzeichnis, the standard, archive "
+                "and interview are", "UrhG" not in lsrc and all(s in lsrc for s in ("DIN 16511", "Zentralarchiv", "Zünd")),
+                lsrc[:300])
+
     # Title page PDF from the Online-Campus (LF 2.1): a one-page PDF built here stands in for it
     tp = variant(work, "titlepdf", **{"% \\titlepagepdf{titelblatt.pdf}": "\\titlepagepdf{titelblatt.pdf}"})
     (tp / "titelblatt.tex").write_text("\\documentclass{article}\\pagestyle{empty}\\begin{document}"
