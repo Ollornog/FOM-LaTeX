@@ -56,6 +56,12 @@ your own computer.
 clause right after the title page without page number, back matter in the order bibliography, AI
 tools, appendix, declaration last without page number.
 
+Optional parts of the ITM guide (ITM 2.1, 5.1, 5.9), each with its list only if used: algorithms
+(`\begin{algorithm}` with `\caption` and a `lstlisting` in the style `pseudocode`), source code
+(`\begin{lstlisting}[language=Java, caption={…}]`) and a glossary (`\addglossaryterm{Term}{Explanation}`
+in `glossary.tex`). `\IfGuideITM{…}{…}` includes them only with `guide=itm`, as `thesis.tex` shows
+([ADR-8](backlog/ADR-8-itm-lists-packages.md)).
+
 ## Citing
 
 The commands are the same in every style:
@@ -110,6 +116,7 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Declaration of authorship (optional, confirmed in the Online-Campus) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Confidentiality clause | LF 1.3, ITM 7.2 | `\confidential` |
+| Algorithms "Algorithmus 1: …" with numbered lines, source code "Quelltext 1: …" in a fixed-width font, their lists after the list of tables; glossary after the appendix | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
 | Seminar: number of words on the title page | Muster Seminararbeit | `\wordsontitle` |
 | Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
 
@@ -126,6 +133,8 @@ Where the guides leave a value open or contradict each other, the template choos
 - Bibliography ragged right (long URLs); the text is justified.
 - ITM 5.2.2 mentions "Arial 11 pt" as an example; the template uses Times New Roman 12 pt like LF.
 - Math in TeX Gyre Termes Math, a Times-like font.
+- Glossary (ITM): ITM 2.1 puts it after the appendix, ITM 5.1 also among the front matter lists; the
+  template follows 2.1 ([ADR-8](backlog/ADR-8-itm-lists-packages.md)).
 - "2facher Zeilenabstand" around formulas (LF 2.5): 27.6 bp between the lines of a formula and
   33.6 bp to the text before and after, measured against the guide's examples
   ([ADR-6](backlog/ADR-6-formula-spacing.md)).

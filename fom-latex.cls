@@ -78,6 +78,8 @@
 \fom@checkoption{citestyle}{\fom@citestyle}{chicago,harvard,ieee}{chicago}
 \fom@checkoption{guide}{\fom@guide}{general,itm}{general}
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
+% \IfGuideITM{<itm>}{<general>}: for parts that only one guide asks for.
+\newcommand\IfGuideITM[2]{\iffom@itm#1\else#2\fi}
 
 % --------------------------------------------------------------- packages --
 \RequirePackage{fontspec}
@@ -336,6 +338,8 @@
 % "(1)", "(1a)"; captioned "Formel 1:" with a source; list of formulas and
 % symbols. See fom-formulas.def.
 \input{fom-formulas.def}
+% Glossary, algorithms and source code (ITM 2.1, 5.1, 5.9): fom-lists.def.
+\input{fom-lists.def}
 
 % ------------------------------------------------------------- citations --
 % The citation style module: fom-cite-chicago.def (default), -harvard, -ieee.
@@ -538,7 +542,8 @@
 \AddToHook{cmd/listoftables/before}{\clearpage}
 
 % \makefrontmatter: contents, lists of figures and tables (only if present),
-% list of abbreviations (only if abbreviations are declared), list of
+% lists of algorithms and source code (only if present, ITM 5.9), list of
+% abbreviations (only if abbreviations are declared), list of
 % formulas and symbols (only if present, LF 1.1, 2.5), and with
 % guide=general the confidentiality clause (LF 1.1, 1.3).
 \newcommand*\fom@totalfigures{0}
@@ -548,7 +553,8 @@
   \tableofcontents
   \ifnum\fom@totalfigures>0 \listoffigures\fi
   \ifnum\fom@totaltables>0 \listoftables\fi
-  \iffom@hasabbreviations\clearpage\printacronyms\fi
+  \fom@printcodelists
+  \iffom@hasabbreviations\clearpage\printacronyms[exclude=glossary]\fi
   \fom@printformulas
   \iffom@itm\else\iffom@confidential\fom@printconfidentiality\fi\fi
 }
@@ -604,6 +610,8 @@
 % \makebackmatter: order of the parts after the text.
 % guide=general (LF 1.1): appendix, bibliography, AI tools list.
 % guide=itm (ITM 2.1): bibliography, AI tools list, appendix.
+% The glossary, if any, comes last (ITM 2.1: "gegebenenfalls Glossar" after
+% the appendix; LF has no glossary).
 % Page numbers continue Arabic (Word, Muster Seminararbeit). The number of
 % the last page of the text goes to the .aux file for the scope check.
 \newcommand*\fom@textpages[1]{}
@@ -616,6 +624,7 @@
   \fom@printbibliography
   \fom@printaitools
   \iffom@itm\fom@printappendix\fi
+  \fom@printglossary
 }
 
 % ---------------------------------------------- declaration of authorship --

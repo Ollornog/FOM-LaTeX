@@ -1,0 +1,132 @@
+% fom-lists.def
+% Optional parts of the ITM guide (ITM 2.1, 5.1, 5.9): glossary, list of
+% algorithms, list of source code. Loaded by fom-latex.cls; each part and
+% its list appear only if it is used. Packages: acro (already loaded for the
+% abbreviations) and listings; neither needs an external tool or
+% -shell-escape, so the template builds on Overleaf as it is (ADR-8).
+
+\RequirePackage{listings}
+
+% -------------------------------------------------------------- glossary --
+% ITM 5.1: "Glossar - dieses Begriffsverzeichnis sollte wesentliche Begriffe
+% zusammenstellen und erläutern". \addglossaryterm[<sort key>]{<term>}{<explanation>}
+% in the preamble (glossary.tex). Sorted alphabetically by acro; a term
+% starting with an umlaut gets a sort key: \addglossaryterm[Aenderung]{Änderung}{...}.
+% Position: last part of the back matter (ITM 2.1: after the appendix).
+\newcounter{fomglossary}
+\newif\iffom@hasglossary
+\NewDocumentCommand\addglossaryterm{O{} m +m}{%
+  \global\fom@hasglossarytrue
+  \stepcounter{fomglossary}%
+  \edef\fom@tmp{fomglossary\arabic{fomglossary}}%
+  \ifx\relax#1\relax
+    \expandafter\fom@DeclareAcronym\expandafter{\fom@tmp}{short={#2}, long={#3}, tag=glossary}%
+  \else
+    \expandafter\fom@DeclareAcronym\expandafter{\fom@tmp}{short={#2}, long={#3}, tag=glossary,
+      sort={#1}}%
+  \fi}
+\ExplSyntaxOn
+\NewAcroTemplate[list]{fomglossary}
+  {
+    \acroheading
+    \acropreamble
+    \par
+    \interlinepenalty = 10000 \relax
+    \acronymsmapF
+      {
+        \noindent \hangindent = 1cm \relax
+        \textbf { \acrowrite{short} } : \nobreakspace \acrowrite{list} \par
+      }
+      { \AcroRerun }
+  }
+\ExplSyntaxOff
+\newcommand\fom@printglossary{%
+  \iffom@hasglossary
+    \clearpage
+    \begingroup
+    \fom@nocounthere\fom@font{12}{13.8}\setlength{\parskip}{6bp}%
+    \printacronyms[include=glossary, template=fomglossary, heading=addchap, name=Glossar]%
+    \endgroup
+  \fi}
+
+% ------------------------------------------------------------ algorithms --
+% ITM 5.9.1: pseudocode with a title, numbered "Algorithmus 1: Title", lines
+% numbered, a list of algorithms in the front matter. Placed exactly here,
+% caption above and left-aligned (ITM example):
+%   \begin{algorithm}
+%     \caption{Euklidischer Algorithmus (Pseudocode)}\label{alg:euklid}
+%     \begin{lstlisting}[style=pseudocode]
+%   Euklid(a, b)
+%     ...
+%     \end{lstlisting}
+%   \end{algorithm}
+\DeclareNewTOC[
+  type=algorithm,
+  types=algorithms,
+  float,
+  floattype=4,
+  name=Algorithmus,
+  listname={Algorithmenverzeichnis},
+]{loa}
+\floatplacement{algorithm}{H}
+\DeclareCaptionListFormat{fomalgorithm}{Algorithmus~#2:}
+\captionsetup[algorithm]{listformat=fomalgorithm, position=above, justification=raggedright}
+\AddToHook{env/algorithm/begin}{\fom@nocounthere\raggedright}
+\lstdefinestyle{pseudocode}{
+  basicstyle=\fom@font{12}{13.8},
+  numberstyle=\fom@font{10}{13.8}, numbersep=0.5cm, xleftmargin=1cm,
+  columns=fullflexible, keepspaces=true, mathescape=true, extendedchars=true,
+  aboveskip=6bp, belowskip=0pt,
+}
+
+% ----------------------------------------------------------- source code --
+% ITM 5.9.2: a fixed-width font, line numbers, a title above, a list of
+% source code in the front matter (numbers=left also numbers the pseudocode;
+% listings are not counted as words). listings, not minted: minted needs
+% -shell-escape and Pygments. Long code breaks across pages:
+%   \begin{lstlisting}[language=Java, caption={Euklid (Java)}, label=lst:euklid]
+%   ...
+%   \end{lstlisting}
+\renewcommand*\lstlistingname{Quelltext}
+\renewcommand*\lstlistlistingname{Quelltextverzeichnis}
+\lstset{
+  basicstyle=\fom@font{10}{12}\ttfamily,
+  numbers=left, numberstyle=\fom@font{8}{12}\ttfamily, numbersep=0.4cm, xleftmargin=1cm,
+  columns=fullflexible, keepspaces=true, extendedchars=true,
+  breaklines=true, showstringspaces=false, tabsize=4,
+  captionpos=t, numberbychapter=false,
+  aboveskip=6bp, belowskip=6bp,
+}
+\DeclareCaptionListFormat{fomlisting}{Quelltext~#2:}
+\captionsetup[lstlisting]{listformat=fomlisting, position=above, justification=raggedright}
+
+% ----------------------------------------------------------------- lists --
+% Front matter, after the list of tables (order of the ITM's own front
+% matter: figures, tables, algorithms), each only if present.
+\newcommand*\fom@totalalgorithms{0}
+\newcommand*\fom@totallistings{0}
+\AtBeginDocument{%
+  \sbox\z@{Algorithmus~\fom@totalalgorithms:\ }%
+  \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
+    linefill=\TOCLineLeaderFill]{tocline}{algorithm}%
+}
+\newcommand\fom@printcodelists{%
+  \ifnum\fom@totalalgorithms>0
+    \clearpage
+    \addchap{Algorithmenverzeichnis}%
+    {\interlinepenalty=10000\relax\listoftoc*{loa}}%
+  \fi
+  \ifnum\fom@totallistings>0
+    \clearpage
+    \addchap{Quelltextverzeichnis}%
+    % here, not at \begin{document}: listings defines its entry there late
+    % (2.3em wide), the title would run into "Quelltext 1:"
+    \sbox\z@{Quelltext~\fom@totallistings:\ }%
+    \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
+      linefill=\TOCLineLeaderFill]{tocline}{lstlisting}%
+    {\interlinepenalty=10000\relax\@starttoc{lol}}%
+  \fi}
+\AtEndDocument{%
+  \immediate\write\@auxout{%
+    \string\gdef\string\fom@totalalgorithms{\the\value{algorithm}}^^J%
+    \string\gdef\string\fom@totallistings{\the\value{lstlisting}}}}

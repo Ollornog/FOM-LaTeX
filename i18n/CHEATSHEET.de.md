@@ -132,6 +132,33 @@ Formel- und Symbolverzeichnis stehen in `symbols.tex`:
 \addsymbol{$C_0$}{Kapitalwert}
 ```
 
+## Algorithmen, Quelltexte, Glossar (ITM)
+
+ITM 5.9 und 5.1; die Verzeichnisse erscheinen nur bei Verwendung.
+
+```latex
+\begin{algorithm}
+  \caption{Euklidischer Algorithmus (Pseudocode)}\label{alg:euklid}
+  \begin{lstlisting}[style=pseudocode]
+Euklid(a, b)
+  solange b $\neq$ 0
+  ...
+\end{lstlisting}
+\end{algorithm}
+
+\begin{lstlisting}[language=Java, caption={Euklidischer Algorithmus (Java)}, label=lst:euklid]
+static int ggt(int a, int b) { ... }
+\end{lstlisting}
+```
+
+`\end{lstlisting}` an den Zeilenanfang schreiben, sonst werden die Leerzeichen davor eine leere
+nummerierte Zeile. Glossarbegriffe stehen in `glossary.tex`:
+
+```latex
+\addglossaryterm{Cloud-Computing}{Bereitstellung von Rechenleistung über das Internet.}
+\addglossaryterm[Aenderungsmanagement]{Änderungsmanagement}{…}  % Sortierschlüssel bei Umlaut
+```
+
 ## KI-Hilfsmittel
 
 ```latex
