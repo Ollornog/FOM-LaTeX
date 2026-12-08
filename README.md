@@ -79,6 +79,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
 | `language` | `german` (default), `english` | English headings, title pages and citation words for a paper in English (after agreement with the supervisor) |
 | `onlinestyle` | `full` (default), `url` | Internet sources by URL and access date only, the variant of LF 2.6 (not with IEEE) |
+| `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography |
 
 **Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`
@@ -136,7 +137,10 @@ footnote mark stands before the full stop if the citation refers to the sentence
 Rechtsprechungsverzeichnis, laws (`@legislation`), standards (`@standard`), patents, interviews,
 archives and company documents (`@misc`) to a Quellenverzeichnis, both after the bibliography.
 `keywords = {source}` or `keywords = {literature}` moves an entry. IEEE and `guide=itm` keep one
-list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)). Examples in `references.bib`.
+list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)). Examples in `references.bib`. If the
+supervisor wants court decisions and laws in the bibliography, `legalsources=bibliography` puts them
+there, sorted by court or title; the other sources stay in the Quellenverzeichnis
+([ADR-13](backlog/ADR-13-legal-sources-in-the-bibliography.md)).
 
 **Internet sources by URL only (LF 2.6):** the guide allows a variant that names an Internet source
 by its address and the access date only. `onlinestyle=url` sets it in every citation and in the

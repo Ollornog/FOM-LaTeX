@@ -14,6 +14,9 @@ All notable changes are listed here. The format follows
   address without "https://" and "www." (LF Anhang 12). English: "accessed 2024-01-15". The full
   entry stays the default; with IEEE the option has no effect and warns. `scripts/check-thesis.sh`
   asks for no keyword of such an entry.
+- Court decisions and laws optionally in the bibliography (`legalsources=bibliography`, T-14,
+  ADR-13), sorted with the literature by court or title; no Rechtsprechungsverzeichnis then, the
+  other sources stay in the Quellenverzeichnis. The separate lists stay the default (ADR-7).
 
 ### Changed
 

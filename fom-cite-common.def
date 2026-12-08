@@ -243,13 +243,30 @@
 % guide=itm one list (ITM 6.3).
 \newcommand*\fom@sourcetypes{,standard,patent,legislation,legal,misc,letter,audio,video,music,movie,%
   performance,image,dataset,software,}
+% legalsources=bibliography (T-14, ADR-13): court decisions (jurisdiction)
+% and laws (legislation, legal) in the bibliography, sorted by court or title
+% like the other entries; the keywords still move an entry.
+\iffom@legalbib
+  \renewcommand*\fom@sourcetypes{,standard,patent,misc,letter,audio,video,music,movie,%
+    performance,image,dataset,software,}
+  \DeclareSourcemap{
+    \maps[datatype=bibtex]{
+      \map{
+        \pertype{jurisdiction}
+        \step[fieldsource=institution, final]
+        \step[fieldset=sortkey, origfieldval]
+      }
+    }
+  }
+\fi
 \newcommand*\fom@ifsource[2]{%
   \ifkeyword{literature}{#2}{\ifkeyword{source}{#1}{%
     \edef\fom@tmp{\noexpand\in@{,\thefield{entrytype},}{\fom@sourcetypes}}\fom@tmp
     \ifin@#1\else#2\fi}}}
 \defbibcheck{fom:source}{\fom@ifsource{}{\skipentry}}
 \defbibcheck{fom:literature}{%
-  \ifboolexpr{test {\ifentrytype{online}} or test {\ifentrytype{jurisdiction}}}
+  \ifboolexpr{test {\ifentrytype{online}}
+               or (test {\ifentrytype{jurisdiction}} and not bool {fom@legalbib})}
     {\skipentry}
     {\fom@ifsource{\skipentry}{}}}
 \defbibcheck{fom:online}{%
@@ -259,7 +276,7 @@
 \newif\iffom@hascourt
 \newif\iffom@hassource
 \AtEveryCitekey{%
-  \ifentrytype{jurisdiction}
+  \ifboolexpr{test {\ifentrytype{jurisdiction}} and not bool {fom@legalbib}}
     {\global\fom@hascourttrue}
     {\fom@ifsource
        {\global\fom@hassourcetrue}
