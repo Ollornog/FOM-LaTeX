@@ -128,7 +128,7 @@ Arbeit im Literaturverzeichnis: `legalsources=bibliography` in `\documentclass`.
 
 ## Formeln
 
-LF 2.5: vom Text abgesetzt, 1 cm eingerückt, nummeriert, beschriftet „Formel 1: …“ mit Quelle.
+LF 2.5: vom Text abgesetzt, 1 cm eingerückt (mit `guide=itm` zentriert, ITM 5.8), nummeriert, beschriftet „Formel 1: …“ mit Quelle.
 Eine Umformung behält die Nummer und bekommt einen Buchstaben, „(1a)“. Keine Leerzeile vor oder
 nach einer Formel. Die Formel endet mit einem Punkt; Gleichheitszeichen mit `&=` untereinander.
 

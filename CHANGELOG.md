@@ -38,6 +38,9 @@ All notable changes are listed here. The format follows
 - README: the template keeps its own title page; `\titlepagepdf` is the fallback when a supervisor
   asks for the title page of the Online-Campus. Being unofficial, the template promises no acceptance
   (T-1).
+- `guide=itm`: formulas are centred with the number at the right margin, as in every example of
+  ITM 5.8, which has no rule on the indent (T-16, ADR-6). The general guide keeps the 1 cm indent
+  of LF 2.5.
 
 ## [0.2.0] - 2026-12-08
 

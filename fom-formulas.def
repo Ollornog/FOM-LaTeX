@@ -8,7 +8,8 @@
 %     baseline to baseline), and the text line before and after a formula is
 %     27.6 bp + 6 bp (the space after a paragraph, LF 1.2 (2a)) = 33.6 bp
 %     away from the formula line (ADR-6);
-%   - indented by 1 cm (fleqn, \mathindent);
+%   - indented by 1 cm (fleqn, \mathindent); with guide=itm centred, as in
+%     all examples of ITM 5.8, which has no rule on the indent (ADR-6);
 %   - numbered through the work in round brackets at the end of the last line,
 %     "(1)"; transformations and derivations add a letter, "(1a)", "(1b)";
 %   - captioned "Formel 1: Title" (bold, LF 1.2 (8)) and sourced like figures:
@@ -17,8 +18,9 @@
 %     of abbreviations (LF 1.1, 2.5): \addsymbol{$C_0$}{Kapitalwert}.
 
 % ------------------------------------------------------------- spacing --
-% Indent 1 cm (LF 2.5); the number at the right margin.
-\setlength{\mathindent}{1cm}
+% Indent 1 cm (LF 2.5); the number at the right margin. guide=itm: centred
+% (amsmath without fleqn, fom-latex.cls).
+\iffom@itm\else\setlength{\mathindent}{1cm}\fi
 \counterwithout{equation}{chapter}
 % Text line to formula line: \baselineskip (20.7 bp) + 12.9 bp = 33.6 bp.
 % Lines of an aligned formula: \baselineskip + \jot = 20.7 + 6.9 = 27.6 bp.
