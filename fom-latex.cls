@@ -33,7 +33,8 @@
 
 % ---------------------------------------------------------------- options --
 %   type      = seminar | bachelor (default) | master    title page and scope
-%   citestyle = chicago (default) | harvard | ieee       LF 3.2, ITM 6.2
+%   citestyle = chicago (default) | chicago-short | harvard | ieee
+%                                                        LF 3.2, ITM 6.2
 %   guide     = general (default) | itm                  which guideline
 %   ibid      = true | false (default)                   "Ebd." (LF 3.2)
 \newcommand*\fom@type{bachelor}
@@ -75,7 +76,7 @@
   \Ifstr{\fom@ok}{1}{}{\ClassError{fom-latex}{Unknown value `#2' for option #1}{%
     Allowed values: #3}\edef#2{#4}}}
 \fom@checkoption{type}{\fom@type}{seminar,bachelor,master}{bachelor}
-\fom@checkoption{citestyle}{\fom@citestyle}{chicago,harvard,ieee}{chicago}
+\fom@checkoption{citestyle}{\fom@citestyle}{chicago,chicago-short,harvard,ieee}{chicago}
 \fom@checkoption{guide}{\fom@guide}{general,itm}{general}
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
 % \IfGuideITM{<itm>}{<general>}: for parts that only one guide asks for.
@@ -144,14 +145,17 @@
 
 % Page (LF 1.2 (9), ITM 5.2.1, Word): A4, top 4 cm, bottom 2 cm, left 4 cm,
 % right 2 cm; header 2 cm from the top edge (Word: the top of the header
-% line), no footer. headsep is measured (tests/test_template.py): it puts the
-% baseline of the page number at 2 cm + 10.69 bp, the ascent of Times New Roman
-% 12 pt with which Word places the first line of the header.
+% line), no footer. Word puts the first baseline of the header and of the text
+% 11.34 bp below the edge of its area: the ascent (10.69 bp) and the line gap
+% (0.51 bp) of Times New Roman 12 pt, measured in the guide's own PDF (LF
+% Anhang 12) and in the Muster Seminararbeit (ADR-9). headsep and topskip
+% reproduce it (tests/test_template.py).
 \geometry{
   a4paper,
   left=4cm, right=2cm, top=4cm, bottom=2cm,
-  headheight=21pt, headsep=46.01bp, footskip=28pt,
+  headheight=21pt, headsep=45.36bp, footskip=28pt,
 }
+\setlength{\topskip}{11.34bp}
 % The footer is empty; the bottom margin of 2 cm holds no text.
 
 % Page numbers (LF 1.2 (10), ITM 5.1, Word): in the header, centred over the
@@ -205,13 +209,22 @@
 
 % Table of contents (Word "Verzeichnis 1-4", LF 2.2): 12 pt, 1.5 lines,
 % 5 pt between entries, indented by level (LF Anhang 2, "Abstufungsprinzip"),
-% dot leaders, page numbers; no bold.
+% dot leaders, page numbers; no bold. The leader is a row of full stops
+% without gaps (3 bp apart), as Word draws it (LF, Muster Seminararbeit).
+\renewcommand*\@dotsep{0}
 \DeclareTOCStyleEntries[
   beforeskip=5bp,
   entryformat=\normalfont,
   pagenumberformat=\normalfont,
   linefill=\TOCLineLeaderFill,
 ]{tocline}{chapter,section,subsection,subsubsection}
+
+% Single-spaced lists after a heading (bibliography, AI tools, glossary): Word
+% puts the extra space of a 1.5-line paragraph below its line, so the first
+% single-spaced line starts 20.7 + 6 bp below the heading's baseline (LF Anhang
+% 12, Muster Seminararbeit); TeX's \baselineskip of the list would give
+% 13.8 + 6 bp. The difference, 6.9 bp, is added after the heading (ADR-9).
+\newcommand*\fom@singleafterheading{\vspace{6.9bp}}
 
 % Lists of figures and tables (Word "Abbildungsverzeichnis", LF 2.3):
 % "Abbildung 1: Title ........ 8", 1.5 lines, no space between entries.
@@ -342,7 +355,8 @@
 \input{fom-lists.def}
 
 % ------------------------------------------------------------- citations --
-% The citation style module: fom-cite-chicago.def (default), -harvard, -ieee.
+% The citation style module: fom-cite-chicago.def (default), -chicago-short,
+% -harvard, -ieee.
 % It loads biblatex and defines \citecf, \citeq, \citesee and \sourcecite.
 \input{fom-cite-\fom@citestyle.def}
 % Laws are cited in the text, not in a footnote (LF 2.7): \citelaw[§~433
@@ -440,26 +454,35 @@
   \fi}
 
 % Title page of a seminar paper (LF Anhang 3, Muster Seminararbeit):
-% left-aligned block, the lines naming the university, programme, semester,
-% kind of work and title bold.
+% left-aligned, the lines naming the university, programme, semester, kind of
+% work and title bold. The lines sit on the grid of empty Word paragraphs
+% (1.5 lines + 6 pt = 26.7 bp) as in LF Anhang 3: the university in the first
+% line of the text area, the study centre right below it (Muster), then one
+% empty line, the programme, two empty lines, the semester, four, the kind of
+% work, two, the title, two, the details line by line (ADR-9). The logo stands
+% in the top margin, so that it does not move the grid.
+\newcommand*\fom@titleemptylines[1]{\vspace{\dimexpr 26.7bp*#1\relax}}
+\newcommand\fom@logoinmargin{%
+  \ifx\fom@logo\@empty\else
+    \hfill\smash{\raisebox{\dimexpr\topskip+1.2cm\relax}{\fom@logoblock}}%
+  \fi}
 \newcommand\fom@seminartitle{%
   \begingroup
   \fom@nocounthere
   \fom@font{12}{20.7}\raggedright
-  \hfill\fom@logoblock\par
-  \vspace*{1.5cm}%
-  \textbf{FOM Hochschule für Oekonomie \& Management}\par
+  \textbf{FOM Hochschule für Oekonomie \& Management}\fom@logoinmargin\par
   \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
-  \vspace{1cm}%
+  \fom@titleemptylines{1}%
   \ifx\fom@programme\@empty\else
     \textbf{Berufsbegleitender Studiengang zum \fom@programme}\par\fi
-  \vspace{1cm}%
+  \fom@titleemptylines{2}%
   \ifx\fom@semester\@empty\else\textbf{\fom@semester}\par\fi
-  \vspace{2.5cm}%
+  \fom@titleemptylines{4}%
   \textbf{\fom@kind\ifx\fom@module\@empty\else\ in \fom@module\fi}\par
-  \vspace{1cm}%
+  \fom@titleemptylines{2}%
   \textbf{\fom@title}\par
-  \vspace{1.5cm}%
+  \fom@titleemptylines{2}%
+  \vspace{6bp}\setlength{\parskip}{0pt}% details: lines without 6 pt between (LF Anhang 3)
   \ifx\fom@supervisor\@empty\else Betreuer/-in: \fom@supervisor\par\fi
   Autor/-in: \fom@author\par
   \ifx\fom@studentid\@empty\else Matrikelnummer: \fom@studentid\par\fi
@@ -614,6 +637,7 @@
   \ifx\fom@aitools\@empty\else
     \clearpage
     \iffom@itm\addchap{KI-Verzeichnis}\else\addchap{KI-Hilfsmittelverzeichnis}\fi
+    \fom@singleafterheading
     {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%
   \fi}
 

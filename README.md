@@ -50,7 +50,7 @@ your own computer.
 | Option | Values | Effect |
 |---|---|---|
 | `type` | `seminar`, `bachelor` (default), `master` | title page (LF Anhang 3 or 4), degree, scope check |
-| `citestyle` | `chicago` (default), `harvard`, `ieee` | citation style (LF 3.2; IEEE: ITM 6.2) |
+| `citestyle` | `chicago` (default), `chicago-short`, `harvard`, `ieee` | citation style (LF 3.2; short footnotes without keyword: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
 
@@ -80,7 +80,14 @@ The commands are the same in every style:
 | `\citelaw[§~16]{urhg}` (law, in the text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 In the Chicago style the citation follows the full stop (`Text.\citecf{key}`), in Harvard and
-IEEE it precedes it (`Text \citecf{key}.`). Page numbers: `S.~45\psq` gives "S. 45 f.",
+IEEE it precedes it (`Text \citecf{key}.`).
+
+**Short footnotes (ITM):** `citestyle=chicago-short` cites author, year and page in the footnote, as
+the guide of the faculties IT Management and Engineering describes it (ITM 6.2.1): "¹ Vgl.
+Mustermann/Zweitautor, 2019, S. 438." Names are separated by a slash, from four authors
+"Beispiel et al."; the bibliography has no keyword, "Mustermann, Daniel (2019): …". Under ITM the
+footnote mark stands before the full stop if the citation refers to the sentence (ITM 6.2):
+`Text\citecf[S.~438]{key}.` ([ADR-10](backlog/ADR-10-chicago-short.md)) Page numbers: `S.~45\psq` gives "S. 45 f.",
 `S.~45\psqq` "S. 45 ff.". More in the [cheat sheet](CHEATSHEET.md).
 
 **Court decisions, laws and other sources (LF 2.7):** entries of the type `@jurisdiction` go to a
@@ -109,17 +116,18 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Headings 12 pt bold, numbered "1", "1.1", number hanging 1.5 cm, 12 pt before, 6 pt after | LF 1.2 (2b), (8), Word | class |
 | Footnotes 10 pt, single, separated by a rule, left-aligned, numbered through | LF 1.2 (2c), (6), (7) | class |
 | Page number top centre; title page I without number, front matter Roman, text Arabic from 1 | LF 1.2 (10), Word | class |
+| Page number and first line of the text 11.34 bp below the edge of their area, dot leaders without gaps, as Word sets them | LF Anhang 12, Muster Seminararbeit, ADR-9 | class |
 | Order: title page, contents, lists of figures, tables, abbreviations, (formulas and symbols), (confidentiality), text, appendix, bibliography, (court decisions), (other sources), AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Captions bold above figures and tables, "Abbildung 1: …", source line below | LF 2.3, Word | `\source`, `\sourcecite` |
 | Formulas set off by a double line, indented 1 cm, numbered "(1)", "(1a)", caption "Formel 1: …" with source; list of formulas and symbols | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
-| Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately | LF 2.6 | `fom-cite-*.def` |
+| Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately; first entry 26.7 bp below the heading, 46.5 bp at a new initial letter | LF 2.6, Anhang 12, ADR-9 | `fom-cite-*.def` |
 | Court decisions in a Rechtsprechungsverzeichnis, laws, standards, interviews, archives in a Quellenverzeichnis; laws cited in the text | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Appendix parts "Anhang I: …" | LF 2.8 | `\addappendix` |
 | List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Declaration of authorship (optional, confirmed in the Online-Campus) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Confidentiality clause | LF 1.3, ITM 7.2 | `\confidential` |
 | Algorithms "Algorithmus 1: …" with numbered lines, source code "Quelltext 1: …" in a fixed-width font, their lists after the list of tables; glossary after the appendix | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
-| Seminar: number of words on the title page | Muster Seminararbeit | `\wordsontitle` |
+| Seminar: title page on the grid of empty lines of LF Anhang 3, logo in the top margin; number of words | LF Anhang 3, Muster Seminararbeit, ADR-9 | `\wordsontitle` |
 | Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
@@ -131,7 +139,12 @@ a figure, table or captioned formula without a source line, AI citations without
 Where the guides leave a value open or contradict each other, the template chooses and says so:
 
 - Bibliography: 6 pt between entries and one empty line more where the initial letter changes
-  (LF 2.6 says single spacing and shows wider gaps at a new letter).
+  (LF 2.6 says single spacing and shows wider gaps at a new letter; the distances are measured in LF
+  Anhang 12).
+- Compared with Word (Muster Seminararbeit, LF Anhang 12, [ADR-9](backlog/ADR-9-comparison-with-word.md)):
+  the remaining differences are below 0.5 mm (the last footnote line sits 1.4 bp lower). Word's word count includes the footnotes by default; the template counts the text only
+  (LF 1.2 (10)), so its number is lower. The Muster lists Internet sources by their URL only, a
+  variant LF 2.6 allows; the template uses the full entry (the variant is planned).
 - Bibliography ragged right (long URLs); the text is justified.
 - ITM 5.2.2 mentions "Arial 11 pt" as an example; the template uses Times New Roman 12 pt like LF.
 - Math in TeX Gyre Termes Math, a Times-like font.

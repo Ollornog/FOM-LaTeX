@@ -40,6 +40,13 @@ Zwei Quellen.\citecfs[S.~1]{autor_2012}[S.~2]{zeitschrift_2018}   % ¹ Vgl. Auto
 Chicago: Der Beleg steht nach dem Satzpunkt. Harvard und IEEE: vor dem Satzpunkt, nach einem
 Leerzeichen: `Text \citecf[S.~187]{theisen_2021}.`
 
+Kurze Fußnoten des ITM-Leitfadens (`citestyle=chicago-short`, ITM 6.2.1): Das Zeichen steht vor dem
+Satzpunkt, wenn sich der Beleg auf den Satz bezieht.
+
+```latex
+Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
+```
+
 ## Längere Zitate
 
 ```latex

@@ -1,0 +1,90 @@
+% fom-cite-chicago-short.def
+% Short footnote citation of the guide of the faculties IT Management and
+% Engineering (ITM 6.2.1: "unter Angabe des Autors, des Erscheinungsjahrs und
+% der Seite der Fundstelle"), selected with citestyle=chicago-short:
+% "Vgl. Mayer/Schulz, 2019, S. 9–10." - family names separated by a slash,
+% no keyword; from four authors "Carraro et al." (ITM 6.2.3). The
+% bibliography is that of the Harvard style, "Mayer, Daniel (2019): Title, ...".
+% The default chicago (LF 3.2, with the keyword) stays the style of the
+% general guide; this variant is for papers under the ITM guide (ADR-10).
+% Shared settings and their origin: fom-cite-common.def.
+
+\iffom@ibid
+  \def\fom@bibstyle{ext-authoryear-ibid}
+\else
+  \def\fom@bibstyle{ext-authoryear}
+\fi
+\RequirePackage[
+  backend=biber,
+  style=\fom@bibstyle,
+  maxcitenames=3,          % up to three names, from four "Carraro et al." (ITM 6.2.3)
+  mincitenames=1,
+  maxbibnames=999,
+  mergedate=false,
+  date=iso,
+  urldate=iso,
+  seconds=true,
+  innamebeforetitle,
+  dashed=false,
+  autocite=footnote,
+  useprefix=false,
+  uniquename=false,
+  uniquelist=false,
+  mincrossrefs=1,           % the edited volume is listed, too (LF 2.6)
+  sortcites=false,
+]{biblatex}
+
+\input{fom-cite-common.def}
+
+% Bibliography without the keyword, "Mayer, Daniel (2019): ..." (as harvard).
+\DeclareDelimFormat[bib,biblist]{nameyeardelim}{\addspace}
+\renewbibmacro*{date+extradate}{%
+  \printtext[parens]{%
+    \ifentrytype{online}
+      {\iffieldundef{year}
+         {\bibstring{nodate}}
+         {\printlabeldateextra}}%
+      {\printlabeldateextra}}}
+
+% Footnote: "Mayer/Schulz, 2019, S. 9–10", family names only, separated by
+% a slash; "o. J." for online sources without a date; "Ebd." with ibid.
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+\DeclareDelimFormat{nonameyeardelim}{\addcomma\space}
+\DeclareDelimFormat[cite,footcite,parencite,textcite]{multinamedelim}{\slash}
+\DeclareDelimFormat[cite,footcite,parencite,textcite]{finalnamedelim}{\slash}
+% Court decisions in full (LF 2.7), laws by their abbreviation.
+\renewbibmacro*{cite}{%
+  \ifboolexpr{test {\ifentrytype{jurisdiction}} or test {\ifentrytype{legislation}}}
+    {\printtext[bibhyperref]{%
+       \ifentrytype{jurisdiction}{\usebibmacro{fom:jurisdiction}}{\usebibmacro{fom:law}}}}
+    {\usebibmacro{fom:cite}}}
+\newbibmacro*{fom:cite}{%
+  \iffieldundef{shorthand}
+    {\ifthenelse{\ifciteibid\AND\NOT\iffirstonpage}
+       {\usebibmacro{cite:ibid}}
+       {\printtext[bibhyperref]{%
+          \ifnameundef{labelname}
+            {}
+            {\printnames{labelname}%
+             \setunit{\printdelim{nameyeardelim}}}%
+          \ifentrytype{online}
+            {\iffieldundef{year}
+               {\bibstring{nodate}}
+               {\printlabeldateextra}}
+            {\printlabeldateextra}}}}
+    {\usebibmacro{cite:shorthand}}}
+
+% Citation commands, the same as in fom-cite-chicago.def. The footnote mark
+% stands before the full stop if the citation refers to the sentence (ITM 6.2):
+% "Text\citecf[S.~9]{key}."
+\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[Vgl.][#1]{#2}}{\footcite[Vgl.][]{#2}}}
+\NewDocumentCommand\citeq{o m}{\IfValueTF{#1}{\footcite[][#1]{#2}}{\footcite[][]{#2}}}
+\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[S.~dazu][#1]{#2}}{\footcite[S.~dazu][]{#2}}}
+\NewDocumentCommand\citecfs{}{\footcites(Vgl.)()}
+
+\NewDocumentCommand\sourcecite{o o m}{%
+  \source{\IfValueTF{#2}{\cite[#1][#2]{#3}}{\IfValueTF{#1}{\cite[#1][]{#3}}{\cite{#3}}}}}
+
+% AI tools in the text (LF 1.6): a footnote without a bibliography entry.
+\newcommand\aicite[1]{\footnote{#1.}}
+\newcommand\aicitecf[1]{\footnote{Vgl. #1.}}

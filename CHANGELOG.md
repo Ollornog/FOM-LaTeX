@@ -8,10 +8,20 @@ All notable changes are listed here. The format follows
 
 ### Changed
 
+- Compared with Word (Muster Seminararbeit, Word template, LF Anhang 12, ADR-9): the page number and
+  the first line of the text sit 11.34 bp below the edge of their area as in Word (0.65 bp lower and
+  higher than before); dot leaders without gaps; bibliography, AI tools list and glossary start
+  26.7 bp below their heading; 46.5 bp between entries at a new initial letter; the seminar title
+  page follows the grid of empty lines of LF Anhang 3 (details line by line), the logo moves into the
+  top margin.
 - `@misc` entries are listed in the Quellenverzeichnis, no longer in the bibliography
   (`keywords = {literature}` keeps them there).
 
 ### Added
+
+- `citestyle=chicago-short` (ITM 6.2.1, ADR-10): footnotes with author, year and page,
+  "Vgl. Mustermann/Zweitautor, 2019, S. 438.", the bibliography without keyword. New module
+  `fom-cite-chicago-short.def`; `scripts/check-thesis.sh` reads the value and asks for no keyword.
 
 - Formulas (LF 2.5, ADR-6): environment `formula` with the caption "Formel 1: …" above and a source
   line below; the lines of a formula are numbered "(1)", "(1a)", "(1b)". Set off by a double line
@@ -35,9 +45,18 @@ All notable changes are listed here. The format follows
 - `nightly-repeat` workflow: the full suite twice a night on main (only after new commits), a flaky
   test turns it red; `ci.yml` can be called by it (`workflow_call`).
 
+### Fixed
+
+- The first entry of each bibliography list got the gap of a new initial letter whenever the text
+  cited anything (biblatex's global instance counter).
+
 ## [0.1.0] - 2026-12-08
 
 ### Added
+
+- `citestyle=chicago-short` (ITM 6.2.1, ADR-10): footnotes with author, year and page,
+  "Vgl. Mustermann/Zweitautor, 2019, S. 438.", the bibliography without keyword. New module
+  `fom-cite-chicago-short.def`; `scripts/check-thesis.sh` reads the value and asks for no keyword.
 
 - Class `fom-latex.cls` (LuaLaTeX, KOMA-Script) with the layout of the FOM guide of January 2024
   and the Word template "Formatvorlage Seminararbeiten": A4, margins 4/2/4/2 cm, Times New Roman

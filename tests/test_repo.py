@@ -35,7 +35,7 @@ REQUIRED = [
     "README.md", "i18n/README.de.md", "LICENSE", "CHANGELOG.md",
     "CONTRIBUTING.md", "i18n/CONTRIBUTING.de.md", "SECURITY.md", "i18n/SECURITY.de.md",
     "CODE_OF_CONDUCT.md", "i18n/CODE_OF_CONDUCT.de.md",
-    "NOTICE.md", "fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
+    "NOTICE.md", "fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def", "fom-cite-chicago-short.def",
     "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def", "symbols.tex",
     "fom-lists.def", "glossary.tex",
     "thesis.tex",

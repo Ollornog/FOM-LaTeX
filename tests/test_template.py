@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 r = Report("Template — build, layout and citations")
 
-TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
+TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def", "fom-cite-chicago-short.def",
                   "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def",
                   "fom-lists.def", "glossary.tex",
                   "thesis.tex",
@@ -150,9 +150,20 @@ with tempfile.TemporaryDirectory() as tmp:
     rights = [w[2] for w in body_words if w[1] < 600]
     r.check("justified text ends 2 cm from the right edge (LF 1.2 (3), (9))",
             bool(rights) and near(max(rights), RIGHT, 0.5), f"{max(rights) if rights else None}")
-    first = min(body_words, key=lambda w: w[1])
-    r.check("first line of a page at the top margin of 4 cm (LF 1.2 (9))",
-            near(first[1] + ASCENT_BOX_12, TOP + 12.38, 1.0), f"{first[1]:.2f}")
+    # Word puts the first baseline 11.34 bp below the top margin (ascent and line gap of Times New
+    # Roman 12 pt), measured in the guide's own PDF (LF Anhang 12) and the Muster Seminararbeit (ADR-9).
+    # Measured on a page that starts with body text (regular face: a sentence running on or a paragraph of
+    # the placeholder text), not with a heading or a caption in bold.
+    first = None
+    for _p in range(p_intro, page_count(thesis) + 1):
+        _ws = [w for w in words(thesis, _p) if w[1] > TOP - 10]
+        if _ws:
+            _top = min(_ws, key=lambda w: (round(w[1]), w[0]))
+            if _top[4][:1].islower() or _top[4].startswith("Platzhalter"):
+                first = _top
+                break
+    r.check("first baseline of a page 4 cm + 11.34 bp from the top edge, as in Word (LF 1.2 (9), ADR-9)",
+            first is not None and near(first[1] + ASCENT_BOX_12, TOP + 11.34, 0.3), f"{first}")
     # line pitch: 1.5 lines of Times New Roman 12 pt in Word = 20.7 bp
     pg = find_page(thesis, "Platzhaltertext. Ein längeres wörtliches Zitat")
     pgw = words(thesis, pg)
@@ -168,8 +179,8 @@ with tempfile.TemporaryDirectory() as tmp:
         x = (hd[0][0] + hd[0][2]) / 2
         r.check("page number centred over the text (Word: header, centred)",
                 near(x, (LEFT + RIGHT) / 2, 0.5), f"{x:.2f}")
-        r.check("page number in the header 2 cm from the top edge (Word)",
-                near(hd[0][1] + ASCENT_BOX_12, 2 * CM + 10.69, 0.3), f"{hd[0][1]:.2f}")
+        r.check("page number baseline 2 cm + 11.34 bp from the top edge, as in Word (ADR-9)",
+                near(hd[0][1] + ASCENT_BOX_12, 2 * CM + 11.34, 0.3), f"{hd[0][1]:.2f}")
     r.check("title page counts as I but shows no number (LF 1.2 (10))", not header(thesis, 1))
     r.check("table of contents on page II (LF 1.2 (10))", [w[4] for w in header(thesis, 2)] == ["II"]
             and "Inhaltsverzeichnis" in page_text(thesis, 2))
@@ -195,11 +206,13 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("contents list the appendix parts 'Anhang I: …' (LF 2.8)",
             "Anhang I: Fragebogen" in toc and "Anhang II: Interviewleitfaden" in toc)
     r.check("Internet sources are not in the contents (LF 2.6, footnote 45)", "Internetquellen" not in toc)
+    r.check("dot leaders without gaps, full stops 3 bp apart as in Word (LF, Muster Seminararbeit, ADR-9)",
+            re.search(r"\.{20,}", page_text(thesis, 2)) is not None, page_text(thesis, 2)[:120])
     r.check("general example without the ITM parts: no glossary, algorithms or source code lists",
             not any(s in toc for s in ("Glossar", "Algorithmenverzeichnis", "Quelltextverzeichnis")))
     lof = flat(page_text(thesis, find_page(thesis, "Abbildungsverzeichnis Abbildung 1")))
     r.check("list of figures 'Abbildung 1: Title … page' (LF 2.3)",
-            re.search(r"Abbildung 1: Beispielhafter Geschäftsprozess( \.)+ \d", lof) is not None, lof[:120])
+            re.search(r"Abbildung 1: Beispielhafter Geschäftsprozess ?\.{3,} \d", lof) is not None, lof[:120])
     abbr = flat(page_text(thesis, find_page(thesis, "Abkürzungsverzeichnis ERP")))
     r.check("list of abbreviations in two columns, alphabetical (LF 2.4)",
             "ERP Enterprise Resource Planning KI künstliche Intelligenz KMU" in abbr, abbr[:120])
@@ -288,6 +301,30 @@ with tempfile.TemporaryDirectory() as tmp:
     lines = sorted({round(w[1], 2) for w in lw if w[4] in ("Theisen,", "Erfolgreich")})
     r.check("bibliography: single line spacing, 13.8 bp (LF 2.6)",
             len(lines) == 2 and near(lines[1] - lines[0], 13.8, 0.05), f"{lines}")
+    # Distances measured in LF Anhang 12 (Word): the first entry 20.7 + 6 bp below the heading's baseline,
+    # 13.8 + 6 + 26.7 bp from the last line of A to the first line of B (ADR-9).
+    bw = words(thesis, p_lit)
+    first_entry = min((w for w in bw if w[1] > TOP and w[0] < LEFT + 1 and w[4] != "Literaturverzeichnis"),
+                      key=lambda w: w[1], default=None)
+    r.check("bibliography: first entry 26.7 bp below the heading, as in Word (LF Anhang 12, ADR-9)",
+            first_entry is not None and near(first_entry[1] + ASCENT_BOX_12, TOP + 11.34 + 26.7, 0.3),
+            f"{first_entry}")
+    b_word = next((w for w in bw if w[4] == "Beispiel," and near(w[0], LEFT, 0.5)), None)
+    above = max((w[1] for w in bw if b_word and w[1] < b_word[1] - 1 and w[1] > TOP), default=None)
+    r.check("bibliography: 6 + 26.7 bp more where the initial letter changes (LF 2.6, Anhang 12, ADR-9)",
+            b_word is not None and above is not None and near(b_word[1] - above, 13.8 + 32.7, 0.3),
+            f"{b_word} {above}")
+    p_net = find_page(thesis, "Internetquellen Beispielverein", p_lit)
+    nw = words(thesis, p_net) if p_net else []
+    n_head = next((w for w in nw if w[4] == "Internetquellen"), None)
+    n_first = next((w for w in nw if w[4] == "Beispielverein" and near(w[0], LEFT, 0.5)), None)
+    r.check("Internet sources: first entry 26.7 bp below their heading, no letter gap (LF Anhang 12, ADR-9)",
+            n_head is not None and n_first is not None and near(n_first[1] - n_head[1], 26.7, 0.6),
+            f"{n_head} {n_first}")
+    p_ai = find_page(thesis, "KI-Hilfsmittelverzeichnis ChatGPT", p_lit)
+    ai_first = next((w for w in words(thesis, p_ai) if w[4] == "ChatGPT,"), None) if p_ai else None
+    r.check("AI tools list: first entry 26.7 bp below the heading (ADR-9)",
+            ai_first is not None and near(ai_first[1] + ASCENT_BOX_12, TOP + 11.34 + 26.7, 0.3), f"{ai_first}")
 
     # ---- Figure: caption above, source below (LF 2.3)
     pf = find_page(thesis, "Abbildung 1: Beispielhafter", p_intro)
@@ -313,9 +350,9 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("formulas numbered through the work: the next equation is (2) (LF 2.5)", "(2)" in fot)
     p_fl = find_page(thesis, "Formel- und Symbolverzeichnis Formel 1")
     fl = flat(page_text(thesis, p_fl)) if p_fl else ""
-    entry = line_of(thesis, p_fl, "Investition") if p_fl else ""
+    entry = line_of(thesis, p_fl, "Kapitalwert") if p_fl else ""
     r.check("list of formulas 'Formel 1: Title … page' (LF 2.5)",
-            re.fullmatch(rf"Formel 1: Kapitalwert einer Investition( \.)+ {pfo - p_intro + 1}", entry) is not None,
+            re.fullmatch(rf"Formel 1: Kapitalwert einer Investition ?\.{{3,}} {pfo - p_intro + 1}", entry) is not None,
             entry)
     r.check("list of symbols: symbol and explanation (LF 2.5)", "Kapitalwert" in fl
             and "Einzahlungsüberschuss im Jahr" in fl and re.search(r"[IVX]+", " ".join(
@@ -353,6 +390,21 @@ with tempfile.TemporaryDirectory() as tmp:
     sw = words(seminar, 1)
     fom = [w for w in sw if w[4] == "FOM"]
     r.check("seminar title page left-aligned (LF Anhang 3)", bool(fom) and near(fom[0][0], LEFT, 0.5))
+    # The grid of empty Word paragraphs (26.7 bp) of LF Anhang 3 and the Muster Seminararbeit (ADR-9).
+    def top_of(word: str) -> float | None:
+        return next((w[1] for w in sw if w[4] == word and near(w[0], LEFT, 0.5)), None)
+    t_fom, t_sem, t_kind, t_title = top_of("FOM"), top_of("2."), top_of("Seminararbeit"), top_of("Titel")
+    t_author, t_id = top_of("Autor/-in:"), top_of("Matrikelnummer:")
+    r.check("seminar title page: the university in the first line of the text area (Muster Seminararbeit)",
+            t_fom is not None and near(t_fom + ASCENT_BOX_12, TOP + 11.34, 0.6), f"{t_fom}")
+    r.check("seminar title page: four empty lines before the kind of work, two before the title (LF Anhang 3)",
+            None not in (t_sem, t_kind, t_title) and near(t_kind - t_sem, 5 * 26.7, 0.1)
+            and near(t_title - t_kind, 3 * 26.7, 0.1), f"{t_sem} {t_kind} {t_title}")
+    r.check("seminar title page: details line by line, 20.7 bp (LF Anhang 3)",
+            None not in (t_author, t_id) and near(t_id - t_author, 20.7, 0.1), f"{t_author} {t_id}")
+    mark = [w for w in sw if w[4] == "LaTeX-Vorlage"]
+    r.check("seminar title page: the logo in the top margin, the grid starts at the text area",
+            bool(mark) and mark[0][3] < TOP - 3, f"{mark}")
 
     # ---- check-thesis.sh on the examples
     chk = subprocess.run(["bash", "scripts/check-thesis.sh"], cwd=work, capture_output=True, text=True)
@@ -411,6 +463,39 @@ with tempfile.TemporaryDirectory() as tmp:
             re.search(r"Rechtsprechungsverzeichnis BVerfG, Beschl\. v\. 01\.03\.1979.*Quellenverzeichnis DIN 16511 "
                       r"\(1966\): Korrekturzeichen.*Zünd, André \(2012\): Konzerne heute, Interview", ht) is not None)
 
+    # chicago-short (ITM 6.2.1, ADR-10): author, year and page in the footnote, names separated by a slash,
+    # from four authors "et al." (ITM 6.2.3). Two, three and four authors are made up in the copy.
+    cs = variant(work, "chicagoshort", **{"citestyle=chicago": "citestyle=chicago-short"})
+    bib = (cs / "references.bib").read_text(encoding="utf-8")
+    for old_a, new_a in (("{Mustermann, Daniel}", "{Mustermann, Daniel and Zweitautor, Eva}"),
+                         ("{Probe, Clara}", "{Probe, Clara and Quer, Ida and Rand, Jan}"),
+                         ("{Beispiel, Anna and Muster, Bernd and Probe, Clara}",
+                          "{Beispiel, Anna and Muster, Bernd and Probe, Clara and Vierte, Dora}")):
+        bib = bib.replace(f"author     = {old_a}", f"author     = {new_a}").replace(
+            f"author       = {old_a}", f"author       = {new_a}")
+    (cs / "references.bib").write_text(bib, encoding="utf-8")
+    res = build(cs, "thesis.tex")
+    ct = flat(subprocess.run(["pdftotext", str(cs / "thesis.pdf"), "-"], capture_output=True, text=True).stdout)
+    cslog = (cs / "thesis.log").read_text(encoding="utf-8", errors="replace") if (cs / "thesis.log").exists() else ""
+    r.check("chicago-short builds without warnings", res.returncode == 0 and not warnings_of(cslog),
+            res.stdout[-300:] + " | ".join(warnings_of(cslog)[:3]))
+    for want, why in (("Vgl. Theisen, 2021, S. 179–193.", "one author, year, page (ITM 6.2.1)"),
+                      ("S. dazu Mustermann/Zweitautor, 2019, S. 438 ff.", "two names with a slash"),
+                      ("Vgl. Autor, 2012, S. 280; Probe/Quer/Rand, 2018, S. 105.", "three names, ';' between sources"),
+                      ("Vgl. Beispiel et al., 2020, S. 45 f.", "from four authors 'et al.' (ITM 6.2.3)"),
+                      ("Vgl. Beispielverein e. V., o. J.", "no year 'o. J.' (LF 3.2)"),
+                      ("Quelle: In Anlehnung an Mustermann/Zweitautor, 2019, S. 440", "source line"),
+                      ("Theisen, Manuel René (2021): Wissenschaftliches Arbeiten", "bibliography without keyword")):
+        r.check(f"chicago-short: '{want}' ({why})", want in ct, ct[:200])
+    r.check("chicago-short: no keyword in the footnotes", "Theisen, M. R., Wissenschaftliches Arbeiten" not in ct)
+    bib2 = (cs / "references.bib").read_text(encoding="utf-8").replace(
+        "shorttitle = {Finanzinvestitionen},\n", "")
+    (cs / "references.bib").write_text(bib2, encoding="utf-8")
+    build(cs, "thesis.tex")
+    cchk = subprocess.run(["bash", "scripts/check-thesis.sh", "thesis.tex"], cwd=cs, capture_output=True, text=True)
+    r.check("check-thesis.sh reads citestyle=chicago-short and asks for no keyword (ITM 6.2.1)",
+            "citestyle=chicago-short" in cchk.stdout and "Stichwort" not in cchk.stdout, cchk.stdout[:400])
+
     ie = variant(work, "ieee", **{"citestyle=chicago": "citestyle=ieee"})
     res = build(ie, "thesis.tex")
     it = flat(subprocess.run(["pdftotext", str(ie / "thesis.pdf"), "-"], capture_output=True, text=True).stdout)
@@ -457,10 +542,10 @@ with tempfile.TemporaryDirectory() as tmp:
     p_alg = find_page(ipdf, "Algorithmus 1: Euklidischer", p_iq + 1 if p_iq else 1)
     alg_no = str(p_alg - find_page(ipdf, "Platzhaltertext: Die Einleitung") + 1)
     r.check("itm: list of algorithms 'Algorithmus 1: Title … page' (ITM 5.9.1)", p_ia > 0 and re.fullmatch(
-        rf"Algorithmus 1: Euklidischer Algorithmus \(Pseudocode\)( \.)+ {alg_no}",
+        rf"Algorithmus 1: Euklidischer Algorithmus \(Pseudocode\) ?\.{{3,}} {alg_no}",
         line_of(ipdf, p_ia, "(Pseudocode)")) is not None, line_of(ipdf, p_ia, "(Pseudocode)") if p_ia else "")
     r.check("itm: list of source code 'Quelltext 1: Title … page' (ITM 5.9.2)", p_iq > 0 and re.fullmatch(
-        rf"Quelltext 1: Euklidischer Algorithmus \(Java\)( \.)+ {alg_no}",
+        rf"Quelltext 1: Euklidischer Algorithmus \(Java\) ?\.{{3,}} {alg_no}",
         line_of(ipdf, p_iq, "(Java)")) is not None, line_of(ipdf, p_iq, "(Java)") if p_iq else "")
     aw = words(ipdf, p_alg) if p_alg else []
     acap = [w for w in aw if w[4] == "Algorithmus" and aw.index(w) + 1 < len(aw) and aw[aw.index(w) + 1][4] == "1:"]
@@ -480,7 +565,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("itm: glossary terms are not in the list of abbreviations",
             "Cloud-Computing" not in flat(page_text(ipdf, find_page(ipdf, "Abkürzungsverzeichnis ERP"))))
     order = ["Literaturverzeichnis", "KI-Verzeichnis", "Anhang"]
-    pos = [itoc.find(s + " ") for s in order]
+    pos = [m.start() if (m := re.search(re.escape(s) + r"[ .]", itoc)) else -1 for s in order]
     r.check("itm: bibliography, AI list, appendix (ITM 2.1)", all(p >= 0 for p in pos) and pos == sorted(pos),
             f"{list(zip(order, pos))}")
     last = page_count(ipdf)
@@ -639,7 +724,7 @@ with tempfile.TemporaryDirectory() as tmp:
     p_ffl = find_page(fpdf, "Formel- und Symbolverzeichnis Formel 1") if pf1 else 0
     fl = flat(page_text(fpdf, p_ffl)) if p_ffl else ""
     r.check("fixture: list of formulas and symbols, the symbols in two columns (LF 2.5)",
-            re.fullmatch(r"Formel 1: Erste binomische Formel( \.)+ 1", line_of(fpdf, p_ffl, "binomische")) is not None
+            re.fullmatch(r"Formel 1: Erste binomische Formel ?\.{3,} 1", line_of(fpdf, p_ffl, "binomische")) is not None
             and "Erster Summand" in fl and "Zweiter Summand" in fl
             and [round(w[0], 1) for w in words(fpdf, p_ffl) if w[4] in ("Erster", "Zweiter")]
             == [round(LEFT + 2.5 * CM, 1)] * 2, fl[:300])

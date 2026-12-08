@@ -13,12 +13,20 @@
 
 % Bibliography (LF 2.6, Anhang 12): single line spacing, second line indented
 % by 1 cm, 6 pt between entries (Word "Standard": 6 pt after), one empty line
-% of 1.5 lines more where the initial letter changes (A to B).
+% of 1.5 lines more where the initial letter changes (A to B): 6 + 26.7 bp,
+% measured in LF Anhang 12 (ADR-9). The first entry starts 26.7 bp below the
+% heading, as in Word (\fom@singleafterheading).
 \AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
-  \interlinepenalty=10000\relax}
+  \interlinepenalty=10000\relax\fom@singleafterheading\global\fom@bibfirsttrue}
+% No letter gap before the first entry of a list. biblatex compares with the
+% previous initial once its global instance counter is above 1, which every
+% citation in the text raises, so the first entry got the gap, too (ADR-9).
+\newif\iffom@bibfirst
+\xpatchcmd\blx@initsep{\ifnum\c@instcount>\@ne}{\iffom@bibfirst\global\fom@bibfirstfalse\else}{}{%
+  \ClassError{fom-latex}{Cannot patch biblatex's \string\blx@initsep}{fom-cite-common.def}}
 \setlength{\bibhang}{1cm}
 \setlength{\bibitemsep}{6bp}
-\setlength{\bibinitsep}{26.7bp}% 6 + 20.7 bp (one empty line of 1.5 lines)
+\setlength{\bibinitsep}{32.7bp}% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt)
 \setcounter{biburlnumpenalty}{9000}
 \setcounter{biburlucpenalty}{9000}
 \setcounter{biburllcpenalty}{9000}

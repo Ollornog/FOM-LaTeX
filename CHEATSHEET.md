@@ -40,6 +40,13 @@ Zwei Quellen.\citecfs[S.~1]{autor_2012}[S.~2]{zeitschrift_2018}   % ¹ Vgl. Auto
 Chicago style: the citation follows the full stop. Harvard and IEEE: before the full stop, after a
 space: `Text \citecf[S.~187]{theisen_2021}.`
 
+Short footnotes of the ITM guide (`citestyle=chicago-short`, ITM 6.2.1): the mark before the full
+stop if the citation refers to the sentence.
+
+```latex
+Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
+```
+
 ## Longer quotations
 
 ```latex
