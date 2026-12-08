@@ -52,6 +52,9 @@ All notable changes are listed here. The format follows
   table names Fedora 44; `latexmk` is listed on Fedora.
 - The caption of a formula is 32.7 bp below the text line before it, as Word sets the guide's
   example (LF p. 15), instead of 25.2 bp (T-17, ADR-9).
+- A caption above a figure or table is 32.7 bp below the text line before it, as in Word, instead of
+  31.2 bp, or 33.6 bp after a line with descenders; formula captions no longer depend on the
+  descenders of that line either (T-25, ADR-9).
 - A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now
   known from the entries biber writes, not from the first citation.
 

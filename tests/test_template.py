@@ -1271,5 +1271,35 @@ with tempfile.TemporaryDirectory() as tmp:
             and [round(w[0], 1) for w in words(fpdf, p_ffl) if w[4] in ("Erster", "Zweiter")]
             == [round(LEFT + 2.5 * CM, 1)] * 2, fl[:300])
 
+    # ---- Captions above figures, tables and formulas: 32.7 bp below the text line before them, with
+    #      or without descenders in that line (LF p. 15, T-17, T-25, ADR-9); guide=itm: tables only
+    #      (figure captions below, ITM 5.7)
+    for guide in ("general", "itm"):
+        cd2 = work / f"floats-{guide}"
+        cd2.mkdir()
+        copy_template(cd2)
+        (cd2 / "floats.tex").write_text((FIXTURES / "floats.tex").read_text(encoding="utf-8").replace(
+            "\\documentclass{fom-latex}", f"\\documentclass[guide={guide}]{{fom-latex}}"), encoding="utf-8")
+        res = build(cd2, "floats.tex")
+        flpdf = cd2 / "floats.pdf"
+        flog = (cd2 / "floats.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+        r.check(f"float fixture, guide={guide}: builds without warnings", res.returncode == 0 and not warnings_of(flog),
+                res.stdout[-300:] + " | ".join(warnings_of(flog)[:3]))
+        pfl = find_page(flpdf, "Textzeile mit Unterlängen vor der Abbildung") if res.returncode == 0 else 0
+        flw = words(flpdf, pfl) if pfl else []
+
+        def bl(word: str, nth: int = 0, ascent: float = ASCENT_BOX_12) -> float | None:
+            hits = [w for w in flw if w[4] == word]
+            return hits[nth][1] + ascent if len(hits) > nth else None
+
+        pairs = [("table after a line without descenders", bl("Textzeile", 1), bl("Tabelle", ascent=ascent_bold)),
+                 ("formula after a line with descenders", bl("Textzeile", 3), bl("Formel", ascent=ascent_bold))]
+        if guide == "general":
+            pairs += [("figure after a line with descenders", bl("Textzeile", 0), bl("Abbildung", 0, ascent_bold)),
+                      ("figure after a line without descenders", bl("Textzeile", 2), bl("Abbildung", 1, ascent_bold))]
+        for what, a, b in pairs:
+            r.check(f"guide={guide}: caption 32.7 bp below the text line, {what} (LF p. 15, T-25)",
+                    a is not None and b is not None and near(b - a, 32.7, 0.1), f"{a} {b}")
+
 
 sys.exit(r.done())

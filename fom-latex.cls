@@ -344,6 +344,23 @@
   \captionsetup[figure]{position=above}
   \captionsetup[table]{position=above}
 \fi
+% A caption above its figure, table or formula: 32.7 bp from the baseline of
+% the text line before it to the baseline of the caption, as Word sets the
+% guide's example (LF p. 15: a 1.5 line and the 12 pt before a caption;
+% T-17, T-25, ADR-9). TeX puts a float box \lineskip below the descenders of
+% the line before it, so the distance changed with the text ("Abbildung" has
+% a "g": 2.4 bp more); the kern takes the depth of that line out and adds the
+% space still missing (#1). Like the space before a heading it vanishes at
+% the top of a page.
+\newcommand*\fom@abovecaption[1]{%
+  \par
+  \ifdim\prevdepth>-1000\p@\kern\dimexpr#1-\prevdepth\relax\else\kern#1\relax\fi}
+\iffom@itm
+  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
+\else
+  \AddToHook{env/figure/before}{\fom@abovecaption{1.65bp}}
+  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
+\fi
 % Inside floats: single line spacing, centred content (ITM 5.7).
 \g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}
 \AddToHook{env/longtable/begin}{\fom@font{12}{13.8}}
