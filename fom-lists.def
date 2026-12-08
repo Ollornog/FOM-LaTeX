@@ -10,22 +10,48 @@
 % -------------------------------------------------------------- glossary --
 % ITM 5.1: "Glossar - dieses Begriffsverzeichnis sollte wesentliche Begriffe
 % zusammenstellen und erläutern". \addglossaryterm[<sort key>]{<term>}{<explanation>}
-% in the preamble (glossary.tex). Sorted alphabetically by acro; a term
-% starting with an umlaut gets a sort key: \addglossaryterm[Aenderung]{Änderung}{...}.
-% Position: last part of the back matter (ITM 2.1: after the appendix).
+% in the preamble (glossary.tex). Sorted alphabetically by acro, which compares
+% character codes; the sort key is therefore derived from the term as in a
+% German dictionary (DIN 5007-1, variant 1: ä = a, ö = o, ü = u, ß = ss, case
+% ignored; at the same letters the term without umlaut first): "Änderung"
+% between "Anbieter" and "Angebot", not after "Z". acro folds the case, which
+% turns ß into ss; the umlauts are replaced here. An explicit sort key in
+% brackets wins. Position: last part of the back matter (ITM 2.1: after the
+% appendix).
 \newcounter{fomglossary}
 \newif\iffom@hasglossary
-\NewDocumentCommand\addglossaryterm{O{} m +m}{%
-  \global\fom@hasglossarytrue
-  \stepcounter{fomglossary}%
-  \edef\fom@tmp{fomglossary\arabic{fomglossary}}%
-  \ifx\relax#1\relax
-    \expandafter\fom@DeclareAcronym\expandafter{\fom@tmp}{short={#2}, long={#3}, tag=glossary}%
-  \else
-    \expandafter\fom@DeclareAcronym\expandafter{\fom@tmp}{short={#2}, long={#3}, tag=glossary,
-      sort={#1}}%
-  \fi}
 \ExplSyntaxOn
+\tl_new:N \l__fom_sort_tl
+% sort key of a term: the term with the umlauts replaced, a space and the term
+% itself (the space sorts before every letter, "Ärger" after "Arger"; acro
+% swaps equal keys, so the term itself decides)
+\cs_new_protected:Npn \__fom_glossary_sortkey:n #1
+  {
+    \tl_set:Nn \l__fom_sort_tl {#1}
+    \tl_replace_all:Nnn \l__fom_sort_tl { Ä } { A }
+    \tl_replace_all:Nnn \l__fom_sort_tl { Ö } { O }
+    \tl_replace_all:Nnn \l__fom_sort_tl { Ü } { U }
+    \tl_replace_all:Nnn \l__fom_sort_tl { ä } { a }
+    \tl_replace_all:Nnn \l__fom_sort_tl { ö } { o }
+    \tl_replace_all:Nnn \l__fom_sort_tl { ü } { u }
+    \tl_put_right:Nn \l__fom_sort_tl { ~ #1 }
+  }
+\NewDocumentCommand \addglossaryterm { O{} m +m }
+  {
+    \global \fom@hasglossarytrue
+    \stepcounter { fomglossary }
+    \tl_if_blank:nTF {#1}
+      { \__fom_glossary_sortkey:n {#2} }
+      { \tl_set:Nn \l__fom_sort_tl {#1} }
+    \use:e
+      {
+        \exp_not:N \fom@DeclareAcronym { fomglossary \arabic { fomglossary } }
+          {
+            short = { \exp_not:n {#2} } , long = { \exp_not:n {#3} } ,
+            tag = glossary , sort = { \exp_not:V \l__fom_sort_tl }
+          }
+      }
+  }
 \NewAcroTemplate[list]{fomglossary}
   {
     \acroheading

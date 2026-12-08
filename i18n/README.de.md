@@ -184,7 +184,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Sperrvermerk | LF 1.3, ITM 7.2 | `\confidential` |
-| Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
+| Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang, sortiert wie im Wörterbuch (Ä wie A) | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
 | Seminararbeit: Titelblatt im Raster der Leerzeilen von LF Anhang 3, Logo im oberen Rand; Wortzahl | LF Anhang 3, Muster-Seminararbeit, ADR-9 | `\wordsontitle` |
 | Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
 | Exposé: Titelblatt, Gliederung des Moduls, Zeitplan, Nachspann als nummerierte Kapitel; ca. 1.500 Wörter (±15 %) | Modul „Exposé“, ADR-11 | `type=expose`, `expose.tex` |
