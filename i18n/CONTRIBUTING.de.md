@@ -33,7 +33,9 @@ git commit -am "Die Änderung beschreiben, nicht den Diff"
 git push -u origin meine-aenderung
 ```
 
-Voraussetzungen: TeX Live 2026 mit LuaLaTeX und biber, Python 3, poppler-utils (`pdftotext`).
+Voraussetzungen: TeX Live 2026 mit LuaLaTeX und biber, Python 3, poppler-utils (`pdftotext`), BusyBox
+(die Suite lässt `scripts/check-thesis.sh` auch mit dessen POSIX-Werkzeugen laufen, damit es auf macOS
+funktioniert).
 
 ## Stil
 

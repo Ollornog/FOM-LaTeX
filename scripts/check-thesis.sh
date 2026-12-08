@@ -5,6 +5,8 @@
 # build. Run `latexmk` first.
 # Usage: scripts/check-thesis.sh [thesis.tex|seminar.tex|expose.tex]   (default thesis.tex)
 # Exit code 0 = all checks passed, 1 = at least one check failed.
+# Portable: bash 3.2 (macOS) and POSIX grep, sed and awk; no grep -P, no mapfile,
+# no GNU-only sed alternation (T-9).
 # German quotation marks („…“) in the messages are intended text, not shell quotes.
 # shellcheck disable=SC1111
 set -euo pipefail
@@ -27,30 +29,36 @@ for f in "$BUILD/$NAME.log" "$BUILD/$NAME.aux"; do
 done
 
 # Class options and source files (the main file and every file it \input's).
-opts=$(grep -oP '^\s*\\documentclass\[\K[^]]*' "$MAIN" || true)
-opt() { grep -oP "(^|,)\s*$1\s*=\s*\K[a-z-]+" <<<"$opts" || true; }
+opts=$(sed -n 's/^[[:space:]]*\\documentclass\[\([^]]*\).*/\1/p' "$MAIN")
+opt() { sed -nE "s/^(.*,)?[[:space:]]*$1[[:space:]]*=[[:space:]]*([a-z-]+).*/\2/p" <<<"$opts"; }
 type=$(opt type); type=${type:-bachelor}
 style=$(opt citestyle); style=${style:-chicago}
 guide=$(opt guide); guide=${guide:-general}
-mapfile -t inputs < <(grep -v '^\s*%' "$MAIN" | grep -oP '\\(input|include)\{\K[^}]+' \
-  | sed 's/\.tex$//' | while read -r f; do [[ -f "$f.tex" ]] && echo "$f.tex"; done)
+# Arrays filled line by line (mapfile needs bash 4; macOS ships bash 3.2).
+inputs=()
+while IFS= read -r f; do inputs+=("$f"); done < <(grep -v '^[[:space:]]*%' "$MAIN" \
+  | grep -oE '\\(input|include)\{[^}]+' | sed -E 's/^\\(input|include)\{//; s/\.tex$//' \
+  | while read -r f; do [[ -f "$f.tex" ]] && echo "$f.tex"; done)
 # Text files: those inside \mainmatter ... \makebackmatter (chapters).
-mapfile -t text < <(awk '/^[[:space:]]*\\mainmatter/{on=1} /^[[:space:]]*\\makebackmatter/{on=0}
+text=()
+while IFS= read -r f; do text+=("$f"); done < <(awk '/^[[:space:]]*\\mainmatter/{on=1} /^[[:space:]]*\\makebackmatter/{on=0}
   on && !/^[[:space:]]*%/ { while (match($0, /\\(input|include)\{[^}]+\}/)) {
     f = substr($0, RSTART, RLENGTH); sub(/^\\(input|include)\{/, "", f); sub(/\}$/, "", f)
     sub(/\.tex$/, "", f); print f ".tex"; $0 = substr($0, RSTART + RLENGTH) } }' "$MAIN" \
   | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
-src=$(cat "$MAIN" "${inputs[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/')
+src=$(cat "$MAIN" ${inputs[@]+"${inputs[@]}"} | sed -E 's/(^|[^\\])%.*$/\1/')
 info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(en)"
+# No text file: the checks read an empty file, not standard input.
+(( ${#text[@]} > 0 )) || text=(/dev/null)
 
 # 1. Scope (LF 1.2 (10)): seminar papers as the module says (e.g. 4,000 words),
 #    bachelor 40-60 pages, master 60-80 pages, without figures, tables,
 #    formulas, appendix and lists. Exposé: about 1,500 words, ±15 % (module
 #    "Exposé", ADR-11).
-words=$(grep -oP '\\fom@wordcount\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
-pages=$(grep -oP '\\fom@textpages\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
+words=$(sed -n 's/.*\\fom@wordcount{\([0-9][0-9]*\)}.*/\1/p' "$BUILD/$NAME.aux" | tail -n1)
+pages=$(sed -n 's/.*\\fom@textpages{\([0-9][0-9]*\)}.*/\1/p' "$BUILD/$NAME.aux" | tail -n1)
 if [[ $type == seminar || $type == expose ]]; then
-  target=$(grep -oP '^\s*\\wordtarget\{\K[0-9]+' "$MAIN" || true)
+  target=$(sed -n 's/^[[:space:]]*\\wordtarget{\([0-9][0-9]*\)}.*/\1/p' "$MAIN" | tail -n1)
   if [[ -z "$words" ]]; then
     bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)"
   elif [[ -z "$target" ]]; then
@@ -102,8 +110,8 @@ if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
       if (kw == "") print "missing " key
       else if (split(kw, w, /[[:space:]]+/) > 2) print "long " key " (" kw ")"
     }' "$BUILD/$NAME.bbl")
-  without=$(grep '^missing ' <<<"$report" | cut -d' ' -f2 | paste -sd' ' || true)
-  long=$(grep '^long ' <<<"$report" | cut -d' ' -f2- | paste -sd';' || true)
+  without=$(grep '^missing ' <<<"$report" | cut -d' ' -f2 | paste -sd' ' - || true)
+  long=$(grep '^long ' <<<"$report" | cut -d' ' -f2- | paste -sd';' - || true)
   if [[ -z "$without" ]]; then
     ok "Jede Quelle hat ein Stichwort (Feld shorttitle, Zotero „Kurztitel“)"
   else
@@ -129,8 +137,8 @@ structure=$(awk '
   line ~ /^[[:space:]]*\\begin\{(figure|table|longtable|formula)\}/ { if (head) print "float " FILENAME ":" FNR }
   { last = -1; head = 0 }
 ' "${text[@]}")
-headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' || true)
-floats_bad=$(grep '^float ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' || true)
+headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' - || true)
+floats_bad=$(grep '^float ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' - || true)
 if [[ -z "$headings_bad" ]]; then
   ok "Nach jeder Überschrift folgt Text vor der nächsten Unterüberschrift"
 else
@@ -145,7 +153,7 @@ fi
 # 6. Every level of the outline that is divided has at least two points
 #    (LF 2.2: "Wird also ein Kapitel 3.2.1 eingeführt, muss es auch ein
 #    Kapitel 3.2.2 geben").
-single=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
+single=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk '
   function close_level(l,   k) { for (k = l; k <= 3; k++) { if (n[k] == 1) print name[k]; n[k] = 0 } }
   match($0, /^[[:space:]]*\\(chapter|section|subsection|subsubsection)\{[^}]*\}/) {
     cmd = substr($0, RSTART, RLENGTH); t = cmd
@@ -155,7 +163,7 @@ single=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
     close_level(lvl + 1)
     n[lvl]++; if (n[lvl] == 1) name[lvl] = t
   }
-  END { close_level(1) }' | paste -sd';' || true)
+  END { close_level(1) }' | paste -sd';' - || true)
 if [[ -z "$single" ]]; then
   ok "Jede unterteilte Gliederungsebene hat mindestens zwei Punkte"
 else
@@ -165,11 +173,11 @@ fi
 # 7. A source line below every figure, table and captioned formula (LF 2.3:
 #    "Quelle: …", also "Quelle: Eigene Darstellung"; LF 2.5: formulas "wie bei
 #    den Abbildungen und Tabellen … mit einer Quelle zu belegen").
-floats_nosource=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
+floats_nosource=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk '
   /\\begin\{(figure|table|formula)\}/ { inside = 1; src = 0; label = "(ohne Label)" }
   inside && /\\label\{/ && label == "(ohne Label)" { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
   inside && /\\(source|sourcecite)[\[{]/ { src = 1 }
-  /\\end\{(figure|table|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' || true)
+  /\\end\{(figure|table|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' - || true)
 if [[ -z "$floats_nosource" ]]; then
   ok "Jede Abbildung, Tabelle und Formel hat eine Quellenzeile"
 else
@@ -177,8 +185,8 @@ else
 fi
 
 # 8. AI tools: used in the text means listed (LF 1.6, 2.9; ITM 6.2.4)
-ai_used=$(grep -cP '\\aicite(cf)?\{' <<<"$src" || true)
-ai_listed=$(grep -cP '^\s*\\aitool\{' <<<"$src" || true)
+ai_used=$(grep -cE '\\aicite(cf)?\{' <<<"$src" || true)
+ai_listed=$(grep -cE '^[[:space:]]*\\aitool\{' <<<"$src" || true)
 if (( ai_used > 0 && ai_listed == 0 )); then
   bad "KI im Text belegt (\\aicite), aber kein Eintrag \\aitool{…} für das KI-Hilfsmittelverzeichnis (LF 2.9)"
 else
@@ -188,14 +196,14 @@ fi
 # 9. Page numbers in citations (LF 3.2; ITM 6.2: page numbers are required in
 #    every style): citations without a page, information only (Internet
 #    sources have none).
-cites=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | grep -oP '\\cite(cf|q|see)(\[[^]]*\])?\{' || true)
+cites=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | grep -oE '\\cite(cf|q|see)(\[[^]]*\])?\{' || true)
 cites_total=$(grep -c . <<<"$cites" || true)
 cites_page=$(grep -c '\[' <<<"$cites" || true)
 info "Zitate mit Seitenangabe: $cites_page von $cites_total (ohne Seite nur bei Internetquellen, LF 3.2)"
 
 # 10. Style (LF 1.5): first person and "man" phrases, information only
-style_hits=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' \
-  | grep -oiP '\b(ich finde|meiner Meinung nach|man sagt|man sollte)\b' | sort | uniq -c \
+style_hits=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' \
+  | grep -oiwE 'ich finde|meiner Meinung nach|man sagt|man sollte' | sort | uniq -c \
   | awk '{c=$1; $1=""; printf "%s%s (%d×)", (n++ ? ", " : ""), substr($0,2), c}' || true)
 [[ -n "$style_hits" ]] && info "Formulierungen, die der Leitfaden meidet (LF 1.5): $style_hits"
 

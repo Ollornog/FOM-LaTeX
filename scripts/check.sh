@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Repository test suite (CI and pre-push): builds the template and runs all tests.
-# Requires TeX Live 2026 (lualatex, biber, latexmk), Python 3 and poppler-utils.
+# Requires TeX Live 2026 (lualatex, biber, latexmk), Python 3, poppler-utils and BusyBox
+# (POSIX tools for the macOS check of scripts/check-thesis.sh).
 # Missing tools abort the run; nothing is skipped.
 set -euo pipefail
 
@@ -15,7 +16,7 @@ if grund="$(scripts/_nur_text.sh)"; then
 fi
 echo "$grund"
 
-for tool in lualatex biber latexmk python3 pdftotext pdffonts pdfinfo pdfimages; do
+for tool in lualatex biber latexmk python3 pdftotext pdffonts pdfinfo pdfimages busybox; do
   command -v "$tool" >/dev/null || { echo "✗ $tool not found" >&2; exit 1; }
 done
 

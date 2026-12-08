@@ -8,6 +8,7 @@ a fresh temporary directory, so the suite is repeatable.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -468,6 +469,33 @@ with tempfile.TemporaryDirectory() as tmp:
             and re.search(r"Umfang: \d+ Wörter Text, Vorgabe 1500 \(±15 %: 1275–1725\)", chk.stdout) is not None,
             chk.stdout[:400])
 
+    # ---- check-thesis.sh with POSIX tools only (macOS, T-9): BusyBox grep, sed, awk and paste know
+    # neither grep -P nor GNU options; every example must give the same report as with GNU tools.
+    posix_bin = work / "posix-bin"
+    posix_bin.mkdir()
+    busybox = shutil.which("busybox")
+    for tool in ("grep", "sed", "awk", "paste", "cut", "sort", "uniq", "tail", "cat", "basename", "dirname"):
+        os.symlink(busybox, posix_bin / tool)
+    posix_env = {**os.environ, "PATH": f"{posix_bin}:{os.environ['PATH']}"}
+    for main in ("thesis.tex", "seminar.tex", "expose.tex"):
+        gnu = subprocess.run(["bash", "scripts/check-thesis.sh", main], cwd=work, capture_output=True, text=True)
+        posix = subprocess.run(["bash", "scripts/check-thesis.sh", main], cwd=work, capture_output=True,
+                               text=True, env=posix_env)
+        r.check(f"check-thesis.sh {main}: same report with BusyBox tools as with GNU tools (macOS, T-9)",
+                posix.returncode == gnu.returncode and posix.stdout == gnu.stdout and not posix.stderr,
+                (posix.stderr or posix.stdout)[-400:])
+
+    # A main file without text files (no \input after \mainmatter): the checks read nothing, not
+    # standard input; bash 3.2 also stops at an empty array under set -u (T-9).
+    inline = re.sub(r"\\input\{seminar/[^}]+\}\n", "", (work / "seminar.tex").read_text(encoding="utf-8"))
+    (work / "inline.tex").write_text(inline, encoding="utf-8")
+    for ext in ("aux", "log", "bbl"):
+        shutil.copy2(work / f"seminar.{ext}", work / f"inline.{ext}")
+    chk = subprocess.run(["bash", "scripts/check-thesis.sh", "inline.tex"], cwd=work, capture_output=True,
+                         text=True, input="\\chapter{A}\n\\section{B}\n", timeout=120)
+    r.check("check-thesis.sh without text files reads no standard input (T-9)",
+            chk.returncode == 0 and "0 Textdatei(en)" in chk.stdout, chk.stdout[-300:])
+
     # ---- check-thesis.sh finds what the guide forbids (one fixture per rule)
     bad = work / "bad"
     bad.mkdir()
@@ -481,6 +509,11 @@ with tempfile.TemporaryDirectory() as tmp:
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "faults.tex"], cwd=bad,
                          capture_output=True, text=True)
     r.check("fault fixture builds", res.returncode == 0, res.stdout[-300:])
+    posix = subprocess.run(["bash", "scripts/check-thesis.sh", "faults.tex"], cwd=bad, capture_output=True,
+                           text=True, env=posix_env)
+    r.check("check-thesis.sh on the fault fixture: same report with BusyBox tools (macOS, T-9)",
+            posix.returncode == chk.returncode and posix.stdout == chk.stdout and not posix.stderr,
+            (posix.stderr or posix.stdout)[-400:])
     for line, why in (("❌ Quellen ohne Stichwort", "missing keyword (LF 2.6)"),
                       ("❌ Überschrift direkt gefolgt", "heading followed by a subheading (LF 2.2)"),
                       ("❌ Abbildung oder Tabelle direkt nach einer Überschrift", "float starts a section (LF 2.3)"),

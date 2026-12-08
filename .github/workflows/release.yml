@@ -31,8 +31,8 @@ jobs:
         with:
           package-file: .github/tl_packages
 
-      - name: poppler-utils
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: poppler-utils, BusyBox (POSIX tools for the macOS check)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils busybox
 
       - name: Suite
         run: ./scripts/check.sh
