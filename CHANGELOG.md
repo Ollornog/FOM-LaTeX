@@ -19,6 +19,10 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- English variant (`language=english`, T-5, ADR-12): title pages, list names, captions and citation
+  words in English ("Bibliography", "Figure 1:", "Source:", "Cf.", "n. d.", "[accessed …]"), babel
+  and biblatex in English. All strings of the class in the new module `fom-strings.def`. The
+  declaration of authorship and the confidentiality clause keep the German wording (T-11).
 - Local installation guide `docs/local-install.md` (German: `i18n/local-install.de.md`): TeX Live,
   MiKTeX or MacTeX per operating system, mostly without admin rights, editor, font, Zotero, a first
   test run and the typical errors (T-8). The README has a prompt to copy for AI assistants that do
@@ -59,6 +63,8 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- A source without author printed "V., o." instead of "o. V." (LF 2.6): the value is protected as one
+  name.
 - The release ZIP contains `docs/logo.png`, which the README in it shows; the file list moves to
   `.github/release_files`, and the release checks that `AGENTS.md` is in the ZIP.
 - `scripts/check-thesis.sh` runs on macOS (bash 3.2, BSD grep, sed and paste): no `grep -P`, no

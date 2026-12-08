@@ -89,10 +89,10 @@
 %   \citesee[S. 438]{key}    loose reference      "S. dazu Mayer, D., ..."
 %   \citecfs[S. 1]{a}[S. 2]{b} several sources, separated by ";"
 % Page number: [438] gives "S. 438", [438\psq] "S. 438 f.", [438\psqq] "S. 438 ff.".
-\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[Vgl.][#1]{#2}}{\footcite[Vgl.][]{#2}}}
+\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[\fom@s{cf}][#1]{#2}}{\footcite[\fom@s{cf}][]{#2}}}
 \NewDocumentCommand\citeq{o m}{\IfValueTF{#1}{\footcite[][#1]{#2}}{\footcite[][]{#2}}}
-\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[S.~dazu][#1]{#2}}{\footcite[S.~dazu][]{#2}}}
-\NewDocumentCommand\citecfs{}{\footcites(Vgl.)()}
+\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[\fom@s{see}][#1]{#2}}{\footcite[\fom@s{see}][]{#2}}}
+\NewDocumentCommand\citecfs{}{\footcites(\fom@s{cf})()}
 
 % Source line of a figure or table (LF 2.3):
 %   \sourcecite[In Anlehnung an][8]{key} -> "Quelle: In Anlehnung an Langguth, H., ..., S. 8"
@@ -103,4 +103,4 @@
 %   \aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}   adopted unchanged
 %   \aicitecf{ChatGPT, Version 3.5, Zugriff am 01.11.2023} revised ("Vgl.")
 \newcommand\aicite[1]{\footnote{#1.}}
-\newcommand\aicitecf[1]{\footnote{Vgl. #1.}}
+\newcommand\aicitecf[1]{\footnote{\fom@s{cf} #1.}}

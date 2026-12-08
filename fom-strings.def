@@ -1,0 +1,74 @@
+% fom-strings.def
+% Strings the class prints, in the language of the paper (option language,
+% T-5, ADR-12). Loaded by fom-latex.cls right after the options.
+%
+% German is the wording of the guides (LF, ITM) and the Word template. A paper
+% in English needs the agreement of the supervisor; neither guide
+% gives English wording, so the English strings follow the English name of
+% FOM ("FOM University of Applied Sciences for Economics and Management"), the
+% English strings of andygrunwald/FOM-LaTeX-Template (MIT, see NOTICE.md) and
+% the usual terms of English academic writing ("Cf.", "n. d.", "Source:").
+% Names of figures, tables, contents and the date come from babel; the
+% bibliography strings of biblatex ("ed.", "pp.", "Ibid.") follow babel, too.
+%
+% \fom@defstr{<key>}{<German>}{<English>} defines \fom@s@<key> once, for the
+% language chosen; \fom@s{<key>} prints it and expands, so that it can stand
+% in key values, in \caption lists and in the contents.
+\newcommand\fom@defstr[3]{%
+  \iffom@english\@namedef{fom@s@#1}{#3}\else\@namedef{fom@s@#1}{#2}\fi}
+\newcommand*\fom@s[1]{\@nameuse{fom@s@#1}}
+
+% ---------------------------------------------------- title pages --
+\fom@defstr{university}{FOM Hochschule für Oekonomie \& Management}%
+  {FOM University of Applied Sciences for Economics and Management}
+\fom@defstr{unofficial}{LaTeX-Vorlage\\inoffiziell}{LaTeX template\\unofficial}
+\fom@defstr{seminar}{Seminararbeit}{Seminar Paper}
+\fom@defstr{bachelor}{Bachelor-Thesis}{Bachelor Thesis}
+\fom@defstr{master}{Master-Thesis}{Master Thesis}
+\fom@defstr{expose}{Exposé zur Bachelor-Thesis}{Exposé for the Bachelor Thesis}
+\fom@defstr{kindin}{in}{in}
+\fom@defstr{parttime}{Berufsbegleitender Studiengang zum}{Part-time degree programme}
+\fom@defstr{supervisor}{Betreuer/-in}{Supervisor}
+\fom@defstr{author}{Autor/-in}{Author}
+\fom@defstr{studentid}{Matrikelnummer}{Matriculation number}
+\fom@defstr{submission}{Abgabedatum}{Submission date}
+\fom@defstr{words}{Anzahl Wörter}{Number of words}
+\fom@defstr{programme}{im Studiengang}{in the degree programme}
+\fom@defstr{degreeof}{zur Erlangung des Grades eines}{to obtain the degree of}
+\fom@defstr{subject}{über das Thema}{on the subject}
+\fom@defstr{by}{von}{by}
+\fom@defstr{firstexaminer}{Erstgutachter/-in}{First examiner}
+\fom@defstr{secondexaminer}{Zweitgutachter/-in}{Second examiner}
+\fom@defstr{examination}{als Prüfungsleistung im Rahmen des Moduls}{as an examination in the module}
+\fom@defstr{academicdegree}{zur Erlangung des akademischen Grades}{to obtain the academic degree}
+\fom@defstr{ofuniversity}{der FOM Hochschule für Oekonomie \& Management}%
+  {at FOM University of Applied Sciences for Economics and Management}
+\fom@defstr{submittedto}{vorgelegt bei}{submitted to}
+
+% ---------------------------------------------- lists and parts --
+\fom@defstr{abbreviations}{Abkürzungsverzeichnis}{List of Abbreviations}
+\fom@defstr{formula}{Formel}{Formula}
+\fom@defstr{formulas}{Formel- und Symbolverzeichnis}{List of Formulas and Symbols}
+\fom@defstr{algorithm}{Algorithmus}{Algorithm}
+\fom@defstr{algorithms}{Algorithmenverzeichnis}{List of Algorithms}
+\fom@defstr{listing}{Quelltext}{Listing}
+\fom@defstr{listings}{Quelltextverzeichnis}{List of Listings}
+\fom@defstr{glossary}{Glossar}{Glossary}
+\fom@defstr{appendix}{Anhang}{Appendix}
+\fom@defstr{bibliography}{Literaturverzeichnis}{Bibliography}
+\fom@defstr{online}{Internetquellen}{Internet Sources}
+\fom@defstr{courts}{Rechtsprechungsverzeichnis}{Table of Cases}
+\fom@defstr{sources}{Quellenverzeichnis}{List of Sources}
+\fom@defstr{aitools}{KI-Hilfsmittelverzeichnis}{List of AI Tools}
+\fom@defstr{aitoolsitm}{KI-Verzeichnis}{List of AI Tools}
+
+% ------------------------------------------------------ citations --
+\fom@defstr{source}{Quelle}{Source}
+\fom@defstr{cf}{Vgl.}{Cf.}% start of a footnote
+\fom@defstr{cfin}{vgl.}{cf.}% inside brackets (Harvard, IEEE)
+\fom@defstr{see}{S.~dazu}{See}
+\fom@defstr{seein}{s.~dazu}{see}
+\fom@defstr{accessed}{Zugriff}{accessed}
+\fom@defstr{nodatelong}{keine Datumsangabe}{no date}
+\fom@defstr{noauthor}{o\noexpand\adddot\addspace V\noexpand\adddot}{Anon\noexpand\adddot}
+\fom@defstr{noplace}{o\noexpand\adddot\addspace O\noexpand\adddot}{n\noexpand\adddot\addspace p\noexpand\adddot}

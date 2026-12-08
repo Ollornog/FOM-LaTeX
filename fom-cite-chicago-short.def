@@ -77,14 +77,14 @@
 % Citation commands, the same as in fom-cite-chicago.def. The footnote mark
 % stands before the full stop if the citation refers to the sentence (ITM 6.2):
 % "Text\citecf[S.~9]{key}."
-\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[Vgl.][#1]{#2}}{\footcite[Vgl.][]{#2}}}
+\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[\fom@s{cf}][#1]{#2}}{\footcite[\fom@s{cf}][]{#2}}}
 \NewDocumentCommand\citeq{o m}{\IfValueTF{#1}{\footcite[][#1]{#2}}{\footcite[][]{#2}}}
-\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[S.~dazu][#1]{#2}}{\footcite[S.~dazu][]{#2}}}
-\NewDocumentCommand\citecfs{}{\footcites(Vgl.)()}
+\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[\fom@s{see}][#1]{#2}}{\footcite[\fom@s{see}][]{#2}}}
+\NewDocumentCommand\citecfs{}{\footcites(\fom@s{cf})()}
 
 \NewDocumentCommand\sourcecite{o o m}{%
   \source{\IfValueTF{#2}{\cite[#1][#2]{#3}}{\IfValueTF{#1}{\cite[#1][]{#3}}{\cite{#3}}}}}
 
 % AI tools in the text (LF 1.6): a footnote without a bibliography entry.
 \newcommand\aicite[1]{\footnote{#1.}}
-\newcommand\aicitecf[1]{\footnote{Vgl. #1.}}
+\newcommand\aicitecf[1]{\footnote{\fom@s{cf} #1.}}

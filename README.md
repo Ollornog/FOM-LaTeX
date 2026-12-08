@@ -75,6 +75,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `citestyle` | `chicago` (default), `chicago-short`, `harvard`, `ieee` | citation style (LF 3.2; short footnotes without keyword: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
+| `language` | `german` (default), `english` | English headings, title pages and citation words for a paper in English (after agreement with the supervisor) |
 
 **Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`
@@ -94,6 +95,13 @@ Optional parts of the ITM guide (ITM 2.1, 5.1, 5.9), each with its list only if 
 (`\begin{lstlisting}[language=Java, caption={…}]`) and a glossary (`\addglossaryterm{Term}{Explanation}`
 in `glossary.tex`). `\IfGuideITM{…}{…}` includes them only with `guide=itm`, as `thesis.tex` shows
 ([ADR-8](backlog/ADR-8-itm-lists-packages.md)).
+
+**English** (`language=english`, for a paper in English after agreement with the supervisor): title
+pages, list names, captions and citation words in English, "FOM University of Applied Sciences for
+Economics and Management", "Bibliography", "Figure 1: …", "Source: …", "Cf. Theisen, M. R., …",
+"n. d."; hyphenation and quotation marks follow. Write the page as `[p.~12]`. The declaration of
+authorship and the confidentiality clause keep the German wording of FOM
+([ADR-12](backlog/ADR-12-english-variant.md)).
 
 ## Citing
 

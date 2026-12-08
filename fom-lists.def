@@ -46,7 +46,7 @@
     \clearpage
     \begingroup
     \fom@nocounthere\fom@font{12}{13.8}\setlength{\parskip}{6bp}%
-    \printacronyms[include=glossary, template=fomglossary, heading=addchap, name=Glossar]%
+    \printacronyms[include=glossary, template=fomglossary, heading=addchap, name=\fom@s{glossary}]%
     \endgroup
   \fi}
 
@@ -66,11 +66,11 @@
   types=algorithms,
   float,
   floattype=4,
-  name=Algorithmus,
-  listname={Algorithmenverzeichnis},
+  name=\fom@s{algorithm},
+  listname={\fom@s{algorithms}},
 ]{loa}
 \floatplacement{algorithm}{H}
-\DeclareCaptionListFormat{fomalgorithm}{Algorithmus~#2:}
+\DeclareCaptionListFormat{fomalgorithm}{\fom@s{algorithm}~#2:}
 \captionsetup[algorithm]{listformat=fomalgorithm, position=above, justification=raggedright}
 \AddToHook{env/algorithm/begin}{\fom@nocounthere\raggedright}
 \lstdefinestyle{pseudocode}{
@@ -88,8 +88,8 @@
 %   \begin{lstlisting}[language=Java, caption={Euklid (Java)}, label=lst:euklid]
 %   ...
 %   \end{lstlisting}
-\renewcommand*\lstlistingname{Quelltext}
-\renewcommand*\lstlistlistingname{Quelltextverzeichnis}
+\renewcommand*\lstlistingname{\fom@s{listing}}
+\renewcommand*\lstlistlistingname{\fom@s{listings}}
 \lstset{
   basicstyle=\fom@font{10}{12}\ttfamily,
   numbers=left, numberstyle=\fom@font{8}{12}\ttfamily, numbersep=0.4cm, xleftmargin=1cm,
@@ -98,7 +98,7 @@
   captionpos=t, numberbychapter=false,
   aboveskip=6bp, belowskip=6bp,
 }
-\DeclareCaptionListFormat{fomlisting}{Quelltext~#2:}
+\DeclareCaptionListFormat{fomlisting}{\fom@s{listing}~#2:}
 \captionsetup[lstlisting]{listformat=fomlisting, position=above, justification=raggedright}
 
 % ----------------------------------------------------------------- lists --
@@ -107,22 +107,22 @@
 \newcommand*\fom@totalalgorithms{0}
 \newcommand*\fom@totallistings{0}
 \AtBeginDocument{%
-  \sbox\z@{Algorithmus~\fom@totalalgorithms:\ }%
+  \sbox\z@{\fom@s{algorithm}~\fom@totalalgorithms:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
     linefill=\TOCLineLeaderFill]{tocline}{algorithm}%
 }
 \newcommand\fom@printcodelists{%
   \ifnum\fom@totalalgorithms>0
     \clearpage
-    \addchap{Algorithmenverzeichnis}%
+    \addchap{\fom@s{algorithms}}%
     {\interlinepenalty=10000\relax\listoftoc*{loa}}%
   \fi
   \ifnum\fom@totallistings>0
     \clearpage
-    \addchap{Quelltextverzeichnis}%
+    \addchap{\fom@s{listings}}%
     % here, not at \begin{document}: listings defines its entry there late
     % (2.3em wide), the title would run into "Quelltext 1:"
-    \sbox\z@{Quelltext~\fom@totallistings:\ }%
+    \sbox\z@{\fom@s{listing}~\fom@totallistings:\ }%
     \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
       linefill=\TOCLineLeaderFill]{tocline}{lstlisting}%
     {\interlinepenalty=10000\relax\@starttoc{lol}}%

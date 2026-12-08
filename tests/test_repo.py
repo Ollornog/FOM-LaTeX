@@ -37,7 +37,7 @@ REQUIRED = [
     "CODE_OF_CONDUCT.md", "i18n/CODE_OF_CONDUCT.de.md",
     "NOTICE.md", "fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def", "fom-cite-chicago-short.def",
     "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def", "symbols.tex",
-    "fom-lists.def", "glossary.tex",
+    "fom-lists.def", "fom-strings.def", "glossary.tex",
     "thesis.tex",
     "seminar.tex", "expose.tex", "metadata.tex",
     "references.bib", "abbreviations.tex", "latexmkrc", "assets/fom-logo.pdf",

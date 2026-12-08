@@ -25,7 +25,7 @@ r = Report("Template — build, layout and citations")
 
 TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def", "fom-cite-chicago-short.def",
                   "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def",
-                  "fom-lists.def", "glossary.tex",
+                  "fom-lists.def", "fom-strings.def", "glossary.tex",
                   "thesis.tex",
                   "seminar.tex", "expose.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
                   "latexmkrc"]
@@ -725,6 +725,159 @@ with tempfile.TemporaryDirectory() as tmp:
     log = (bo / "thesis.log").read_text(encoding="utf-8", errors="replace")
     r.check("an unknown option value stops with an error", res.returncode != 0
             and "Unknown value `apa' for option citestyle" in log, log[-300:])
+
+    # ---- English variant (language=english, T-5, ADR-12): the strings of the class in English,
+    #      everything else (layout, order, citation rules) as in German
+    def pdf_flat(pdf: Path) -> str:
+        return flat(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout)
+
+    en = variant(work, "english", **{"citestyle=chicago": "citestyle=chicago, language=english",
+                                     "% \\confidential": "\\confidential"})
+    for f in ("seminar.tex", "expose.tex"):
+        p = en / f
+        p.write_text(p.read_text(encoding="utf-8").replace("citestyle=chicago]", "citestyle=chicago, language=english]"),
+                     encoding="utf-8")
+
+    def add_anonymous(d: Path) -> None:
+        """A book without author and place, cited once (LF 2.6: "o. V.", "o. O.")."""
+        with open(d / "references.bib", "a", encoding="utf-8") as fh:
+            fh.write("\n@book{anon_2020,\n  title      = {Anonymes Handbuch},\n  shorttitle = {Handbuch},\n"
+                     "  date       = {2020},\n  publisher  = {Beispielverlag},\n}\n")
+        with open(d / "chapters/04-fazit.tex", "a", encoding="utf-8") as fh:
+            fh.write("\nOhne Verfasser und Ort.\\citecf[S.~3]{anon_2020}\n")
+
+    add_anonymous(en)
+    res = build(en)
+    r.check("english: the three examples build", res.returncode == 0, res.stdout[-300:])
+    for name in ("thesis", "seminar", "expose"):
+        enlog = (en / f"{name}.log").read_text(encoding="utf-8", errors="replace") if (en / f"{name}.log").exists() else ""
+        r.check(f"english: {name} without warnings", bool(enlog) and not warnings_of(enlog),
+                " | ".join(warnings_of(enlog)[:3]))
+    ept = en / "thesis.pdf"
+    et = pdf_flat(ept)
+    etitle = flat(page_text(ept, 1))
+    r.check("english: thesis title page 'FOM University of Applied Sciences for Economics and Management … Bachelor "
+            "Thesis in the degree programme … to obtain the degree of … on the subject … by'",
+            re.search(r"FOM University of Applied Sciences for Economics and Management Hochschulzentrum Musterstadt "
+                      r"Bachelor Thesis in the degree programme Wirtschaftsinformatik to obtain the degree of Bachelor "
+                      r"of Science \(B\.Sc\.\) on the subject Titel der Arbeit: Untertitel der Arbeit by Vorname "
+                      r"Nachname", etitle) is not None, etitle[:400])
+    r.check("english: details 'First examiner', 'Matriculation number', 'Submission date'",
+            all(s in etitle for s in ("First examiner Prof. Dr. Vorname Nachname", "Matriculation number 123456",
+                                      "Submission date")), etitle[-200:])
+    r.check("english: logo mark 'LaTeX template unofficial'", "LaTeX template unofficial" in etitle)
+    etoc = flat(page_text(ept, 2) + page_text(ept, 3))
+    eorder = ["Contents", "List of Figures", "List of Tables", "List of Abbreviations",
+              "List of Formulas and Symbols", "1 Einleitung", "Appendix", "Bibliography", "Table of Cases",
+              "List of Sources", "List of AI Tools"]
+    epos = [etoc.find(s) for s in eorder]
+    r.check("english: contents in the order of LF 1.1 with English names",
+            all(p >= 0 for p in epos) and epos == sorted(epos), f"{list(zip(eorder, epos))}")
+    r.check("english: appendix parts 'Appendix I: …', Internet sources not in the contents",
+            "Appendix I: Fragebogen" in etoc and "Appendix II: Interviewleitfaden" in etoc
+            and "Internet Sources" not in etoc, etoc[-300:])
+    elof = flat(page_text(ept, find_page(ept, "List of Figures Figure 1")))
+    r.check("english: list of figures 'Figure 1: Title … page'",
+            re.search(r"Figure 1: Beispielhafter Geschäftsprozess ?\.{3,} \d", elof) is not None, elof[:120])
+    eflf = line_of(ept, find_page(ept, "List of Formulas and Symbols Formula 1"), "Kapitalwert")
+    r.check("english: list of formulas 'Formula 1: Title … page'",
+            re.fullmatch(r"Formula 1: Kapitalwert einer Investition ?\.{3,} ?[IVX\d]+", eflf) is not None, eflf)
+    for want, why in (("Cf. Theisen, M. R., Wissenschaftliches Arbeiten, 2021, S. 179–193.", "'Cf.' for 'Vgl.'"),
+                      ("See Mustermann, D., Finanzinvestitionen, 2019, S. 438 ff.", "'See' for 'S. dazu', 'ff.'"),
+                      ("Cf. Beispiel, A. et al., Geschäftsprozesse, 2020, S. 45 f.", "'et al.' and 'f.'"),
+                      ("Cf. Beispielverein e. V., Fragen, n. d.", "'n. d.' for 'o. J.'"),
+                      ("Source: In Anlehnung an Probe, C., Prozessmodelle, 2018, S. 105", "'Source:' below a figure"),
+                      ("Table 1: Vergleich der Varianten", "'Table 1:' caption"),
+                      ("Cf. DeepL Write, Zugriff am 01.11.2023.", "revised AI content 'Cf.'"),
+                      ("Theisen, Manuel René (Wissenschaftliches Arbeiten, 2021): Wissenschaftliches Arbeiten – "
+                       "Erfolgreich bei Bachelor- und Masterarbeiten, 18th ed., München: Vahlen, 2021", "'18th ed.'"),
+                      ("in: Herausgeber, Heinz, Zweit, Friedrich (eds.), Investment Banking, 2012, pp. 277–294",
+                       "'(eds.)', 'pp.'"),
+                      ("in: Zeitschrift für Beispielforschung, 70 (2018), no. 4, pp. 101–118", "'no.' for 'Nr.'"),
+                      ("<https://example.org/faq> (no date) [accessed 2024-01-15]", "'no date', 'accessed'"),
+                      ("Cf. Anon., Handbuch, 2020, S. 3.", "'Anon.' for 'o. V.'"),
+                      ("Anon. (Handbuch, 2020): Anonymes Handbuch, n. p.: Beispielverlag, 2020", "'n. p.' for 'o. O.'"),
+                      ("Sperrvermerk Die vorliegende Abschlussarbeit", "confidentiality clause in the wording of "
+                       "the guides (no English one)")):
+        r.check(f"english: '{want}' ({why})", want in et, "")
+    # The example text is German and names some lists ("im Quellenverzeichnis"): list names are looked for
+    # in the contents, the other strings of the class in the whole thesis.
+    german_left = [s for s in ("Inhaltsverzeichnis", "Abbildungsverzeichnis", "Tabellenverzeichnis",
+                               "Abkürzungsverzeichnis", "Formel- und Symbolverzeichnis", "Anhang",
+                               "Literaturverzeichnis", "Rechtsprechungsverzeichnis", "Quellenverzeichnis",
+                               "KI-Hilfsmittelverzeichnis") if s in etoc]
+    german_left += [s for s in ("Quelle:", "Vgl. ", "Abbildung 1:", "Tabelle 1:", "Formel 1:", "Anhang I",
+                                "Internetquellen Beispielverein", "[Zugriff", ", o. J.", "Aufl.", "(Hrsg.)",
+                                "Nr. 4", "Matrikelnummer", "Abgabedatum", "Erstgutachter", "LaTeX-Vorlage")
+                    if s in et]
+    r.check("english: no German string of the class left in the thesis", not german_left, " | ".join(german_left))
+    est = flat(page_text(en / "seminar.pdf", 1))
+    r.check("english: seminar title page 'Part-time degree programme …', 'Seminar Paper in …', 'Supervisor:', "
+            "'Author:', 'Matriculation number:', 'Submission date:', 'Number of words:'",
+            all(s in est for s in ("FOM University of Applied Sciences for Economics and Management",
+                                   "Part-time degree programme Bachelor of Science (B.Sc.) Wirtschaftsinformatik",
+                                   "Seminar Paper in Wissenschaftliches Arbeiten", "Supervisor: Prof. Dr.",
+                                   "Author: Vorname Nachname", "Matriculation number: 123456",
+                                   "Submission date: ", "Number of words: ")), est)
+    ext = flat(page_text(en / "expose.pdf", 1))
+    r.check("english: exposé title page 'Exposé for the Bachelor Thesis as an examination in the module …'",
+            "Exposé for the Bachelor Thesis as an examination in the module Exposé to obtain the academic degree "
+            "Bachelor of Science (B.Sc.) in the degree programme Wirtschaftsinformatik at FOM University of Applied "
+            "Sciences for Economics and Management" in ext and "submitted to Prof. Dr. Vorname Nachname" in ext, ext)
+    extoc = flat(page_text(en / "expose.pdf", 2))
+    r.check("english: exposé back matter as numbered chapters '6 Bibliography', '7 Internet Sources', "
+            "'8 List of AI Tools' (ADR-11)",
+            re.search(r"6 Bibliography ?\.+ ?\d+ 7 Internet Sources ?\.+ ?\d+ 8 List of AI Tools", extoc) is not None,
+            extoc[:400])
+
+    # The same source in German: "o. V." is one name, not given name "o." and family name "V."
+    nav = variant(work, "noauthor")
+    add_anonymous(nav)
+    res = build(nav, "thesis.tex")
+    navt = pdf_flat(nav / "thesis.pdf") if res.returncode == 0 else ""
+    r.check("no author and no place: 'Vgl. o. V., Handbuch, 2020, S. 3.' and 'o. V. (Handbuch, 2020): Anonymes "
+            "Handbuch, o. O.: Beispielverlag, 2020' (LF 2.6)",
+            "Vgl. o. V., Handbuch, 2020, S. 3." in navt
+            and "o. V. (Handbuch, 2020): Anonymes Handbuch, o. O.: Beispielverlag, 2020" in navt,
+            " | ".join(re.findall(r".{40}Handbuch.{60}", navt)[:2]))
+
+    ehv = variant(work, "english-harvard", **{"citestyle=chicago": "citestyle=harvard, language=english"})
+    res = build(ehv, "thesis.tex")
+    eht = pdf_flat(ehv / "thesis.pdf") if res.returncode == 0 else ""
+    r.check("english harvard: '(cf. Theisen, 2021, S. 179–193)', '(see Mustermann, 2019, S. 438 ff.)', "
+            "'(cf. DeepL Write, …)'",
+            res.returncode == 0 and "(cf. Theisen, 2021, S. 179–193)" in eht
+            and "(see Mustermann, 2019, S. 438 ff.)" in eht and "(cf. DeepL Write, Zugriff am 01.11.2023)" in eht,
+            res.stdout[-300:])
+    eie = variant(work, "english-ieee", **{"citestyle=chicago": "citestyle=ieee, language=english"})
+    res = build(eie, "thesis.tex")
+    eit = pdf_flat(eie / "thesis.pdf") if res.returncode == 0 else ""
+    eielog = (eie / "thesis.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+    r.check("english ieee: '[cf. 2, S. 179–193]', '[see 3, S. 438 ff.]', 'cf. [4, S. 280], [5, S. 105]', "
+            "heading 'Bibliography', no warnings",
+            res.returncode == 0 and "[cf. 2, S. 179–193]" in eit and "[see 3, S. 438 ff.]" in eit
+            and "cf. [4, S. 280], [5, S. 105]" in eit and "Bibliography [1]" in eit and not warnings_of(eielog),
+            res.stdout[-300:] + " | ".join(warnings_of(eielog)[:3]))
+    eim = variant(work, "english-itm", **{"citestyle=chicago": "citestyle=chicago-short, guide=itm, language=english"})
+    res = build(eim, "thesis.tex")
+    eimt = pdf_flat(eim / "thesis.pdf") if res.returncode == 0 else ""
+    eimtoc = flat(page_text(eim / "thesis.pdf", 2) + page_text(eim / "thesis.pdf", 3)) if res.returncode == 0 else ""
+    r.check("english itm: 'List of Algorithms', 'List of Listings', 'List of AI Tools', 'Glossary' in the contents",
+            all(s in eimtoc for s in ("List of Algorithms", "List of Listings", "List of AI Tools", "Glossary")),
+            eimtoc[:400])
+    r.check("english itm: 'Algorithm 1: …' and 'Listing 1: …' in the caption and in the list, chicago-short "
+            "footnote 'Cf. Theisen, 2021, S. 179–193.'",
+            eimt.count("Algorithm 1: Euklidischer Algorithmus (Pseudocode)") == 2
+            and eimt.count("Listing 1: Euklidischer Algorithmus (Java)") == 2
+            and "Algorithmus 1:" not in eimt and "Quelltext 1:" not in eimt
+            and "Cf. Theisen, 2021, S. 179–193." in eimt,
+            " | ".join(re.findall(r".{20}(?:Algorithm|Listing|Algorithmus|Quelltext) 1:.{30}", eimt)))
+    blang = variant(work, "badlanguage", **{"citestyle=chicago": "citestyle=chicago, language=french"})
+    res = subprocess.run(["lualatex", "-interaction=nonstopmode", "thesis.tex"], cwd=blang,
+                         capture_output=True, text=True)
+    blog = (blang / "thesis.log").read_text(encoding="utf-8", errors="replace")
+    r.check("an unknown language stops with an error", res.returncode != 0
+            and "Unknown value `french' for option language" in blog, blog[-300:])
 
     # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
     wd = work / "wc"

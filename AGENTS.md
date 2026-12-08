@@ -3,7 +3,7 @@
 Instructions for AI tools with file access (Claude Code, Codex, Cursor, GitHub Copilot and others)
 that help a student in this folder. The folder holds a seminar paper, exposé or bachelor or master
 thesis at FOM Hochschule, written in LaTeX with the unofficial template FOM-LaTeX. The student is
-the author; you assist. The paper is German; this file and the code comments are English.
+the author; you assist. The paper is German, or English with `language=english`; this file and the code comments are English.
 
 ## Folder layout
 
@@ -51,6 +51,7 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
 | `citestyle` | `chicago` (default), `chicago-short`, `harvard`, `ieee` |
 | `guide` | `general` (default), `itm` (faculties IT Management and Engineering) |
 | `ibid` | "Ebd." for a repeated source |
+| `language` | `german` (default), `english` |
 
 Change an option only when the student asks; the citation style and the guide are set by the
 module or the supervisor. `\IfGuideITM{…}{…}` includes a part with `guide=itm` only.

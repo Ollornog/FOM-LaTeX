@@ -38,9 +38,12 @@
 %                                                        LF 3.2, ITM 6.2
 %   guide     = general (default) | itm                  which guideline
 %   ibid      = true | false (default)                   "Ebd." (LF 3.2)
+%   language  = german (default) | english               strings, hyphenation
+%                                                        (T-5, ADR-12)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
+\newcommand*\fom@language{german}
 \newif\iffom@ibid
 \newif\iffom@itm
 \DeclareKeys[fom]{
@@ -52,6 +55,8 @@
   guide.usage = load,
   ibid.if = fom@ibid,
   ibid.usage = load,
+  language.store = \fom@language,
+  language.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -84,10 +89,19 @@
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
 % \IfGuideITM{<itm>}{<general>}: for parts that only one guide asks for.
 \newcommand\IfGuideITM[2]{\iffom@itm#1\else#2\fi}
+\fom@checkoption{language}{\fom@language}{german,english}{german}
+\newif\iffom@english
+\Ifstr{\fom@language}{english}{\fom@englishtrue}{}
+% Strings in the language of the paper (ADR-12).
+\input{fom-strings.def}
 
 % --------------------------------------------------------------- packages --
 \RequirePackage{fontspec}
-\RequirePackage[english,main=ngerman]{babel}
+\iffom@english
+  \RequirePackage[ngerman,main=english]{babel}
+\else
+  \RequirePackage[english,main=ngerman]{babel}
+\fi
 \RequirePackage[autostyle=true]{csquotes}
 \RequirePackage{geometry}
 \RequirePackage{xcolor}
@@ -288,7 +302,7 @@
 \newcommand*\fom@beforesource{\vspace{4bp}}% other below a formula (fom-formulas.def)
 \NewDocumentCommand\source{+m}{%
   \par\fom@beforesource
-  {\fom@nocounthere\fom@font{12}{13.8}\raggedright Quelle: #1\par}}
+  {\fom@nocounthere\fom@font{12}{13.8}\raggedright \fom@s{source}: #1\par}}
 
 % Column type L{<width>}: fixed width, left-aligned (narrow cells look odd
 % when justified).
@@ -343,7 +357,7 @@
   make-links=true,
   list/template=fomcolumns,
   list/heading=addchap,
-  list/name=Abkürzungsverzeichnis,
+  list/name=\fom@s{abbreviations},
   % acro does not record uses inside floats, so "used only" would drop
   % abbreviations that occur only in tables: list every declared one.
   list/display=all,
@@ -431,12 +445,12 @@
 \newcommand*\wordsontitle{\fom@wordsontitletrue}
 
 % Default kind of work and degree from the class option type.
-\Ifstr{\fom@type}{seminar}{\renewcommand*\fom@kind{Seminararbeit}}{}
-\Ifstr{\fom@type}{bachelor}{\renewcommand*\fom@kind{Bachelor-Thesis}%
+\Ifstr{\fom@type}{seminar}{\renewcommand*\fom@kind{\fom@s{seminar}}}{}
+\Ifstr{\fom@type}{bachelor}{\renewcommand*\fom@kind{\fom@s{bachelor}}%
   \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
-\Ifstr{\fom@type}{master}{\renewcommand*\fom@kind{Master-Thesis}%
+\Ifstr{\fom@type}{master}{\renewcommand*\fom@kind{\fom@s{master}}%
   \renewcommand*\fom@degree{Master of Science (M.Sc.)}}{}
-\Ifstr{\fom@type}{expose}{\renewcommand*\fom@kind{Exposé zur Bachelor-Thesis}%
+\Ifstr{\fom@type}{expose}{\renewcommand*\fom@kind{\fom@s{expose}}%
   \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
 % Parts after the text: unnumbered (LF 1.1), numbered chapters in an exposé
 % (ADR-11: the outline of the module counts them on, "6 Literaturverzeichnis").
@@ -457,7 +471,7 @@
   \ifx\fom@logo\@empty\else
     \begin{minipage}[t]{3cm}\centering
       \includegraphics[width=2.2cm]{\fom@logo}\par\vspace{2pt}%
-      {\fom@font{7}{8}LaTeX-Vorlage\\inoffiziell\par}%
+      {\fom@font{7}{8}\fom@s{unofficial}\par}%
     \end{minipage}%
   \fi}
 
@@ -478,24 +492,24 @@
   \begingroup
   \fom@nocounthere
   \fom@font{12}{20.7}\raggedright
-  \textbf{FOM Hochschule für Oekonomie \& Management}\fom@logoinmargin\par
+  \textbf{\fom@s{university}}\fom@logoinmargin\par
   \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
   \fom@titleemptylines{1}%
   \ifx\fom@programme\@empty\else
-    \textbf{Berufsbegleitender Studiengang zum \fom@programme}\par\fi
+    \textbf{\fom@s{parttime} \fom@programme}\par\fi
   \fom@titleemptylines{2}%
   \ifx\fom@semester\@empty\else\textbf{\fom@semester}\par\fi
   \fom@titleemptylines{4}%
-  \textbf{\fom@kind\ifx\fom@module\@empty\else\ in \fom@module\fi}\par
+  \textbf{\fom@kind\ifx\fom@module\@empty\else\ \fom@s{kindin} \fom@module\fi}\par
   \fom@titleemptylines{2}%
   \textbf{\fom@title}\par
   \fom@titleemptylines{2}%
   \vspace{6bp}\setlength{\parskip}{0pt}% details: lines without 6 pt between (LF Anhang 3)
-  \ifx\fom@supervisor\@empty\else Betreuer/-in: \fom@supervisor\par\fi
-  Autor/-in: \fom@author\par
-  \ifx\fom@studentid\@empty\else Matrikelnummer: \fom@studentid\par\fi
-  Abgabedatum: \fom@date\par
-  \iffom@wordsontitle Anzahl Wörter: \fom@wordsonly\par\fi
+  \ifx\fom@supervisor\@empty\else \fom@s{supervisor}: \fom@supervisor\par\fi
+  \fom@s{author}: \fom@author\par
+  \ifx\fom@studentid\@empty\else \fom@s{studentid}: \fom@studentid\par\fi
+  \fom@s{submission}: \fom@date\par
+  \iffom@wordsontitle \fom@s{words}: \fom@wordsonly\par\fi
   \endgroup}
 
 % Title page of a thesis (LF Anhang 4, ITM Anhang I): centred, the logo
@@ -505,28 +519,28 @@
   \fom@nocounthere
   \centering
   \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
-  {\fom@font{16}{18.4}FOM Hochschule für Oekonomie \& Management\par}%
+  {\fom@font{16}{18.4}\fom@s{university}\par}%
   \ifx\fom@studycentre\@empty\else
     \vspace{6pt}{\fom@font{12}{13.8}\fom@studycentre\par}\fi
   \vspace{2cm}%
   {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
   \ifx\fom@programme\@empty\else
-    \vspace{6pt}{\fom@font{12}{13.8}im Studiengang \fom@programme\par}\fi
+    \vspace{6pt}{\fom@font{12}{13.8}\fom@s{programme} \fom@programme\par}\fi
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}zur Erlangung des Grades eines\par}%
+  {\fom@font{12}{13.8}\fom@s{degreeof}\par}%
   \vspace{6pt}{\fom@font{14}{16.1}\fom@degree\par}%
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}über das Thema\par}%
+  {\fom@font{12}{13.8}\fom@s{subject}\par}%
   \vspace{6pt}{\fom@font{14}{16.1}\bfseries\fom@title\par}%
   \vspace{1.5cm}%
-  {\fom@font{12}{13.8}von\par\vspace{6pt}\fom@author\par}%
+  {\fom@font{12}{13.8}\fom@s{by}\par\vspace{6pt}\fom@author\par}%
   \vfill
   {\fom@font{12}{17.25}\raggedright
     \begin{tabular}{@{}ll@{}}
-      \ifx\fom@supervisor\@empty\else Erstgutachter/-in & \fom@supervisor\\\fi
-      \ifx\fom@secondsupervisor\@empty\else Zweitgutachter/-in & \fom@secondsupervisor\\\fi
-      \ifx\fom@studentid\@empty\else Matrikelnummer & \fom@studentid\\\fi
-      Abgabedatum & \fom@date
+      \ifx\fom@supervisor\@empty\else \fom@s{firstexaminer} & \fom@supervisor\\\fi
+      \ifx\fom@secondsupervisor\@empty\else \fom@s{secondexaminer} & \fom@secondsupervisor\\\fi
+      \ifx\fom@studentid\@empty\else \fom@s{studentid} & \fom@studentid\\\fi
+      \fom@s{submission} & \fom@date
     \end{tabular}\par}%
   \endgroup}
 
@@ -542,21 +556,21 @@
   {\fom@font{14}{16.1}\bfseries\fom@title\par}%
   \vspace{1.5cm}%
   {\fom@font{12}{13.8}\fom@author\par
-    \ifx\fom@studentid\@empty\else\vspace{6pt}Matrikelnummer: \fom@studentid\par\fi}%
+    \ifx\fom@studentid\@empty\else\vspace{6pt}\fom@s{studentid}: \fom@studentid\par\fi}%
   \vspace{2cm}%
   {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
-  \vspace{6pt}{\fom@font{12}{13.8}als Prüfungsleistung im Rahmen des Moduls\par}%
+  \vspace{6pt}{\fom@font{12}{13.8}\fom@s{examination}\par}%
   \ifx\fom@module\@empty\else\vspace{6pt}{\fom@font{14}{16.1}\fom@module\par}\fi
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}zur Erlangung des akademischen Grades \fom@degree\par
-    \ifx\fom@programme\@empty\else\vspace{6pt}im Studiengang \fom@programme\par\fi
-    \vspace{6pt}der FOM Hochschule für Oekonomie \& Management\par
+  {\fom@font{12}{13.8}\fom@s{academicdegree} \fom@degree\par
+    \ifx\fom@programme\@empty\else\vspace{6pt}\fom@s{programme} \fom@programme\par\fi
+    \vspace{6pt}\fom@s{ofuniversity}\par
     \ifx\fom@studycentre\@empty\else\vspace{6pt}\fom@studycentre\par\fi}%
   \vspace{1.2cm}%
   {\fom@font{12}{13.8}\fom@date\par}%
   \vfill
   \ifx\fom@supervisor\@empty\else
-    {\fom@font{12}{13.8}vorgelegt bei\par\vspace{6pt}\fom@supervisor\par}\fi
+    {\fom@font{12}{13.8}\fom@s{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
   \endgroup}
 
 \newcommand\maketitlepage{%
@@ -574,6 +588,7 @@
 
 % ------------------------------------------------------ confidentiality --
 % Sperrvermerk (LF 1.3, ITM 7.2), wording of both guides.
+% German in an English paper as well: the guides give no English wording (ADR-12).
 % guide=general: after the lists, before the text, Roman page number, listed
 %   in the contents (LF 1.3).
 % guide=itm: directly after the title page, without page number and not in
@@ -653,12 +668,12 @@
   \g@addto@macro\fom@appendixlist{\fom@appendixpart{#1}{#2}}}
 \newcommand\fom@appendixpart[2]{%
   \refstepcounter{fomappendix}%
-  \addsec{Anhang \thefomappendix: #1}%
+  \addsec{\fom@s{appendix} \thefomappendix: #1}%
   \input{#2}\par}
 \newcommand\fom@printappendix{%
   \ifx\fom@appendixlist\@empty\else
     \clearpage
-    \fom@backchap{Anhang}%
+    \fom@backchap{\fom@s{appendix}}%
     \fom@appendixlist
   \fi}
 
@@ -674,7 +689,7 @@
 \newcommand\fom@printaitools{%
   \ifx\fom@aitools\@empty\else
     \clearpage
-    \iffom@itm\fom@backchap{KI-Verzeichnis}\else\fom@backchap{KI-Hilfsmittelverzeichnis}\fi
+    \iffom@itm\fom@backchap{\fom@s{aitoolsitm}}\else\fom@backchap{\fom@s{aitools}}\fi
     \fom@singleafterheading
     {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%
   \fi}
@@ -702,8 +717,10 @@
 
 % ---------------------------------------------- declaration of authorship --
 % Eigenständigkeitserklärung (LF 2.10 with LF Anhang 8; ITM 7.2), wording of
-% both guides. It is confirmed at the registration in the Online-Campus and
-% need not be attached (LF 2.10); if it is attached: last sheet, no page
+% both guides. German in an English paper as well: it is the wording of FOM,
+% and the guides give no English one (ADR-12). It is confirmed at the
+% registration in the Online-Campus and need not be attached (LF 2.10); if it
+% is attached: last sheet, no page
 % number, not in the contents (ITM 7.2). In an exposé it is the last numbered
 % chapter, with page number and in the contents (outline of the module, ADR-11).
 \newcommand\makedeclaration{%
