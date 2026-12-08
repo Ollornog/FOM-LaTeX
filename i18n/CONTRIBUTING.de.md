@@ -37,6 +37,14 @@ Voraussetzungen: TeX Live 2026 mit LuaLaTeX und biber, Python 3, poppler-utils (
 (die Suite lässt `scripts/check-thesis.sh` auch mit dessen POSIX-Werkzeugen laufen, damit es auf macOS
 funktioniert).
 
+## KI-Assistenten
+
+`AGENTS.md` und `CLAUDE.md` in der Wurzel sind für Studierende, die mit der Vorlage schreiben; sie
+kommen ins Release-ZIP (`.github/release_files`). Sie beschreiben nicht die Arbeit am Repository. Ein
+KI-Assistent, der die Vorlage ändert, folgt stattdessen dieser Anleitung: eine Quelle für jeden
+Layoutwert, Tests im selben Commit, `./scripts/check.sh` grün, Doku und `CHANGELOG.md` mit der
+Änderung.
+
 ## Stil
 
 - Code, Kommentare und Commit-Nachrichten auf Englisch, der Vorlagentext auf Deutsch.

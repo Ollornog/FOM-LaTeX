@@ -35,6 +35,14 @@ git push -u origin my-change
 Requirements: TeX Live 2026 with LuaLaTeX and biber, Python 3, poppler-utils (`pdftotext`), BusyBox
 (the suite runs `scripts/check-thesis.sh` with its POSIX tools as well, so that it keeps working on macOS).
 
+## AI assistants
+
+`AGENTS.md` and `CLAUDE.md` in the root are for students who write with the template; they go into
+the release ZIP (`.github/release_files`). They do not describe work on the repository. An AI
+assistant that changes the template follows this guide instead: a source for every layout value,
+tests in the same commit, `./scripts/check.sh` green, documentation and `CHANGELOG.md` along with
+the change.
+
 ## Style
 
 - Code, comments and commit messages are English; the template text is German.

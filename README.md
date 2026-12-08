@@ -42,6 +42,27 @@ your own computer.
 4. `scripts/check-thesis.sh thesis.tex` checks the rules of the guide (Linux, macOS with its own bash 3.2,
    Git Bash).
 
+Step by step per operating system, mostly without admin rights, with VS Code as an alternative
+editor, the font, Zotero and the typical errors: [local installation guide](docs/local-install.md).
+
+## Local installation with an AI assistant
+
+AI tools that can run commands on your computer (Claude Code, Codex, Cursor, GitHub Copilot in
+agent mode and others) can do the installation with you. Unpack the ZIP, open the tool in that
+folder and paste:
+
+```text
+Read docs/local-install.md and set this up for my system. Ask before every installation step,
+avoid admin rights where possible, and finish by building thesis.tex as a test.
+```
+
+A chat in the browser cannot install anything; there the same prompt walks you through the guide
+step by step. For writing with such a tool the ZIP contains `AGENTS.md` (read by most tools
+automatically; `CLAUDE.md` points to it): it explains the folder, the build, the options and the
+rules for citing, and it tells the tool not to change the layout of the class or invent sources.
+The responsibility for the text stays with you: follow the rules of FOM on AI use and list every
+AI tool (`\aitool`, LF 1.6, 2.9).
+
 ## Options
 
 ```latex

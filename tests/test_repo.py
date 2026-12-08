@@ -63,6 +63,9 @@ adressen = hygiene.pruefe_adressen(str(ROOT), FILES, POLICY, zusaetzliche_hosts=
     r"(www\.)?overleaf\.com",
     # Zotero add-on named in the Zotero guide
     r"retorque\.re",
+    # local installation guide: official downloads and documentation
+    r"miktex\.org", r"(www\.)?tug\.org", r"(www\.)?texstudio\.org", r"mirror\.ctan\.org",
+    r"strawberryperl\.com", r"code\.visualstudio\.com", r"(www\.)?zotero\.org", r"git-scm\.com",
     # placeholder addresses of the fictitious Internet sources in references.bib
     r"example\.org"])
 r.check("only neutral example addresses", not adressen, " | ".join(sorted(set(adressen))[:4]))
@@ -72,7 +75,10 @@ blank = hygiene.pruefe_blanke_adressen(str(ROOT), FILES, POLICY,
                                                    # named by the kit's Python matrix source
                                                    "python.org", "devguide.python.org",
                                                    # quick start: where students write the thesis
-                                                   "overleaf.com"])
+                                                   "overleaf.com",
+                                                   # local installation guide: download pages
+                                                   "tug.org", "texstudio.org", "miktex.org",
+                                                   "git-scm.com"])
 r.check("no foreign host names without scheme", not blank, " | ".join(sorted(set(blank))[:4]))
 
 # ---- Version: the class and the CHANGELOG name the same SemVer version
@@ -83,8 +89,11 @@ changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 r.check(f"version {version}: class and CHANGELOG agree",
         version is not None and f"## [{version}]" in changelog)
 
-# ---- Every module and input file of the template is in the release ZIP (Overleaf gets nothing else)
-_release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+# ---- Every module and input file of the template is in the release ZIP (Overleaf gets nothing else).
+# The ZIP list is .github/release_files (release.yml reads it); the example PDFs are named in release.yml.
+_release_yml = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+_release = "\n".join(ln for ln in (ROOT / ".github/release_files").read_text(encoding="utf-8").splitlines()
+                     if not ln.startswith("#"))
 _inputs = sorted({f for f in FILES if re.fullmatch(r"fom-[a-z-]+\.def", f)}
                  | {m + ".tex" for m in re.findall(r"\\input\{([a-z-]+)\}", (ROOT / "thesis.tex").read_text(
                      encoding="utf-8")) if (ROOT / f"{m}.tex").exists()})
@@ -98,7 +107,7 @@ _dirs = sorted({d for e in _examples for d in re.findall(r"\\input\{([a-z]+)/", 
     encoding="utf-8"))})
 _zip_missing = [x for x in [f"{e}.tex" for e in _examples] + _dirs
                 if not re.search(rf"(?<![\w./-]){re.escape(x)}(?![\w./-])", _release)]
-_pdf_missing = [e for e in _examples if f"build/{e}.pdf" not in _release]
+_pdf_missing = [e for e in _examples if f"build/{e}.pdf" not in _release_yml]
 r.check(f"release: examples {', '.join(_examples)} and folders {', '.join(_dirs)} in the ZIP, each as example PDF",
         not _zip_missing and not _pdf_missing and "expose" in _dirs, f"{_zip_missing} {_pdf_missing}")
 
