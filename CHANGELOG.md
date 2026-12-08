@@ -51,6 +51,8 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- `scripts/check-thesis.sh` runs on macOS (bash 3.2, BSD grep, sed and paste): no `grep -P`, no
+  `mapfile`, no GNU-only sed alternation (T-9). The suite runs it with BusyBox tools as well.
 - The first entry of each bibliography list got the gap of a new initial letter whenever the text
   cited anything (biblatex's global instance counter).
 

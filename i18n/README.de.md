@@ -41,7 +41,8 @@ eine Lizenz oder den eigenen Rechner.
 2. [ZIP herunterladen](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip) und entpacken.
 3. In TeXstudio: **Optionen** → **TeXstudio konfigurieren** → **Erzeugen**: Compiler **LuaLaTeX**,
    Literaturverzeichnis **Biber**. Oder auf der Kommandozeile: `latexmk thesis.tex`.
-4. `scripts/check-thesis.sh thesis.tex` prüft die Regeln des Leitfadens (Linux, macOS, Git Bash).
+4. `scripts/check-thesis.sh thesis.tex` prüft die Regeln des Leitfadens (Linux, macOS mit seiner eigenen
+   bash 3.2, Git Bash).
 
 ## Optionen
 
@@ -178,7 +179,7 @@ git config core.hooksPath .githooks
 ./scripts/check.sh        # Bau, Layout, Zitate, Prüfskript, Hygiene
 ```
 
-Voraussetzungen: TeX Live 2026 (LuaLaTeX, biber, latexmk), Python 3, poppler-utils. Siehe
+Voraussetzungen: TeX Live 2026 (LuaLaTeX, biber, latexmk), Python 3, poppler-utils, BusyBox. Siehe
 [CONTRIBUTING.de.md](CONTRIBUTING.de.md); jeder Layoutwert nennt im Kommentar der Klasse seine
 Quelle. Geplantes: [Backlog](../backlog/README.md).
 

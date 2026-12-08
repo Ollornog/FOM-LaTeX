@@ -102,6 +102,19 @@ _pdf_missing = [e for e in _examples if f"build/{e}.pdf" not in _release]
 r.check(f"release: examples {', '.join(_examples)} and folders {', '.join(_dirs)} in the ZIP, each as example PDF",
         not _zip_missing and not _pdf_missing and "expose" in _dirs, f"{_zip_missing} {_pdf_missing}")
 
+# ---- scripts/check-thesis.sh runs on macOS (T-9): bash 3.2 and BSD grep, sed and paste
+_ct = [ln for ln in (ROOT / "scripts/check-thesis.sh").read_text(encoding="utf-8").splitlines()
+       if not ln.lstrip().startswith("#")]
+_gnu_only = {
+    "grep -P": r"\bgrep\s+(-\w*\s+)*-\w*P",
+    "mapfile/readarray (bash 4)": r"\b(mapfile|readarray)\b",
+    "alternation \\| in a basic sed expression": r"\bsed\s+(-n\s+)?'[^']*\\\|",
+    "\\s or \\K in grep or sed": r"\b(grep|sed)\b.*\\[sK](?![a-z])",
+    "paste -s without the file -": r"\bpaste\s+-s\w*(\s*'[^']*')?(?=[\s)|]|$)(?!\s+-(\s|\)|$))",
+}
+_found = [f"{name}: {ln.strip()[:60]}" for name, rx in _gnu_only.items() for ln in _ct if re.search(rx, ln)]
+r.check("check-thesis.sh without GNU-only constructs (macOS, T-9)", not _found, " | ".join(_found[:3]))
+
 # ---- No artefacts, no secrets
 artefakte = hygiene.pruefe_artefakte(FILES, POLICY)
 r.check("no generated artefacts tracked", not artefakte, " | ".join(artefakte[:3]))
