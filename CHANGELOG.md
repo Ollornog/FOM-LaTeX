@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 ### Added
 
 - Internet sources by URL and access date only, the variant of LF 2.6 (`onlinestyle=url`, T-10):
@@ -170,6 +172,7 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Ollornog/FOM-LaTeX/releases/tag/v0.1.0
