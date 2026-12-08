@@ -28,7 +28,7 @@ done
 
 # Class options and source files (the main file and every file it \input's).
 opts=$(grep -oP '^\s*\\documentclass\[\K[^]]*' "$MAIN" || true)
-opt() { grep -oP "(^|,)\s*$1\s*=\s*\K[a-z]+" <<<"$opts" || true; }
+opt() { grep -oP "(^|,)\s*$1\s*=\s*\K[a-z-]+" <<<"$opts" || true; }
 type=$(opt type); type=${type:-bachelor}
 style=$(opt citestyle); style=${style:-chicago}
 guide=$(opt guide); guide=${guide:-general}
@@ -86,7 +86,8 @@ else
 fi
 
 # 4. Keyword of every source (LF 2.6, footnote 54: one keyword of one or two
-#    words per source; Chicago style only, Harvard and IEEE do without).
+#    words per source; Chicago style only, chicago-short, Harvard and IEEE do
+#    without).
 #    Court decisions are cited by court, date and file number (LF 2.7).
 if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
   report=$(awk '

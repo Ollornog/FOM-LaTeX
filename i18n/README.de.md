@@ -52,7 +52,7 @@ eine Lizenz oder den eigenen Rechner.
 | Option | Werte | Wirkung |
 |---|---|---|
 | `type` | `seminar`, `bachelor` (Vorgabe), `master` | Titelblatt (LF Anhang 3 oder 4), Grad, Umfangsprüfung |
-| `citestyle` | `chicago` (Vorgabe), `harvard`, `ieee` | Zitierweise (LF 3.2; IEEE: ITM 6.2) |
+| `citestyle` | `chicago` (Vorgabe), `chicago-short`, `harvard`, `ieee` | Zitierweise (LF 3.2; kurze Fußnoten ohne Stichwort: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
 
@@ -85,6 +85,13 @@ Bei Chicago steht der Beleg nach dem Satzpunkt (`Text.\citecf{key}`), bei Harvar
 (`Text \citecf{key}.`). Seitenangaben: `S.~45\psq` ergibt „S. 45 f.“, `S.~45\psqq` „S. 45 ff.“.
 Mehr im [Spickzettel](CHEATSHEET.de.md).
 
+**Kurze Fußnoten (ITM):** `citestyle=chicago-short` belegt in der Fußnote mit Verfasser, Jahr und
+Seite, wie es der Leitfaden der Dekanate IT-Management und Ingenieurwesen beschreibt (ITM 6.2.1):
+„¹ Vgl. Mustermann/Zweitautor, 2019, S. 438.“ Namen stehen mit Schrägstrich, ab vier Verfassenden
+„Beispiel et al.“; das Literaturverzeichnis kommt ohne Stichwort aus, „Mustermann, Daniel (2019): …“.
+Nach ITM steht das Fußnotenzeichen vor dem Satzpunkt, wenn sich der Beleg auf den Satz bezieht
+(ITM 6.2): `Text\citecf[S.~438]{key}.` ([ADR-10](../backlog/ADR-10-chicago-short.md))
+
 **Urteile, Gesetze und sonstige Quellen (LF 2.7):** Einträge vom Typ `@jurisdiction` kommen in
 ein Rechtsprechungsverzeichnis, Gesetze (`@legislation`), Normen (`@standard`), Patente,
 Interviews, Archivalien und Unternehmensunterlagen (`@misc`) in ein Quellenverzeichnis, beide nach
@@ -112,17 +119,18 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Überschriften 12 pt fett, nummeriert „1“, „1.1“, Nummer hängend 1,5 cm, 12 pt davor, 6 pt danach | LF 1.2 (2b), (8), Word | Klasse |
 | Fußnoten 10 pt, einzeilig, durch Strich getrennt, linksbündig, fortlaufend nummeriert | LF 1.2 (2c), (6), (7) | Klasse |
 | Seitenzahl oben mittig; Titelblatt I ohne Zahl, Vorspann römisch, Text arabisch ab 1 | LF 1.2 (10), Word | Klasse |
+| Seitenzahl und erste Textzeile 11,34 bp unter dem Rand ihres Bereichs, Füllpunkte ohne Lücke, wie Word sie setzt | LF Anhang 12, Muster-Seminararbeit, ADR-9 | Klasse |
 | Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Formel- und Symbolverzeichnis), (Sperrvermerk), Text, Anhang, Literaturverzeichnis, (Rechtsprechungsverzeichnis), (Quellenverzeichnis), KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Beschriftung fett über Abbildungen und Tabellen, „Abbildung 1: …“, Quellenzeile darunter | LF 2.3, Word | `\source`, `\sourcecite` |
 | Formeln mit doppeltem Zeilenabstand abgesetzt, 1 cm eingerückt, nummeriert „(1)“, „(1a)“, Beschriftung „Formel 1: …“ mit Quelle; Formel- und Symbolverzeichnis | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
-| Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert | LF 2.6 | `fom-cite-*.def` |
+| Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert; erster Eintrag 26,7 bp unter der Überschrift, 46,5 bp beim neuen Anfangsbuchstaben | LF 2.6, Anhang 12, ADR-9 | `fom-cite-*.def` |
 | Urteile im Rechtsprechungsverzeichnis, Gesetze, Normen, Interviews, Archivalien im Quellenverzeichnis; Gesetze im Text zitiert | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Anhangteile „Anhang I: …“ | LF 2.8 | `\addappendix` |
 | KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Sperrvermerk | LF 1.3, ITM 7.2 | `\confidential` |
 | Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
-| Seminararbeit: Wortzahl auf dem Titelblatt | Muster-Seminararbeit | `\wordsontitle` |
+| Seminararbeit: Titelblatt im Raster der Leerzeilen von LF Anhang 3, Logo im oberen Rand; Wortzahl | LF Anhang 3, Muster-Seminararbeit, ADR-9 | `\wordsontitle` |
 | Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
@@ -137,7 +145,12 @@ es:
 
 - Literaturverzeichnis: 6 pt zwischen den Einträgen und eine Leerzeile mehr beim Wechsel des
   Anfangsbuchstabens (LF 2.6 nennt einfachen Abstand und zeigt größere Lücken beim neuen
-  Buchstaben).
+  Buchstaben; die Abstände sind in LF Anhang 12 gemessen).
+- Abgleich mit Word (Muster-Seminararbeit, LF Anhang 12, [ADR-9](../backlog/ADR-9-comparison-with-word.md)):
+  Die übrigen Abweichungen liegen unter 0,5 mm (die letzte Fußnotenzeile steht 1,4 bp tiefer). Word zählt die Fußnoten in der Wortzahl standardmäßig mit; die Vorlage zählt nur den
+  Text (LF 1.2 (10)), ihre Zahl ist deshalb kleiner. Die Muster-Seminararbeit führt Internetquellen
+  nur mit der URL auf, eine Variante, die LF 2.6 zulässt; die Vorlage setzt den vollen Eintrag
+  (die Variante ist geplant).
 - Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
 - ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
 - Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.
