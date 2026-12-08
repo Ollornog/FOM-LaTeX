@@ -86,9 +86,10 @@ def header(pdf: Path, page: int) -> list[tuple[float, float, float, float, str]]
 
 
 def line_of(pdf: Path, page: int, word: str) -> str:
-    """The words on the line of the first occurrence of <word>, left to right."""
+    """The words on the line of the first occurrence of <word>, left to right. Dot leaders without
+    gaps (ADR-9) may join the last word of an entry, "(Java)......", when no space is left."""
     ws = words(pdf, page)
-    hit = next((w for w in ws if w[4] == word), None)
+    hit = next((w for w in ws if w[4] == word or w[4].startswith(word + "..")), None)
     if hit is None:
         return ""
     return " ".join(w[4] for w in sorted((w for w in ws if abs(w[3] - hit[3]) < 1.5), key=lambda w: w[0]))
