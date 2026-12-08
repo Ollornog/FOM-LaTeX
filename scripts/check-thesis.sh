@@ -34,6 +34,7 @@ opt() { sed -nE "s/^(.*,)?[[:space:]]*$1[[:space:]]*=[[:space:]]*([a-z-]+).*/\2/
 type=$(opt type); type=${type:-bachelor}
 style=$(opt citestyle); style=${style:-chicago}
 guide=$(opt guide); guide=${guide:-general}
+online=$(opt onlinestyle); online=${online:-full}
 # Arrays filled line by line (mapfile needs bash 4; macOS ships bash 3.2).
 inputs=()
 while IFS= read -r f; do inputs+=("$f"); done < <(grep -v '^[[:space:]]*%' "$MAIN" \
@@ -99,14 +100,16 @@ fi
 # 4. Keyword of every source (LF 2.6, footnote 54: one keyword of one or two
 #    words per source; Chicago style only, chicago-short, Harvard and IEEE do
 #    without).
-#    Court decisions are cited by court, date and file number (LF 2.7).
+#    Court decisions are cited by court, date and file number (LF 2.7), Internet
+#    sources with onlinestyle=url by their URL (LF 2.6 variant).
 if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
-  report=$(awk '
+  report=$(awk -v online="$online" '
     /^[[:space:]]*\\entry\{/ { key = $0; sub(/^[[:space:]]*\\entry\{/, "", key); type = key
       sub(/\}.*/, "", key); sub(/^[^}]*\}\{/, "", type); sub(/\}.*/, "", type); kw = "" }
     /\\field\{shorttitle\}/ { kw = $0; sub(/.*\\field\{shorttitle\}\{/, "", kw); sub(/\}[[:space:]]*$/, "", kw) }
     /^[[:space:]]*\\endentry/ {
       if (type == "jurisdiction") next
+      if (type == "online" && online == "url") next
       if (kw == "") print "missing " key
       else if (split(kw, w, /[[:space:]]+/) > 2) print "long " key " (" kw ")"
     }' "$BUILD/$NAME.bbl")

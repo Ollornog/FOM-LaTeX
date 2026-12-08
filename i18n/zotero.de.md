@@ -43,7 +43,7 @@ hochladen (bezahlte Overleaf-Tarife können Zotero direkt verbinden).
 | Datum | `date` | ohne Datum „o. J.“ |
 | Ort | `location` | ohne Ort „o. O.“ |
 | Auflage | `edition` | „3. Aufl.“ (erst ab der zweiten Auflage) |
-| Zugriff | `urldate` | Internetquellen: „[Zugriff 2021-03-17]“ |
+| Zugriff | `urldate` | Internetquellen: „[Zugriff 2021-03-17]“; mit `onlinestyle=url` „Zugriff am 17.03.2021“ |
 
 - Bücher: Eintragsart **Buch**; Beiträge in Sammelwerken: **Buchteil** mit den Herausgebenden und
   dem Titel des Sammelwerks. Das Sammelwerk steht als eigener Eintrag im Verzeichnis (LF 2.6).

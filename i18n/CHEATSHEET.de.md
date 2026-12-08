@@ -50,6 +50,13 @@ Satzpunkt, wenn sich der Beleg auf den Satz bezieht.
 Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
 ```
 
+Internetquellen mit `onlinestyle=url` (Variante aus LF 2.6): dieselben Befehle, die URL ersetzt
+Verfasser, Stichwort und Jahr.
+
+```latex
+Sinngemäß übernommen.\citecf{verein_oj}   % ¹ Vgl. https://example.org/faq, Zugriff am 15.01.2024.
+```
+
 ## Längere Zitate
 
 ```latex

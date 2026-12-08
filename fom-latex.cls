@@ -40,10 +40,13 @@
 %   ibid      = true | false (default)                   "Ebd." (LF 3.2)
 %   language  = german (default) | english               strings, hyphenation
 %                                                        (T-5, ADR-12)
+%   onlinestyle = full (default) | url                   Internet sources by URL
+%                                                        and access date (LF 2.6)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
 \newcommand*\fom@language{german}
+\newcommand*\fom@onlinestyle{full}
 \newif\iffom@ibid
 \newif\iffom@itm
 \DeclareKeys[fom]{
@@ -57,6 +60,8 @@
   ibid.usage = load,
   language.store = \fom@language,
   language.usage = load,
+  onlinestyle.store = \fom@onlinestyle,
+  onlinestyle.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -92,6 +97,16 @@
 \fom@checkoption{language}{\fom@language}{german,english}{german}
 \newif\iffom@english
 \Ifstr{\fom@language}{english}{\fom@englishtrue}{}
+% Internet sources by their URL and access date only, the variant of LF 2.6
+% (T-10): "Vgl. https://…, Zugriff am 05.07.2017." in the citation, the same
+% without full stop in the list. A rule of the LF styles; IEEE keeps its own
+% format for online sources.
+\fom@checkoption{onlinestyle}{\fom@onlinestyle}{full,url}{full}
+\newif\iffom@onlineurl
+\Ifstr{\fom@onlinestyle}{url}{%
+  \Ifstr{\fom@citestyle}{ieee}
+    {\ClassWarningNoLine{fom-latex}{onlinestyle=url has no effect with citestyle=ieee}}
+    {\fom@onlineurltrue}}{}
 % Strings in the language of the paper (ADR-12).
 \input{fom-strings.def}
 
@@ -388,6 +403,17 @@
   {\multicitedelim}
   {\usebibmacro{postnote}}
 \NewDocumentCommand\citelaw{o m}{\IfValueTF{#1}{\fom@citelaw[#1][]{#2}}{\fom@citelaw{#2}}}
+% onlinestyle=url (LF 2.6 variant, T-10): an Internet source with a URL is
+% cited by "URL, Zugriff am TT.MM.JJJJ" in every citation of the LF styles
+% ("Ebd." stays); without a URL as usual. The list: fom-cite-common.def.
+\iffom@onlineurl
+  \letbibmacro{fom:cite:full}{cite}
+  \renewbibmacro*{cite}{%
+    \ifboolexpr{test {\ifentrytype{online}} and not test {\iffieldundef{url}}
+                 and not (test {\ifciteibid} and not test {\iffirstonpage})}
+      {\usebibmacro{fom:urlaccess}}
+      {\usebibmacro{fom:cite:full}}}
+\fi
 
 % hyperref last: it patches commands of the packages above.
 \RequirePackage{hyperref}

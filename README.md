@@ -14,10 +14,12 @@ It implements the *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussa
 2024, "LF") and the styles of the Word template *Formatvorlage Seminararbeiten* of the module
 "Wissenschaftliches Arbeiten". With `guide=itm` it follows the *Leitfaden zur Gestaltung
 wissenschaftlicher Arbeiten* of the faculties IT Management (Wirtschaftsinformatik) and Engineering
-(version 1.4, March 2024, "ITM"). **Ask your supervisor whether a LaTeX version is accepted**; the
-title page of a thesis is provided by FOM in the Online-Campus (LF 2.1): put the PDF next to
-`thesis.tex` and write `\titlepagepdf{titelblatt.pdf}` in `metadata.tex`, then it replaces the title
-page set by the template.
+(version 1.4, March 2024, "ITM"). The template sets its own title page. FOM provides the title page
+of a thesis in the Online-Campus (LF 2.1); being unofficial, the template cannot promise that FOM
+accepts a LaTeX version or its title page: if in doubt, ask your supervisor. If the supervisor asks
+for the Online-Campus page, put the PDF next to `thesis.tex` and write
+`\titlepagepdf{titelblatt.pdf}` in `metadata.tex`, then it replaces the title page set by the
+template.
 
 ## Quick start without installing anything (Overleaf)
 
@@ -76,6 +78,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
 | `language` | `german` (default), `english` | English headings, title pages and citation words for a paper in English (after agreement with the supervisor) |
+| `onlinestyle` | `full` (default), `url` | Internet sources by URL and access date only, the variant of LF 2.6 (not with IEEE) |
 
 **Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`
@@ -135,6 +138,13 @@ archives and company documents (`@misc`) to a Quellenverzeichnis, both after the
 `keywords = {source}` or `keywords = {literature}` moves an entry. IEEE and `guide=itm` keep one
 list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)). Examples in `references.bib`.
 
+**Internet sources by URL only (LF 2.6):** the guide allows a variant that names an Internet source
+by its address and the access date only. `onlinestyle=url` sets it in every citation and in the
+list: "¹ Vgl. https://example.org/faq, Zugriff am 15.01.2024." (Harvard: "(vgl. https://…, Zugriff
+am …)"), under "Internetquellen" "https://example.org/faq, Zugriff am 15.01.2024" without full stop,
+sorted by the address without "https://" and "www." (LF Anhang 12). Such an entry needs no keyword.
+The default is the full entry; IEEE keeps its own format.
+
 **Keyword ("Stichwort"):** the Chicago style of FOM names a keyword of one or two words for every
 source. The template takes it from the field `shorttitle`, in Zotero the field **Kurztitel**
 (*Short Title*). Without one the full title is used and `scripts/check-thesis.sh` reports it.
@@ -184,7 +194,7 @@ Where the guides leave a value open or contradict each other, the template choos
 - Compared with Word (Muster Seminararbeit, LF Anhang 12, [ADR-9](backlog/ADR-9-comparison-with-word.md)):
   the remaining differences are below 0.5 mm (the last footnote line sits 1.4 bp lower). Word's word count includes the footnotes by default; the template counts the text only
   (LF 1.2 (10)), so its number is lower. The Muster lists Internet sources by their URL only, a
-  variant LF 2.6 allows; the template uses the full entry (the variant is planned).
+  variant LF 2.6 allows; the template uses the full entry, `onlinestyle=url` the variant.
 - Bibliography ragged right (long URLs); the text is justified.
 - ITM 5.2.2 mentions "Arial 11 pt" as an example; the template uses Times New Roman 12 pt like LF.
 - Math in TeX Gyre Termes Math, a Times-like font.

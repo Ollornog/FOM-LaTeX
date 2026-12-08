@@ -15,10 +15,12 @@ Sie setzt den *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbei
 „LF“) und die Formatvorlagen der Word-Datei *Formatvorlage Seminararbeiten* aus dem Modul
 „Wissenschaftliches Arbeiten“ um. Mit `guide=itm` folgt sie dem *Leitfaden zur Gestaltung
 wissenschaftlicher Arbeiten* der Dekanate IT-Management (Wirtschaftsinformatik) und
-Ingenieurwesen (Version 1.4, März 2024, „ITM“). **Frag deine Betreuung, ob eine LaTeX-Fassung
-angenommen wird**; das Titelblatt einer Abschlussarbeit stellt die FOM im Online-Campus bereit
-(LF 2.1): das PDF neben `thesis.tex` legen und `\titlepagepdf{titelblatt.pdf}` in `metadata.tex`
-schreiben, dann ersetzt es das von der Vorlage gesetzte Titelblatt.
+Ingenieurwesen (Version 1.4, März 2024, „ITM“). Die Vorlage setzt ein eigenes Titelblatt. Das
+Titelblatt einer Abschlussarbeit stellt die FOM im Online-Campus bereit (LF 2.1); als inoffizielle
+Vorlage kann sie nicht zusagen, dass die FOM eine LaTeX-Fassung oder ihr Titelblatt annimmt: im
+Zweifel die Betreuung fragen. Verlangt die Betreuung das Titelblatt aus dem Online-Campus, das PDF
+neben `thesis.tex` legen und `\titlepagepdf{titelblatt.pdf}` in `metadata.tex` schreiben, dann
+ersetzt es das von der Vorlage gesetzte Titelblatt.
 
 ## Schnellstart ohne Installation (Overleaf)
 
@@ -78,6 +80,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
 | `language` | `german` (Vorgabe), `english` | englische Überschriften, Titelseiten und Zitierwörter für eine Arbeit auf Englisch (nach Absprache mit der Betreuung) |
+| `onlinestyle` | `full` (Vorgabe), `url` | Internetquellen nur mit URL und Zugriffsdatum, die Variante aus LF 2.6 (nicht bei IEEE) |
 
 **Exposé** (`type=expose`, Modul „Exposé“, ca. 1.500 Wörter): Titelblatt „Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …“ (für eine Master-Thesis
@@ -139,6 +142,14 @@ dem Literaturverzeichnis. `keywords = {source}` oder `keywords = {literature}` v
 Eintrag. IEEE und `guide=itm` behalten ein Verzeichnis
 ([ADR-7](../backlog/ADR-7-legal-and-other-sources.md)). Beispiele in `references.bib`.
 
+**Internetquellen nur mit URL (LF 2.6):** Der Leitfaden erlaubt eine Variante, die eine
+Internetquelle nur mit Adresse und Zugriffsdatum nennt. `onlinestyle=url` setzt sie in jedem Beleg
+und im Verzeichnis: „¹ Vgl. https://example.org/faq, Zugriff am 15.01.2024.“ (Harvard: „(vgl.
+https://…, Zugriff am …)“), unter „Internetquellen“ „https://example.org/faq, Zugriff am
+15.01.2024“ ohne Schlusspunkt, sortiert nach der Adresse ohne „https://“ und „www.“ (LF Anhang 12).
+Ein solcher Eintrag braucht kein Stichwort. Vorgabe ist der volle Eintrag; IEEE behält sein eigenes
+Format.
+
 **Stichwort:** Die Chicago-Zitierweise der FOM nennt je Quelle ein Stichwort aus ein bis zwei
 Wörtern. Die Vorlage nimmt es aus dem Feld `shorttitle`, in Zotero das Feld **Kurztitel**. Fehlt
 es, steht der volle Titel da, und `scripts/check-thesis.sh` meldet es.
@@ -190,8 +201,8 @@ es:
 - Abgleich mit Word (Muster-Seminararbeit, LF Anhang 12, [ADR-9](../backlog/ADR-9-comparison-with-word.md)):
   Die übrigen Abweichungen liegen unter 0,5 mm (die letzte Fußnotenzeile steht 1,4 bp tiefer). Word zählt die Fußnoten in der Wortzahl standardmäßig mit; die Vorlage zählt nur den
   Text (LF 1.2 (10)), ihre Zahl ist deshalb kleiner. Die Muster-Seminararbeit führt Internetquellen
-  nur mit der URL auf, eine Variante, die LF 2.6 zulässt; die Vorlage setzt den vollen Eintrag
-  (die Variante ist geplant).
+  nur mit der URL auf, eine Variante, die LF 2.6 zulässt; die Vorlage setzt den vollen Eintrag,
+  `onlinestyle=url` die Variante.
 - Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
 - ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
 - Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.

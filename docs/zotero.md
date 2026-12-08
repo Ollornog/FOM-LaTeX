@@ -41,7 +41,7 @@ changes (paid Overleaf plans can link Zotero directly).
 | Date | `date` | without date "o. J." |
 | Place | `location` | without place "o. O." |
 | Edition | `edition` | "3. Aufl." (only from the second edition) |
-| Accessed | `urldate` | Internet sources: "[Zugriff 2021-03-17]" |
+| Accessed | `urldate` | Internet sources: "[Zugriff 2021-03-17]"; with `onlinestyle=url` "Zugriff am 17.03.2021" |
 
 - Books: item type **Book**; contributions in edited volumes: **Book Section** with the editors and
   the title of the volume. The edited volume is listed as an entry of its own (LF 2.6).

@@ -50,6 +50,13 @@ stop if the citation refers to the sentence.
 Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
 ```
 
+Internet sources with `onlinestyle=url` (LF 2.6 variant): the same commands, the URL replaces
+author, keyword and year.
+
+```latex
+Sinngemäß übernommen.\citecf{verein_oj}   % ¹ Vgl. https://example.org/faq, Zugriff am 15.01.2024.
+```
+
 ## Longer quotations
 
 ```latex
