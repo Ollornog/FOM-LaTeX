@@ -1,5 +1,6 @@
 % Fixture: exactly 12 words of text (tests/test_template.py). Not counted:
-% headings, captions, the table, the formula, the source lines and the footnote.
+% headings, captions, the table, the formula, the algorithm, the source code,
+% the source lines and the footnote.
 \documentclass{fom-latex}
 \addbibresource{references.bib}
 \begin{document}
@@ -17,6 +18,17 @@ Eins zwei drei vier fünf sechs.\footnote{Eine Fußnote mit fünf Wörtern.}
   \begin{equation} a = b \end{equation}
   \source{Eigene Darstellung}
 \end{formula}
+
+\begin{algorithm}
+  \caption{Ein Algorithmus}
+  \begin{lstlisting}[style=pseudocode]
+gib eins zurück
+\end{lstlisting}
+\end{algorithm}
+
+\begin{lstlisting}[caption={Ein Quelltext}]
+return 1; // eins
+\end{lstlisting}
 
 Sieben acht neun zehn elf zwölf.
 \makebackmatter

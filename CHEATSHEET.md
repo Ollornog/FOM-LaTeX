@@ -131,6 +131,33 @@ Symbolverzeichnis" go into `symbols.tex`:
 \addsymbol{$C_0$}{Kapitalwert}
 ```
 
+## Algorithms, source code, glossary (ITM)
+
+ITM 5.9 and 5.1; the lists appear only if used.
+
+```latex
+\begin{algorithm}
+  \caption{Euklidischer Algorithmus (Pseudocode)}\label{alg:euklid}
+  \begin{lstlisting}[style=pseudocode]
+Euklid(a, b)
+  solange b $\neq$ 0
+  ...
+\end{lstlisting}
+\end{algorithm}
+
+\begin{lstlisting}[language=Java, caption={Euklidischer Algorithmus (Java)}, label=lst:euklid]
+static int ggt(int a, int b) { ... }
+\end{lstlisting}
+```
+
+Write `\end{lstlisting}` at the start of the line, or the spaces before it become an empty
+numbered line. Glossary terms go into `glossary.tex`:
+
+```latex
+\addglossaryterm{Cloud-Computing}{Bereitstellung von Rechenleistung über das Internet.}
+\addglossaryterm[Aenderungsmanagement]{Änderungsmanagement}{…}  % sort key for an umlaut
+```
+
 ## AI tools
 
 ```latex

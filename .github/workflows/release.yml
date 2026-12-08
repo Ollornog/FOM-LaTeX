@@ -48,8 +48,8 @@ jobs:
           # No folder inside the ZIP: Overleaf ("Upload Project") expects the .tex files at the top.
           git archive --format=zip -o "dist/fom-latex-$TAG.zip" HEAD \
             fom-latex.cls fom-cite-common.def fom-cite-chicago.def fom-cite-harvard.def \
-            fom-cite-ieee.def fom-cite-legal.def fom-formulas.def thesis.tex seminar.tex metadata.tex abbreviations.tex \
-            symbols.tex references.bib \
+            fom-cite-ieee.def fom-cite-legal.def fom-formulas.def fom-lists.def thesis.tex seminar.tex metadata.tex abbreviations.tex \
+            symbols.tex glossary.tex references.bib \
             latexmkrc chapters seminar appendix assets scripts/check-thesis.sh LICENSE NOTICE.md \
             README.md i18n/README.de.md CHEATSHEET.md i18n/CHEATSHEET.de.md docs/zotero.md \
             i18n/zotero.de.md

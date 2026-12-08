@@ -6,6 +6,7 @@
 \input{metadata}
 \input{abbreviations}
 \input{symbols}   % symbols of the formulas (LF 2.5)
+\IfGuideITM{\input{glossary}}{}   % glossary, guide=itm only (ITM 2.1)
 \addbibresource{references.bib}
 
 % AI tools used for the work (KI-Hilfsmittelverzeichnis, LF 1.6, 2.9):
@@ -24,6 +25,7 @@
 \input{chapters/01-einleitung}
 \input{chapters/02-grundlagen}
 \input{chapters/03-umsetzung}
+\IfGuideITM{\input{chapters/03a-code}}{}   % algorithms, source code (ITM 5.9)
 \input{chapters/04-fazit}
 
 \makebackmatter

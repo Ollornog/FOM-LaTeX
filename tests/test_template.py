@@ -24,6 +24,7 @@ r = Report("Template — build, layout and citations")
 
 TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
                   "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def",
+                  "fom-lists.def", "glossary.tex",
                   "thesis.tex",
                   "seminar.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
                   "latexmkrc"]
@@ -194,6 +195,8 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("contents list the appendix parts 'Anhang I: …' (LF 2.8)",
             "Anhang I: Fragebogen" in toc and "Anhang II: Interviewleitfaden" in toc)
     r.check("Internet sources are not in the contents (LF 2.6, footnote 45)", "Internetquellen" not in toc)
+    r.check("general example without the ITM parts: no glossary, algorithms or source code lists",
+            not any(s in toc for s in ("Glossar", "Algorithmenverzeichnis", "Quelltextverzeichnis")))
     lof = flat(page_text(thesis, find_page(thesis, "Abbildungsverzeichnis Abbildung 1")))
     r.check("list of figures 'Abbildung 1: Title … page' (LF 2.3)",
             re.search(r"Abbildung 1: Beispielhafter Geschäftsprozess( \.)+ \d", lof) is not None, lof[:120])
@@ -442,6 +445,40 @@ with tempfile.TemporaryDirectory() as tmp:
             "Rechtsprechungsverzeichnis" not in itoc and "Quellenverzeichnis" not in itoc
             and "BVerfG, Beschl. v. 01.03.1979" in flat(subprocess.run(["pdftotext", str(ipdf), "-"],
                                                                      capture_output=True, text=True).stdout))
+    # ITM parts (ITM 2.1, 5.1, 5.9): lists of algorithms and source code after the list of tables,
+    # glossary after the appendix
+    iorder = ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Algorithmenverzeichnis", "Quelltextverzeichnis",
+              "Abkürzungsverzeichnis", "1 Einleitung", "Anhang", "Glossar"]
+    ipos = [itoc.find(s) for s in iorder]
+    r.check("itm: lists of algorithms and source code after the list of tables, glossary after the appendix "
+            "(ITM 2.1, 5.1)", all(p >= 0 for p in ipos) and ipos == sorted(ipos), f"{list(zip(iorder, ipos))}")
+    p_ia = find_page(ipdf, "Algorithmenverzeichnis Algorithmus 1")
+    p_iq = find_page(ipdf, "Quelltextverzeichnis Quelltext 1")
+    p_alg = find_page(ipdf, "Algorithmus 1: Euklidischer", p_iq + 1 if p_iq else 1)
+    alg_no = str(p_alg - find_page(ipdf, "Platzhaltertext: Die Einleitung") + 1)
+    r.check("itm: list of algorithms 'Algorithmus 1: Title … page' (ITM 5.9.1)", p_ia > 0 and re.fullmatch(
+        rf"Algorithmus 1: Euklidischer Algorithmus \(Pseudocode\)( \.)+ {alg_no}",
+        line_of(ipdf, p_ia, "(Pseudocode)")) is not None, line_of(ipdf, p_ia, "(Pseudocode)") if p_ia else "")
+    r.check("itm: list of source code 'Quelltext 1: Title … page' (ITM 5.9.2)", p_iq > 0 and re.fullmatch(
+        rf"Quelltext 1: Euklidischer Algorithmus \(Java\)( \.)+ {alg_no}",
+        line_of(ipdf, p_iq, "(Java)")) is not None, line_of(ipdf, p_iq, "(Java)") if p_iq else "")
+    aw = words(ipdf, p_alg) if p_alg else []
+    acap = [w for w in aw if w[4] == "Algorithmus" and aw.index(w) + 1 < len(aw) and aw[aw.index(w) + 1][4] == "1:"]
+    r.check("itm: algorithm caption above, left at the margin (ITM 5.9.1 example)",
+            bool(acap) and near(acap[0][0], LEFT, 0.5))
+    nums = [w[4] for w in aw if acap and acap[0][1] < w[1] < acap[0][1] + 110 and w[0] < LEFT + 0.9 * CM]
+    r.check("itm: lines of the algorithm numbered 1-6 (ITM 5.9.1)", nums == [str(i) for i in range(1, 7)],
+            f"{nums}")
+    afonts = subprocess.run(["pdffonts", "-f", str(p_alg), "-l", str(p_alg), str(ipdf)],
+                            capture_output=True, text=True).stdout if p_alg else ""
+    r.check("itm: source code in a fixed-width font (ITM 5.9.2)", re.search(r"Mono", afonts) is not None, afonts)
+    p_gl = find_page(ipdf, "Glossar Änderungsmanagement")
+    gl = flat(page_text(ipdf, p_gl)) if p_gl else ""
+    r.check("itm: glossary, alphabetical (umlaut by its sort key), term: explanation (ITM 5.1)",
+            re.search(r"Glossar Änderungsmanagement: Geregelter Umgang .* Cloud-Computing: Bereitstellung .* "
+                      r"Pseudocode: Darstellung", gl) is not None, gl[:300])
+    r.check("itm: glossary terms are not in the list of abbreviations",
+            "Cloud-Computing" not in flat(page_text(ipdf, find_page(ipdf, "Abkürzungsverzeichnis ERP"))))
     order = ["Literaturverzeichnis", "KI-Verzeichnis", "Anhang"]
     pos = [itoc.find(s + " ") for s in order]
     r.check("itm: bibliography, AI list, appendix (ITM 2.1)", all(p >= 0 for p in pos) and pos == sorted(pos),

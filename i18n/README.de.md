@@ -59,6 +59,12 @@ eine Lizenz oder den eigenen Rechner.
 Sperrvermerk direkt nach dem Titelblatt ohne Seitenzahl, Nachspann in der Reihenfolge
 Literaturverzeichnis, KI-Verzeichnis, Anhang, Eigenständigkeitserklärung zuletzt ohne Seitenzahl.
 
+Wahlteile des ITM-Leitfadens (ITM 2.1, 5.1, 5.9), jeweils mit Verzeichnis nur bei Verwendung:
+Algorithmen (`\begin{algorithm}` mit `\caption` und einem `lstlisting` im Stil `pseudocode`),
+Quelltexte (`\begin{lstlisting}[language=Java, caption={…}]`) und ein Glossar
+(`\addglossaryterm{Begriff}{Erklärung}` in `glossary.tex`). `\IfGuideITM{…}{…}` bindet sie nur mit
+`guide=itm` ein, wie `thesis.tex` zeigt ([ADR-8](../backlog/ADR-8-itm-lists-packages.md)).
+
 ## Zitieren
 
 Die Befehle sind in jeder Zitierweise gleich:
@@ -114,6 +120,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Sperrvermerk | LF 1.3, ITM 7.2 | `\confidential` |
+| Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
 | Seminararbeit: Wortzahl auf dem Titelblatt | Muster-Seminararbeit | `\wordsontitle` |
 | Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
 
@@ -133,6 +140,8 @@ es:
 - Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
 - ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
 - Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.
+- Glossar (ITM): ITM 2.1 stellt es hinter den Anhang, ITM 5.1 nennt es auch bei den Verzeichnissen
+  des Vorspanns; die Vorlage folgt 2.1 ([ADR-8](../backlog/ADR-8-itm-lists-packages.md)).
 - „2facher Zeilenabstand“ bei Formeln (LF 2.5): 27,6 bp zwischen den Zeilen einer Formel und
   33,6 bp zum Text davor und danach, gemessen an den Beispielen des Leitfadens
   ([ADR-6](../backlog/ADR-6-formula-spacing.md)).

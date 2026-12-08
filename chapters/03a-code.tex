@@ -1,0 +1,32 @@
+% Algorithms and source code (ITM 5.9), part of chapter 3 with guide=itm
+% (thesis.tex: \IfGuideITM{\input{chapters/03a-code}}{}).
+\section{Algorithmen und Quelltexte}
+Algorithmus~\ref{alg:euklid} gibt den euklidischen Algorithmus als Pseudocode wieder, mit Titel
+und nummerierten Zeilen (ITM 5.9.1).
+
+\begin{algorithm}
+  \caption{Euklidischer Algorithmus (Pseudocode)}\label{alg:euklid}
+  \begin{lstlisting}[style=pseudocode]
+Euklid(a, b)
+  solange b $\neq$ 0
+    r = a modulo b
+    a = b
+    b = r
+  gib a zurück
+\end{lstlisting}
+\end{algorithm}
+
+Quelltext~\ref{lst:euklid} setzt ihn in Java um, in einer Schrift mit fester Zeichenbreite und
+mit Kommentaren (ITM 5.9.2).
+
+\begin{lstlisting}[language=Java, caption={Euklidischer Algorithmus (Java)}, label=lst:euklid]
+/** Greatest common divisor of a and b (Euclid). */
+static int ggt(int a, int b) {
+    while (b != 0) {
+        int r = a % b;  // remainder
+        a = b;
+        b = r;
+    }
+    return a;
+}
+\end{lstlisting}

@@ -25,6 +25,10 @@ All notable changes are listed here. The format follows
   `@misc`) after the bibliography; `\citelaw[§~16]{urhg}` cites a law in the text. Chicago cites a
   court decision in full in the footnote, Harvard by court, date and file number. IEEE and
   `guide=itm` keep one list. New module `fom-cite-legal.def`.
+- ITM parts (ITM 2.1, 5.1, 5.9, ADR-8): environment `algorithm` ("Algorithmus 1: …", pseudocode
+  with numbered lines), source code with `lstlisting` ("Quelltext 1: …"), their lists after the list
+  of tables; glossary with `\addglossaryterm` (new file `glossary.tex`) last in the back matter.
+  `\IfGuideITM{…}{…}` for parts of one guide only. New module `fom-lists.def`, new package `listings`.
 - `nightly-repeat` workflow: the full suite twice a night on main (only after new commits), a flaky
   test turns it red; `ci.yml` can be called by it (`workflow_call`).
 
