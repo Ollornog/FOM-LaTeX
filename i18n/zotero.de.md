@@ -48,13 +48,53 @@ hochladen (bezahlte Overleaf-Tarife können Zotero direkt verbinden).
 - Bücher: Eintragsart **Buch**; Beiträge in Sammelwerken: **Buchteil** mit den Herausgebenden und
   dem Titel des Sammelwerks. Das Sammelwerk steht als eigener Eintrag im Verzeichnis (LF 2.6).
 - Urteile, Gesetze, Normen, Interviews (LF 2.7): Die Vorlage ordnet sie nach dem biblatex-Typ in
-  `references.bib`: `@jurisdiction` ins Rechtsprechungsverzeichnis (Felder `institution` Gericht,
-  `type` „Urt.“/„Beschl.“, `date`, `number` Aktenzeichen, `journaltitle`, `volume`, `pages`,
-  `addendum` Parallelfundstelle), `@legislation`, `@standard`, `@misc` und ähnliche ins
-  Quellenverzeichnis. Den Typ des exportierten Eintrags einmal prüfen; `keywords = {source}` oder
-  `keywords = {literature}` (Zotero-Tag, exportiert als `keywords`) verschiebt einen Eintrag.
+  `references.bib`: `@jurisdiction` ins Rechtsprechungsverzeichnis, `@legislation`, `@standard`,
+  `@misc` und ähnliche ins Quellenverzeichnis (siehe nächster Abschnitt). Den Typ des exportierten
+  Eintrags einmal prüfen; `keywords = {source}` oder `keywords = {literature}` (Zotero-Tag,
+  exportiert als `keywords`) verschiebt einen Eintrag.
 - Internetquellen: Eintragsart **Webseite**; sie stehen im eigenen Verzeichnis „Internetquellen“.
 - `scripts/check-thesis.sh` listet jede zitierte Quelle ohne Stichwort.
+
+## Urteile, Gesetze und Interviews
+
+Better BibTeX exportiert diese Eintragsarten wie unten (sein biblatex-Übersetzer und seine
+Exporttests, geprüft im Dezember 2026). Für die Art der Entscheidung, die Parallelfundstelle, die
+Änderungen eines Gesetzes und die Beschreibung eines Interviews hat Zotero kein Feld: sie gehören ins
+Feld **Extra**, je Zeile eine, als `tex.<feld>: <wert>`; Better BibTeX übernimmt eine solche Zeile in
+den Eintrag.
+
+| Zotero | `references.bib` | Gedruckt |
+|---|---|---|
+| **Gerichtsentscheidung** (*Case*) | `@jurisdiction` | Rechtsprechungsverzeichnis; Fußnote vollständig (Chicago), Gericht, Datum und Aktenzeichen (Harvard) |
+| Gericht | `institution` | „BVerfG“ |
+| Entscheidungsdatum | `date` | „15.12.1983“ |
+| Aktenzeichen | `number` | „1 BvR 209/83“ |
+| Entscheidungssammlung, Band, Erste Seite | `journaltitle`, `volume`, `pages` | „BVerfGE 65, 1–71“ |
+| Extra `tex.type: Urt.` | `type` | „Urt.“ oder „Beschl.“ |
+| Extra `tex.addendum: NJW 1984, 419` | `addendum` | „= NJW 1984, 419“ (Parallelfundstelle) |
+| Titel, Kurztitel | `title`, `shorttitle` | nicht gedruckt: LF 2.7 nennt eine Entscheidung nach Gericht, Datum und Aktenzeichen |
+| **Gesetz** (*Statute*) | `@legislation` | Quellenverzeichnis; `\citelaw` im Text |
+| Name des Erlasses, Kurztitel | `title`, `shorttitle` | „Bundesdatenschutzgesetz (BDSG)“; `\citelaw[§~26]{key}` ergibt „§ 26 BDSG“ |
+| Datum des Inkrafttretens | `date` | „vom 30.06.2017“ |
+| Code, Codenummer, Seiten | `journaltitle`, `volume`, `pages` | „(BGBl. I, 2097)“ |
+| Extra `tex.addendum: zuletzt geändert durch …` | `addendum` | die Änderungen nach der Fundstelle |
+| Öffentliche Gesetzesnummer | `number` | nicht gedruckt: kein Teil einer deutschen Angabe |
+| **Interview** | `@misc` | Quellenverzeichnis |
+| Interview mit | `author` | „Experte, Erik“ |
+| Kurztitel, Datum, Titel | `shorttitle`, `date`, `title` | „(Digitalisierung, 2026): Digitalisierung im Mittelstand“ |
+| Extra `tex.howpublished: Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]` | `howpublished` | die Beschreibung (LF 2.6) |
+| Interviewer | ebenfalls `author` | nur „Interview mit“ als Beitragende eintragen; den Interviewer bei Bedarf in der Beschreibung nennen |
+| Medium | nicht exportiert | in die Beschreibung schreiben |
+
+Beispiel für das Feld Extra einer Gerichtsentscheidung:
+
+```text
+tex.type: Urt.
+tex.addendum: NJW 1984, 419
+```
+
+`tests/fixtures/bbt-export.bib` im Repository enthält die drei Einträge in genau dieser Form; die
+Tests prüfen, dass jedes Feld oben gedruckt wird.
 
 ## Word-Dokumente
 

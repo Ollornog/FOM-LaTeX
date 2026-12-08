@@ -47,13 +47,51 @@ changes (paid Overleaf plans can link Zotero directly).
   the title of the volume. The edited volume is listed as an entry of its own (LF 2.6).
 - Internet sources: item type **Web Page**; they appear in the separate list "Internetquellen".
 - Court decisions, laws, standards, interviews (LF 2.7): the template sorts them by the biblatex
-  entry type in `references.bib`: `@jurisdiction` to the Rechtsprechungsverzeichnis (fields
-  `institution` court, `type` "Urt."/"Beschl.", `date`, `number` file number, `journaltitle`,
-  `volume`, `pages`, `addendum` parallel reporter), `@legislation`, `@standard`, `@misc` and the
-  like to the Quellenverzeichnis. Check the type of the exported entry once; add
-  `keywords = {source}` or `keywords = {literature}` (Zotero tag, exported as `keywords`) to move
-  an entry.
+  entry type in `references.bib`: `@jurisdiction` to the Rechtsprechungsverzeichnis, `@legislation`,
+  `@standard`, `@misc` and the like to the Quellenverzeichnis (see the next section). Check the type
+  of the exported entry once; add `keywords = {source}` or `keywords = {literature}` (Zotero tag,
+  exported as `keywords`) to move an entry.
 - `scripts/check-thesis.sh` lists every cited source without a keyword.
+
+## Court decisions, laws and interviews
+
+Better BibTeX exports these item types as below (its biblatex translator and its export tests,
+checked in December 2026). Zotero has no field for the kind of decision, the parallel reporter, the
+amendments of a law or the description of an interview: write them into the field **Extra**, one per
+line, as `tex.<field>: <value>`; Better BibTeX copies such a line into the entry.
+
+| Zotero | `references.bib` | Printed |
+|---|---|---|
+| **Case** | `@jurisdiction` | Rechtsprechungsverzeichnis; footnote in full (Chicago), court, date and file number (Harvard) |
+| Court | `institution` | "BVerfG" |
+| Date Decided | `date` | "15.12.1983" |
+| Docket Number | `number` | "1 BvR 209/83" |
+| Reporter, Reporter Volume, First Page | `journaltitle`, `volume`, `pages` | "BVerfGE 65, 1–71" |
+| Extra `tex.type: Urt.` | `type` | "Urt." or "Beschl." |
+| Extra `tex.addendum: NJW 1984, 419` | `addendum` | "= NJW 1984, 419" (parallel reporter) |
+| Case Name, Short Title | `title`, `shorttitle` | not printed: LF 2.7 names a decision by court, date and file number |
+| **Statute** | `@legislation` | Quellenverzeichnis; `\citelaw` in the text |
+| Name of Act, Short Title | `title`, `shorttitle` | "Bundesdatenschutzgesetz (BDSG)"; `\citelaw[§~26]{key}` gives "§ 26 BDSG" |
+| Date Enacted | `date` | "vom 30.06.2017" |
+| Code, Code Number, Pages | `journaltitle`, `volume`, `pages` | "(BGBl. I, 2097)" |
+| Extra `tex.addendum: zuletzt geändert durch …` | `addendum` | the amendments after the gazette |
+| Public Law Number | `number` | not printed: not part of a German citation |
+| **Interview** | `@misc` | Quellenverzeichnis |
+| Interviewee | `author` | "Experte, Erik" |
+| Short Title, Date, Title | `shorttitle`, `date`, `title` | "(Digitalisierung, 2026): Digitalisierung im Mittelstand" |
+| Extra `tex.howpublished: Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]` | `howpublished` | the description (LF 2.6) |
+| Interviewer | `author` as well | enter only the interviewee as a creator; name the interviewer in the description if needed |
+| Medium | not exported | write it into the description |
+
+Example of the field Extra of a case:
+
+```text
+tex.type: Urt.
+tex.addendum: NJW 1984, 419
+```
+
+`tests/fixtures/bbt-export.bib` in the repository holds the three entries in exactly this form; the
+tests check that every field above is printed.
 
 ## Word documents
 

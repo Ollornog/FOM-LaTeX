@@ -1,0 +1,57 @@
+% Fixture: a court decision, a law and an interview in the form Better BibTeX
+% exports them from Zotero (T-13, tests/test_template.py). Field names and
+% their order follow the biblatex translator of Better BibTeX
+% (retorquere/zotero-better-bibtex, translators/bibtex/biblatex.ts, commit
+% a43de52 of 2026-12-03) and its export tests "@jurisdiction; map
+% court,authority to institution #326", "@legislation; map code,
+% container-title to journaltitle #327" and "Interviewee is incorrectly mapped
+% in biblatex export #3660":
+%   Case:      Case Name -> title, Date Decided -> date, Reporter ->
+%              journaltitle, Reporter Volume -> volume, Docket Number ->
+%              number, First Page -> pages, Court -> institution
+%   Statute:   Name of Act -> title, Date Enacted -> date, Code ->
+%              journaltitle, Code Number -> volume, Public Law Number ->
+%              number, Pages -> pages
+%   Interview: @misc; Interviewee and Interviewer -> author, Medium is not
+%              exported
+% Fields Zotero has no field for come from the Extra field as "tex.type:
+% Urt.", "tex.addendum: ..." and "tex.howpublished: ..."; Better BibTeX copies
+% them at the end of the entry. Tags become keywords, the language langid.
+
+@jurisdiction{bverfg_1983,
+  title = {Volkszählung},
+  shorttitle = {Volkszählungsurteil},
+  date = {1983-12-15},
+  journaltitle = {BVerfGE},
+  volume = {65},
+  number = {1 BvR 209/83},
+  pages = {1--71},
+  institution = {BVerfG},
+  langid = {ngerman},
+  keywords = {Datenschutz},
+  type = {Urt.},
+  addendum = {NJW 1984, 419}
+}
+
+@legislation{bdsg_2017,
+  title = {Bundesdatenschutzgesetz},
+  shorttitle = {BDSG},
+  date = {2017-06-30},
+  journaltitle = {BGBl.},
+  volume = {I},
+  number = {44},
+  pages = {2097},
+  langid = {ngerman},
+  keywords = {Datenschutz},
+  addendum = {zuletzt geändert durch Gesetz vom 23.06.2021 (BGBl. I, S. 1858)}
+}
+
+@misc{experte_2026,
+  title = {Digitalisierung im Mittelstand},
+  shorttitle = {Digitalisierung},
+  author = {Experte, Erik},
+  date = {2026-05-04},
+  langid = {ngerman},
+  keywords = {Interview},
+  howpublished = {Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]}
+}

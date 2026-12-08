@@ -14,6 +14,10 @@ All notable changes are listed here. The format follows
   address without "https://" and "www." (LF Anhang 12). English: "accessed 2024-01-15". The full
   entry stays the default; with IEEE the option has no effect and warns. `scripts/check-thesis.sh`
   asks for no keyword of such an entry.
+- Zotero guide (`docs/zotero.md`, German `i18n/zotero.de.md`): how Better BibTeX exports court
+  decisions, laws and interviews, which fields go into Zotero's Extra field (`tex.type`,
+  `tex.addendum`, `tex.howpublished`) and which are not printed (T-13). Test entries in the exported
+  form (`tests/fixtures/bbt-export.bib`).
 - Court decisions and laws optionally in the bibliography (`legalsources=bibliography`, T-14,
   ADR-13), sorted with the literature by court or title; no Rechtsprechungsverzeichnis then, the
   other sources stay in the Quellenverzeichnis. The separate lists stay the default (ADR-7).
@@ -25,6 +29,7 @@ All notable changes are listed here. The format follows
 
 ### Changed
 
+- Laws: the part of the gazette (`volume`, Zotero "Code Number") is printed, "(BGBl. I, 2097)" (T-13).
 - README: the template keeps its own title page; `\titlepagepdf` is the fallback when a supervisor
   asks for the title page of the Online-Campus. Being unofficial, the template promises no acceptance
   (T-1).
