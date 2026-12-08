@@ -52,6 +52,7 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
 | `guide` | `general` (default), `itm` (faculties IT Management and Engineering) |
 | `ibid` | "Ebd." for a repeated source |
 | `language` | `german` (default), `english` |
+| `onlinestyle` | `full` (default), `url` (Internet sources by URL and access date only, LF 2.6) |
 
 Change an option only when the student asks; the citation style and the guide are set by the
 module or the supervisor. `\IfGuideITM{…}{…}` includes a part with `guide=itm` only.

@@ -96,6 +96,49 @@
      \usebibmacro{urldate}}%
     {}}
 
+% Internet sources by URL only (onlinestyle=url, LF 2.6 variant and LF Anhang
+% 12, T-10): "https://…, Zugriff am 17.03.2021" in the list, without full stop,
+% sorted by the address without "https://" and "www."; the access date as in
+% the guide's example (English: ISO, as the full entry). The citation is set
+% in fom-latex.cls. An entry without a URL keeps the full form.
+\DeclareFieldFormat{fom:url}{\url{#1}}
+\newbibmacro*{fom:urldate}{%
+  \iffieldundef{urlday}
+    {\printtext{\thefield{urlyear}}}
+    {\iffom@english
+       \printtext{\thefield{urlyear}-\mkmonthzeros{\thefield{urlmonth}}-\mkdayzeros{\thefield{urlday}}}%
+     \else
+       \printtext{\mkdayzeros{\thefield{urlday}}.\mkmonthzeros{\thefield{urlmonth}}.\thefield{urlyear}}%
+     \fi}}
+\newbibmacro*{fom:urlaccess}{%
+  \printfield[fom:url]{url}%
+  \iffieldundef{urlyear}
+    {}
+    {\setunit{\addcomma\space}%
+     \printtext{\fom@s{accessedon}\addspace\usebibmacro{fom:urldate}}}}
+\iffom@onlineurl
+  % URLs in justified text (Harvard) without letter spacing
+  \biburlbigskip=0mu\relax
+  \csletcs{fom@bbx@online@full}{blx@bbx@online}
+  \DeclareBibliographyDriver{online}{%
+    \iffieldundef{url}
+      {\csuse{fom@bbx@online@full}}
+      {\usebibmacro{bibindex}%
+       \usebibmacro{begentry}%
+       \usebibmacro{fom:urlaccess}%
+       \usebibmacro{finentry}}}
+  \DeclareSourcemap{
+    \maps[datatype=bibtex]{
+      \map{
+        \pertype{online}
+        \step[fieldsource=url, final]
+        \step[fieldset=sortkey, origfieldval]
+        \step[fieldsource=sortkey, match=\regexp{\A[A-Za-z]+://(www\.)?}, replace={}]
+      }
+    }
+  }
+\fi
+
 % Journal articles (LF 2.6): "in: Zeitschrift, Jahrgang (Jahr), Nr. 4, S. 1-5"
 \renewcommand*{\jourvoldelim}{\addcomma\addspace}
 \renewbibmacro*{journal+issuetitle}{%

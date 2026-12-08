@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -878,6 +879,76 @@ with tempfile.TemporaryDirectory() as tmp:
     blog = (blang / "thesis.log").read_text(encoding="utf-8", errors="replace")
     r.check("an unknown language stops with an error", res.returncode != 0
             and "Unknown value `french' for option language" in blog, blog[-300:])
+
+    # ---- Internet sources by URL only (onlinestyle=url, LF 2.6 variant and Anhang 12, T-10): "Vgl. URL,
+    #      Zugriff am TT.MM.JJJJ." in the citation, the same without full stop under "Internetquellen". The
+    #      addresses of the copy sort differently by name, by the raw URL and by the URL without "www.":
+    #      only the URL without scheme and "www." puts a.example first.
+    def url_variant(name: str, opts: str, keyword: bool = True) -> Path:
+        d = variant(work, name, **{"citestyle=chicago": opts})
+        b = (d / "references.bib").read_text(encoding="utf-8")
+        b = b.replace("https://example.org/zitierweise", "https://www.a.example/zitierweise").replace(
+            "https://example.org/faq", "http://b.example/faq")
+        if not keyword:
+            b = b.replace("  shorttitle = {Zitierweise},\n", "").replace("  shorttitle = {Fragen},\n", "")
+        (d / "references.bib").write_text(b, encoding="utf-8")
+        ch = d / "chapters" / "02-grundlagen.tex"
+        ch.write_text(ch.read_text(encoding="utf-8").replace(
+            "\\citecf{verein_oj}", "\\citecf{verein_oj} Wörtlich.\\citeq[S.~2]{verein_oj}"), encoding="utf-8")
+        return d
+
+    url_cases = [("url-chicago", "citestyle=chicago, onlinestyle=url", False),
+                 ("url-chicago-short", "citestyle=chicago-short, onlinestyle=url, ibid", True),
+                 ("url-harvard-en", "citestyle=harvard, onlinestyle=url, language=english", True),
+                 ("url-ieee", "citestyle=ieee, onlinestyle=url", True)]
+    url_dirs = {n: url_variant(n, o, k) for n, o, k in url_cases}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        url_res = dict(zip(url_dirs, pool.map(lambda d: build(d, "thesis.tex"), url_dirs.values())))
+    url_text = {n: pdf_flat(d / "thesis.pdf") if url_res[n].returncode == 0 else "" for n, d in url_dirs.items()}
+    url_log = {n: (d / "thesis.log").read_text(encoding="utf-8", errors="replace")
+               if (d / "thesis.log").exists() else "" for n, d in url_dirs.items()}
+    for n in url_dirs:
+        r.check(f"onlinestyle=url: {n} builds", url_res[n].returncode == 0, url_res[n].stdout[-300:])
+    ut = url_text["url-chicago"]
+    for want, why in (("Vgl. https://www.a.example/zitierweise, Zugriff am 17.03.2021.", "footnote 'Vgl. URL, Zugriff am …'"),
+                      ("Vgl. http://b.example/faq, Zugriff am 15.01.2024.", "an entry without date as well"),
+                      ("Internetquellen https://www.a.example/zitierweise, Zugriff am 17.03.2021 "
+                       "http://b.example/faq, Zugriff am 15.01.2024 ", "list without full stop, sorted by the address "
+                                                                       "without 'https://' and 'www.'")):
+        r.check(f"onlinestyle=url chicago: '{want}' ({why}, LF 2.6, Anhang 12)", want in ut + " ",
+                " | ".join(re.findall(r".{30}(?:a\.example|b\.example).{40}", ut)[:4]))
+    r.check("onlinestyle=url chicago: direct quotation 'http://b.example/faq, Zugriff am 15.01.2024, S. 2.' "
+            "without 'Vgl.' (LF 2.6)",
+            re.search(r"(?<!Vgl\. )http://b\.example/faq, Zugriff am 15\.01\.2024, S\. 2\.", ut) is not None)
+    r.check("onlinestyle=url chicago: no keyword, title or '[Zugriff' of the full entry, no warnings",
+            ut != "" and not any(s in ut for s in ("Beispielseite", "Häufige Fragen", "[Zugriff", "<http"))
+            and not warnings_of(url_log["url-chicago"]), " | ".join(warnings_of(url_log["url-chicago"])[:3]))
+    uchk = subprocess.run(["bash", "scripts/check-thesis.sh", "thesis.tex"], cwd=url_dirs["url-chicago"],
+                          capture_output=True, text=True)
+    r.check("check-thesis.sh asks for no keyword of an Internet source with onlinestyle=url",
+            "Jede Quelle hat ein Stichwort" in uchk.stdout, uchk.stdout[:600])
+    ust = url_text["url-chicago-short"]
+    r.check("onlinestyle=url chicago-short: 'Vgl. https://…, Zugriff am …', then 'Ebd., S. 2.' with ibid",
+            "Vgl. http://b.example/faq, Zugriff am 15.01.2024. Ebd., S. 2." in ust,
+            " | ".join(re.findall(r".{30}b\.example.{40}", ust)[:3]))
+    uht = url_text["url-harvard-en"]
+    nows = lambda s: "".join(s.split())  # noqa: E731 - a URL in the text may break at any letter
+    r.check("onlinestyle=url harvard, english: '(cf. https://…, accessed 2021-03-17)', list "
+            "'Internet Sources https://…, accessed …'",
+            all(nows(s) in nows(uht) for s in (
+                "(cf. https://www.a.example/zitierweise, accessed 2021-03-17)",
+                "Wörtlich. (http://b.example/faq, accessed 2024-01-15, S. 2)",
+                "Internet Sources https://www.a.example/zitierweise, accessed 2021-03-17 http://b.example/faq, "
+                "accessed 2024-01-15")),
+            " | ".join(re.findall(r".{30}(?:a\.example|b\.example).{40}", uht)[:4]))
+    r.check("onlinestyle=url harvard: a URL in the justified text is not letter-spaced",
+            uht != "" and re.search(r"[ab] \. example|http s? ?: //", uht) is None,
+            " | ".join(re.findall(r".{20}example.{20}", uht)[:3]))
+    uit = url_text["url-ieee"]
+    r.check("onlinestyle=url ieee: a warning, IEEE's own format stays",
+            "onlinestyle=url has no effect with citestyle=ieee" in url_log["url-ieee"]
+            and "„Beispielseite zur Zitierweise,“ besucht am 2021-03-17" in uit and "Zugriff am" not in uit
+            .replace("Zugriff am 01.11.2023", ""), " | ".join(re.findall(r".{40}a\.example.{20}", uit)[:2]))
 
     # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
     wd = work / "wc"

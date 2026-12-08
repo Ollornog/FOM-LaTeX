@@ -69,6 +69,7 @@
 \fom@defstr{see}{S.~dazu}{See}
 \fom@defstr{seein}{s.~dazu}{see}
 \fom@defstr{accessed}{Zugriff}{accessed}
+\fom@defstr{accessedon}{Zugriff am}{accessed}% onlinestyle=url (LF 2.6 variant)
 \fom@defstr{nodatelong}{keine Datumsangabe}{no date}
 \fom@defstr{noauthor}{o\noexpand\adddot\addspace V\noexpand\adddot}{Anon\noexpand\adddot}
 \fom@defstr{noplace}{o\noexpand\adddot\addspace O\noexpand\adddot}{n\noexpand\adddot\addspace p\noexpand\adddot}

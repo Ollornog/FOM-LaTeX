@@ -6,6 +6,21 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Internet sources by URL and access date only, the variant of LF 2.6 (`onlinestyle=url`, T-10):
+  "Vgl. https://…, Zugriff am 15.01.2024." in the citation (Harvard in brackets, "Ebd." with `ibid`
+  stays), "https://…, Zugriff am 15.01.2024" without full stop under "Internetquellen", sorted by the
+  address without "https://" and "www." (LF Anhang 12). English: "accessed 2024-01-15". The full
+  entry stays the default; with IEEE the option has no effect and warns. `scripts/check-thesis.sh`
+  asks for no keyword of such an entry.
+
+### Changed
+
+- README: the template keeps its own title page; `\titlepagepdf` is the fallback when a supervisor
+  asks for the title page of the Online-Campus. Being unofficial, the template promises no acceptance
+  (T-1).
+
 ## [0.2.0] - 2026-12-08
 
 ### Changed
