@@ -1,0 +1,18 @@
+% Fixture: exactly 12 words of text (tests/test_template.py). Not counted:
+% headings, captions, the table, the source line and the footnote.
+\documentclass{fom-latex}
+\addbibresource{references.bib}
+\begin{document}
+\mainmatter
+\chapter{Eine Überschrift mit fünf Wörtern}
+Eins zwei drei vier fünf sechs.\footnote{Eine Fußnote mit fünf Wörtern.}
+
+\begin{table}
+  \caption{Eine Tabelle}
+  \begin{tabular}{ll} a b & c d \\ \end{tabular}
+  \source{Eigene Darstellung}
+\end{table}
+
+Sieben acht neun zehn elf zwölf.
+\makebackmatter
+\end{document}

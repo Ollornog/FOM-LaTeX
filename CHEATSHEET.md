@@ -1,0 +1,110 @@
+# Cheat sheet: snippets to copy
+
+<b>English</b> · <a href="i18n/CHEATSHEET.de.md">Deutsch</a>
+<br /><br />
+
+Everything here can be copied into the chapter files (`chapters/01-einleitung.tex` etc.). The
+example text in the snippets is German, like the paper.
+
+## Basic rules
+
+- **New paragraph:** an empty line. A single line break in the source changes nothing.
+- **Comment:** everything after `%` is not printed.
+- **Special characters:** write `%`, `&`, `_`, `#` and `$` as `\%`, `\&`, `\_`, `\#` and `\$`.
+- **Quotation marks:** `\enquote{Text}` gives „Text“.
+- **Dash:** `--` gives –, e.g. `S.~12--14`.
+
+## Headings
+
+```latex
+\chapter{Grundlagen}          % 1
+\section{Begriffe}            % 1.1
+\subsection{Prozess}          % 1.1.1
+\subsubsection{Modell}        % 1.1.1.1
+```
+
+Between a heading and its first subheading there is a short introduction (LF 2.2), and every
+divided level has at least two points: 3.2.1 needs a 3.2.2. `scripts/check-thesis.sh` checks both.
+
+## Citing
+
+The key (`theisen_2021`) is the first line of an entry in `references.bib`.
+
+```latex
+Sinngemäß übernommen.\citecf[S.~187]{theisen_2021}         % ¹ Vgl. Theisen, M. R., …, S. 187.
+\enquote{Wörtlich übernommen.}\citeq[S.~187]{theisen_2021}  % ¹ Theisen, M. R., …, S. 187.
+Nur lose angelehnt.\citesee[S.~187\psqq]{theisen_2021}      % ¹ S. dazu Theisen, …, S. 187 ff.
+Zwei Quellen.\citecfs[S.~1]{autor_2012}[S.~2]{zeitschrift_2018}   % ¹ Vgl. Autor, …; Probe, ….
+```
+
+Chicago style: the citation follows the full stop. Harvard and IEEE: before the full stop, after a
+space: `Text \citecf[S.~187]{theisen_2021}.`
+
+## Longer quotations
+
+```latex
+\begin{longquote}
+\enquote{Langes wörtliches Zitat …}\citeq[S.~190]{theisen_2021}
+\end{longquote}
+```
+
+## Abbreviations
+
+In `abbreviations.tex`: `\DeclareAcronym{ERP}{short = ERP, long = Enterprise Resource Planning}`.
+In the text `\ac{ERP}`: the first use prints "Enterprise Resource Planning (ERP)", later ones "ERP".
+Common abbreviations of the Duden (z. B., usw.) are not listed (LF 2.4).
+
+## Figures
+
+```latex
+\begin{figure}
+  \caption{Titel der Abbildung}\label{fig:prozess}
+  \includegraphics[width=\linewidth]{figures/prozess}
+  \sourcecite[In Anlehnung an][S.~8]{zeitschrift_2018}   % or: \source{Eigene Darstellung}
+\end{figure}
+```
+
+Refer to it in the text: `Abbildung~\ref{fig:prozess} zeigt …`. Never at the start of a section
+(LF 2.3). With `guide=itm` the `\caption` goes below the figure.
+
+## Tables
+
+```latex
+\begin{table}
+  \caption{Titel der Tabelle}\label{tab:vergleich}
+  \begin{tabular}{L{4cm}L{4cm}L{4cm}}
+    \toprule
+    Merkmal & Variante A & Variante B \\
+    \midrule
+    Kosten  & gering     & hoch \\
+    \bottomrule
+  \end{tabular}
+  \source{Eigene Darstellung}
+\end{table}
+```
+
+## Formulas
+
+```latex
+\begin{equation}
+  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
+\end{equation}
+```
+
+Refer to it with `Formel~\eqref{eq:kapitalwert}`.
+
+## AI tools
+
+```latex
+Unverändert übernommen.\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}
+Überarbeitet.\aicitecf{DeepL Write, Zugriff am 01.11.2023}
+```
+
+In the preamble (`thesis.tex`), for the list of AI tools: `\aitool{ChatGPT, Version 3.5}`.
+
+## Appendix
+
+In the preamble: `\addappendix{Fragebogen}{appendix/fragebogen}` gives "Anhang I: Fragebogen".
+
+<br /><br />
+<p align="right"><img src="docs/logo.png" alt="FOM-LaTeX" width="60" height="60"></p>

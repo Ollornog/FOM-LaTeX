@@ -1,0 +1,142 @@
+<p align="center"><img src="../docs/logo.png" alt="FOM-LaTeX" width="250" height="250"></p>
+
+<h1 align="center">FOM-LaTeX</h1>
+
+<p align="center"><a href="../README.md">English</a> · <b>Deutsch</b></p>
+
+<p align="right"><a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Lizenz: MIT"></a></p>
+
+Inoffizielle LaTeX-Vorlage für Seminararbeiten sowie Bachelor- und Master-Thesen an der FOM
+Hochschule für Oekonomie & Management. **Das ist keine offizielle Vorlage der FOM Hochschule**; sie
+ist nicht von ihr freigegeben, und das FOM-Logo auf dem Titelblatt ist eine Marke der FOM
+Hochschule ([Hinweise](../NOTICE.md)).
+
+Sie setzt den *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbeiten* (Januar 2024,
+„LF“) und die Formatvorlagen der Word-Datei *Formatvorlage Seminararbeiten* aus dem Modul
+„Wissenschaftliches Arbeiten“ um. Mit `guide=itm` folgt sie dem *Leitfaden zur Gestaltung
+wissenschaftlicher Arbeiten* der Dekanate IT-Management (Wirtschaftsinformatik) und
+Ingenieurwesen (Version 1.4, März 2024, „ITM“). **Frag deine Betreuung, ob eine LaTeX-Fassung
+angenommen wird**; das Titelblatt einer Abschlussarbeit stellt die FOM im Online-Campus bereit
+(LF 2.1).
+
+## Schnellstart ohne Installation (Overleaf)
+
+1. **[Vorlage herunterladen (ZIP)](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip)**, nicht entpacken.
+2. **[Overleaf öffnen](https://www.overleaf.com/project)** und anmelden (ein kostenloses Konto reicht).
+3. **New Project** → **Upload Project** → `fom-latex.zip` wählen.
+4. **Menu** → **Compiler**: **LuaLaTeX**. Hauptdokument: `thesis.tex` (Thesis) oder `seminar.tex`
+   (Seminararbeit).
+5. **Recompile**. Angaben in `metadata.tex` eintragen (Seminararbeit: oben in `seminar.tex`) und in
+   `chapters/` schreiben.
+6. Literatur: die Zotero-Bibliothek als `references.bib` exportieren ([Zotero-Anleitung](zotero.de.md)).
+
+Das kostenlose Overleaf-Konto bricht nach einer Zeitgrenze ab; für eine lange Thesis braucht es
+eine Lizenz oder den eigenen Rechner.
+
+## Auf dem eigenen Rechner
+
+1. TeX Live (Linux), MacTeX (macOS) oder MiKTeX (Windows) installieren, dazu einen Editor wie
+   TeXstudio.
+2. [ZIP herunterladen](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip) und entpacken.
+3. In TeXstudio: **Optionen** → **TeXstudio konfigurieren** → **Erzeugen**: Compiler **LuaLaTeX**,
+   Literaturverzeichnis **Biber**. Oder auf der Kommandozeile: `latexmk thesis.tex`.
+4. `scripts/check-thesis.sh thesis.tex` prüft die Regeln des Leitfadens (Linux, macOS, Git Bash).
+
+## Optionen
+
+```latex
+\documentclass[type=bachelor, citestyle=chicago, guide=general]{fom-latex}
+```
+
+| Option | Werte | Wirkung |
+|---|---|---|
+| `type` | `seminar`, `bachelor` (Vorgabe), `master` | Titelblatt (LF Anhang 3 oder 4), Grad, Umfangsprüfung |
+| `citestyle` | `chicago` (Vorgabe), `harvard`, `ieee` | Zitierweise (LF 3.2; IEEE: ITM 6.2) |
+| `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
+| `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
+
+`guide=itm` ändert: Abbildungsbeschriftungen zentriert (`\caption` unter die Abbildung schreiben),
+Sperrvermerk direkt nach dem Titelblatt ohne Seitenzahl, Nachspann in der Reihenfolge
+Literaturverzeichnis, KI-Verzeichnis, Anhang, Eigenständigkeitserklärung zuletzt ohne Seitenzahl.
+
+## Zitieren
+
+Die Befehle sind in jeder Zitierweise gleich:
+
+| Befehl | Chicago (Fußnote) | Harvard | IEEE |
+|---|---|---|---|
+| `\citecf[S.~438]{key}` | ¹ Vgl. Mayer, D., Finanzinvestitionen, 2019, S. 438. | (vgl. Mayer, 2019, S. 438) | [vgl. 1, S. 438] |
+| `\citeq[S.~438]{key}` | ¹ Mayer, D., Finanzinvestitionen, 2019, S. 438. | (Mayer, 2019, S. 438) | [1, S. 438] |
+| `\citesee[S.~438]{key}` | ¹ S. dazu Mayer, D., … | (s. dazu Mayer, …) | [s. dazu 1, S. 438] |
+| `\citecfs[S.~1]{a}[S.~2]{b}` | ¹ Vgl. A, …; B, …. | (vgl. A, …; B, …) | vgl. [1, S. 1], [2, S. 2] |
+| `\sourcecite[In Anlehnung an][S.~8]{key}` | Quelle: In Anlehnung an Mayer, D., …, S. 8 | … | … |
+| `\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}` | Fußnote | in Klammern | in Klammern |
+
+Bei Chicago steht der Beleg nach dem Satzpunkt (`Text.\citecf{key}`), bei Harvard und IEEE davor
+(`Text \citecf{key}.`). Seitenangaben: `S.~45\psq` ergibt „S. 45 f.“, `S.~45\psqq` „S. 45 ff.“.
+Mehr im [Spickzettel](CHEATSHEET.de.md).
+
+**Stichwort:** Die Chicago-Zitierweise der FOM nennt je Quelle ein Stichwort aus ein bis zwei
+Wörtern. Die Vorlage nimmt es aus dem Feld `shorttitle`, in Zotero das Feld **Kurztitel**. Fehlt
+es, steht der volle Titel da, und `scripts/check-thesis.sh` meldet es.
+
+## Zotero
+
+Mit dem Zotero-Add-on Better BibTeX und automatischem Export nach `references.bib`:
+[Zotero-Anleitung](zotero.de.md). Für Word-Dokumente gibt es einen CSL-Stil der FOM-Zitierweise
+von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiedel/fom-chigaco-citation)
+(GPL-3.0, nicht Teil dieser Vorlage).
+
+## Was umgesetzt ist
+
+| Vorgabe | Quelle | Umsetzung |
+|---|---|---|
+| A4, Ränder oben 4, unten 2, links 4, rechts 2 cm | LF 1.2 (9), Word | `geometry` |
+| Times New Roman 12 pt, 1,5-zeilig, Blocksatz, 6 pt nach dem Absatz, Silbentrennung | LF 1.2 (2a), (3), (5), Word | Tinos, wenn Times New Roman fehlt |
+| Überschriften 12 pt fett, nummeriert „1“, „1.1“, Nummer hängend 1,5 cm, 12 pt davor, 6 pt danach | LF 1.2 (2b), (8), Word | Klasse |
+| Fußnoten 10 pt, einzeilig, durch Strich getrennt, linksbündig, fortlaufend nummeriert | LF 1.2 (2c), (6), (7) | Klasse |
+| Seitenzahl oben mittig; Titelblatt I ohne Zahl, Vorspann römisch, Text arabisch ab 1 | LF 1.2 (10), Word | Klasse |
+| Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Sperrvermerk), Text, Anhang, Literaturverzeichnis, KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Beschriftung fett über Abbildungen und Tabellen, „Abbildung 1: …“, Quellenzeile darunter | LF 2.3, Word | `\source`, `\sourcecite` |
+| Formeln 1 cm eingerückt, nummeriert | LF 2.5 | `amsmath` mit `fleqn` |
+| Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert | LF 2.6 | `fom-cite-*.def` |
+| Anhangteile „Anhang I: …“ | LF 2.8 | `\addappendix` |
+| KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
+| Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |
+| Sperrvermerk | LF 1.3, ITM 7.2 | `\confidential` |
+| Seminararbeit: Wortzahl auf dem Titelblatt | Muster-Seminararbeit | `\wordsontitle` |
+| Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
+
+`scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
+Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen
+Unterpunkt (3.2.1 ohne 3.2.2), eine Abbildung oder Tabelle ohne Quellenzeile, KI-Belege ohne
+Eintrag im KI-Hilfsmittelverzeichnis.
+
+## Offene Punkte
+
+Wo die Leitfäden einen Wert offenlassen oder sich widersprechen, entscheidet die Vorlage und sagt
+es:
+
+- Literaturverzeichnis: 6 pt zwischen den Einträgen und eine Leerzeile mehr beim Wechsel des
+  Anfangsbuchstabens (LF 2.6 nennt einfachen Abstand und zeigt größere Lücken beim neuen
+  Buchstaben).
+- Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
+- ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
+- Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.
+
+## Entwicklung
+
+```bash
+git config core.hooksPath .githooks
+./scripts/check.sh        # Bau, Layout, Zitate, Prüfskript, Hygiene
+```
+
+Voraussetzungen: TeX Live 2026 (LuaLaTeX, biber, latexmk), Python 3, poppler-utils. Siehe
+[CONTRIBUTING.de.md](CONTRIBUTING.de.md); jeder Layoutwert nennt im Kommentar der Klasse seine
+Quelle. Geplantes: [Backlog](../backlog/README.md).
+
+## Lizenz
+
+[MIT](../LICENSE). Die biblatex-Einstellungen sind aus andygrunwald/FOM-LaTeX-Template (MIT)
+übernommen und angepasst; das FOM-Logo ist eine Marke der FOM Hochschule und fällt nicht unter die
+MIT-Lizenz. Einzelheiten: [NOTICE.md](../NOTICE.md).

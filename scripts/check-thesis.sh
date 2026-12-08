@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Checks the measurable rules of the FOM guide (LF = Leitfaden zur formalen
+# Gestaltung von Seminar- und Abschlussarbeiten, January 2024; ITM = guide of
+# the faculties IT Management and Engineering, version 1.4) against the last
+# build. Run `latexmk` first.
+# Usage: scripts/check-thesis.sh [thesis.tex|seminar.tex]   (default thesis.tex)
+# Exit code 0 = all checks passed, 1 = at least one check failed.
+# German quotation marks („…“) in the messages are intended text, not shell quotes.
+# shellcheck disable=SC1111
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+MAIN=${1:-thesis.tex}
+NAME=$(basename "$MAIN" .tex)
+[[ -f "$MAIN" ]] || { echo "❌ $MAIN not found"; exit 1; }
+# Output directory: build/ in a clone of the repository, otherwise next to the .tex file.
+BUILD=.
+[[ -f "build/$NAME.aux" ]] && BUILD=build
+
+fail=0
+ok()   { printf '✅ %s\n' "$1"; }
+bad()  { printf '❌ %s\n' "$1"; fail=1; }
+info() { printf 'ℹ️  %s\n' "$1"; }
+
+for f in "$BUILD/$NAME.log" "$BUILD/$NAME.aux"; do
+  [[ -f "$f" ]] || { echo "❌ $f missing, run latexmk first"; exit 1; }
+done
+
+# Class options and source files (the main file and every file it \input's).
+opts=$(grep -oP '^\s*\\documentclass\[\K[^]]*' "$MAIN" || true)
+opt() { grep -oP "(^|,)\s*$1\s*=\s*\K[a-z]+" <<<"$opts" || true; }
+type=$(opt type); type=${type:-bachelor}
+style=$(opt citestyle); style=${style:-chicago}
+guide=$(opt guide); guide=${guide:-general}
+mapfile -t inputs < <(grep -v '^\s*%' "$MAIN" | grep -oP '\\(input|include)\{\K[^}]+' \
+  | sed 's/\.tex$//' | while read -r f; do [[ -f "$f.tex" ]] && echo "$f.tex"; done)
+# Text files: those inside \mainmatter ... \makebackmatter (chapters).
+mapfile -t text < <(awk '/^[[:space:]]*\\mainmatter/{on=1} /^[[:space:]]*\\makebackmatter/{on=0}
+  on && !/^[[:space:]]*%/ { while (match($0, /\\(input|include)\{[^}]+\}/)) {
+    f = substr($0, RSTART, RLENGTH); sub(/^\\(input|include)\{/, "", f); sub(/\}$/, "", f)
+    sub(/\.tex$/, "", f); print f ".tex"; $0 = substr($0, RSTART + RLENGTH) } }' "$MAIN" \
+  | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
+src=$(cat "$MAIN" "${inputs[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/')
+info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(en)"
+
+# 1. Scope (LF 1.2 (10)): seminar papers as the module says (e.g. 4,000 words),
+#    bachelor 40-60 pages, master 60-80 pages, without figures, tables,
+#    formulas, appendix and lists.
+words=$(grep -oP '\\fom@wordcount\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
+pages=$(grep -oP '\\fom@textpages\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
+if [[ $type == seminar ]]; then
+  target=$(grep -oP '^\s*\\wordtarget\{\K[0-9]+' "$MAIN" || true)
+  if [[ -z "$words" ]]; then
+    bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)"
+  elif [[ -z "$target" ]]; then
+    info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))"
+  else
+    info "Umfang: $words Wörter Text, Vorgabe $target (LF 1.2 (10a)); Abweichung mit der Betreuung klären"
+  fi
+else
+  min=40 max=60
+  [[ $type == master ]] && min=60 max=80
+  if [[ -z "$pages" ]]; then
+    bad "Umfang: keine Seitenzahl des Textteils in $BUILD/$NAME.aux (\\makebackmatter fehlt?)"
+  elif (( pages >= min && pages <= max )); then
+    ok "Umfang: $pages Seiten Textteil ($min–$max, LF 1.2 (10b))"
+  else
+    bad "Umfang: $pages Seiten Textteil, vorgesehen $min–$max (LF 1.2 (10b); Abbildungen und Tabellen zählen hier mit, mit der Betreuung klären)"
+  fi
+  [[ -n "$words" ]] && info "Wörter im Textteil: $words"
+fi
+
+# 2. No glyphs missing from the font (would print as empty boxes)
+missing=$(grep -c 'Missing character' "$BUILD/$NAME.log" || true)
+if (( missing == 0 )); then
+  ok "Schrift: alle Zeichen vorhanden"
+else
+  bad "Schrift: $missing fehlende Zeichen, siehe 'Missing character' in $BUILD/$NAME.log"
+fi
+
+# 3. Undefined references or citations
+if grep -qE 'There were undefined (references|citations)|Citation .* undefined' "$BUILD/$NAME.log"; then
+  bad "Undefinierte Verweise oder Zitate im Log"
+else
+  ok "Alle Verweise und Zitate aufgelöst"
+fi
+
+# 4. Keyword of every source (LF 2.6, footnote 54: one keyword of one or two
+#    words per source; Chicago style only, Harvard and IEEE do without).
+if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
+  report=$(awk '
+    /^[[:space:]]*\\entry\{/ { key = $0; sub(/^[[:space:]]*\\entry\{/, "", key); sub(/\}.*/, "", key); kw = "" }
+    /\\field\{shorttitle\}/ { kw = $0; sub(/.*\\field\{shorttitle\}\{/, "", kw); sub(/\}[[:space:]]*$/, "", kw) }
+    /^[[:space:]]*\\endentry/ {
+      if (kw == "") print "missing " key
+      else if (split(kw, w, /[[:space:]]+/) > 2) print "long " key " (" kw ")"
+    }' "$BUILD/$NAME.bbl")
+  without=$(grep '^missing ' <<<"$report" | cut -d' ' -f2 | paste -sd' ' || true)
+  long=$(grep '^long ' <<<"$report" | cut -d' ' -f2- | paste -sd';' || true)
+  if [[ -z "$without" ]]; then
+    ok "Jede Quelle hat ein Stichwort (Feld shorttitle, Zotero „Kurztitel“)"
+  else
+    bad "Quellen ohne Stichwort (shorttitle, LF 2.6), die Vorlage setzt den vollen Titel ein: $without"
+  fi
+  [[ -n "$long" ]] && info "Stichwort länger als zwei Wörter (LF 2.6, Fußnote 54): $long"
+fi
+
+# 5. A heading is followed by text before the next lower heading (LF 2.2:
+#    "zwischen 3. und 3.1 eine kurze Einführung"), and a figure or table never
+#    starts a section (LF 2.3: "niemals zu Beginn eines Abschnitts").
+structure=$(awk '
+  FNR == 1 { last = -1; head = 0 }
+  /^[[:space:]]*%/ || /^[[:space:]]*$/ { next }
+  { line = $0; sub(/(^|[^\\])%.*/, "", line) }
+  match(line, /^[[:space:]]*\\(chapter|section|subsection|subsubsection)\*?[\[{]/) {
+    cmd = substr(line, RSTART, RLENGTH); gsub(/[^a-z]/, "", cmd)
+    lvl = (cmd == "chapter") ? 0 : (cmd == "section") ? 1 : (cmd == "subsection") ? 2 : 3
+    if (last >= 0 && lvl > last) print "heading " FILENAME ":" FNR
+    last = lvl; head = 1; next
+  }
+  line ~ /^[[:space:]]*\\label\{[^}]*\}[[:space:]]*$/ { next }
+  line ~ /^[[:space:]]*\\begin\{(figure|table|longtable)\}/ { if (head) print "float " FILENAME ":" FNR }
+  { last = -1; head = 0 }
+' "${text[@]}")
+headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' || true)
+floats_bad=$(grep '^float ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' || true)
+if [[ -z "$headings_bad" ]]; then
+  ok "Nach jeder Überschrift folgt Text vor der nächsten Unterüberschrift"
+else
+  bad "Überschrift direkt gefolgt von einer Unterüberschrift (einleitenden Absatz schreiben, LF 2.2): $headings_bad"
+fi
+if [[ -z "$floats_bad" ]]; then
+  ok "Keine Abbildung oder Tabelle am Beginn eines Abschnitts"
+else
+  bad "Abbildung oder Tabelle direkt nach einer Überschrift (LF 2.3): $floats_bad"
+fi
+
+# 6. Every level of the outline that is divided has at least two points
+#    (LF 2.2: "Wird also ein Kapitel 3.2.1 eingeführt, muss es auch ein
+#    Kapitel 3.2.2 geben").
+single=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
+  function close_level(l,   k) { for (k = l; k <= 3; k++) { if (n[k] == 1) print name[k]; n[k] = 0 } }
+  match($0, /^[[:space:]]*\\(chapter|section|subsection|subsubsection)\{[^}]*\}/) {
+    cmd = substr($0, RSTART, RLENGTH); t = cmd
+    sub(/^[[:space:]]*\\[a-z]+\{/, "", t); sub(/\}$/, "", t)
+    sub(/^[[:space:]]*\\/, "", cmd); sub(/\{.*/, "", cmd)
+    lvl = (cmd == "chapter") ? 0 : (cmd == "section") ? 1 : (cmd == "subsection") ? 2 : 3
+    close_level(lvl + 1)
+    n[lvl]++; if (n[lvl] == 1) name[lvl] = t
+  }
+  END { close_level(1) }' | paste -sd';' || true)
+if [[ -z "$single" ]]; then
+  ok "Jede unterteilte Gliederungsebene hat mindestens zwei Punkte"
+else
+  bad "Einzelner Unterpunkt ohne zweiten auf derselben Ebene (LF 2.2): $single"
+fi
+
+# 7. A source line below every figure and table (LF 2.3: "Quelle: …",
+#    also "Quelle: Eigene Darstellung").
+floats_nosource=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
+  /\\begin\{(figure|table)\}/ { inside = 1; src = 0; label = "(ohne Label)" }
+  inside && /\\label\{/ { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
+  inside && /\\(source|sourcecite)[\[{]/ { src = 1 }
+  /\\end\{(figure|table)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' || true)
+if [[ -z "$floats_nosource" ]]; then
+  ok "Jede Abbildung und Tabelle hat eine Quellenzeile"
+else
+  bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3): $floats_nosource"
+fi
+
+# 8. AI tools: used in the text means listed (LF 1.6, 2.9; ITM 6.2.4)
+ai_used=$(grep -cP '\\aicite(cf)?\{' <<<"$src" || true)
+ai_listed=$(grep -cP '^\s*\\aitool\{' <<<"$src" || true)
+if (( ai_used > 0 && ai_listed == 0 )); then
+  bad "KI im Text belegt (\\aicite), aber kein Eintrag \\aitool{…} für das KI-Hilfsmittelverzeichnis (LF 2.9)"
+else
+  ok "KI-Hilfsmittel: $ai_used Beleg(e) im Text, $ai_listed Eintrag/Einträge im Verzeichnis"
+fi
+
+# 9. Page numbers in citations (LF 3.2; ITM 6.2: page numbers are required in
+#    every style): citations without a page, information only (Internet
+#    sources have none).
+cites=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | grep -oP '\\cite(cf|q|see)(\[[^]]*\])?\{' || true)
+cites_total=$(grep -c . <<<"$cites" || true)
+cites_page=$(grep -c '\[' <<<"$cites" || true)
+info "Zitate mit Seitenangabe: $cites_page von $cites_total (ohne Seite nur bei Internetquellen, LF 3.2)"
+
+# 10. Style (LF 1.5): first person and "man" phrases, information only
+style_hits=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' \
+  | grep -oiP '\b(ich finde|meiner Meinung nach|man sagt|man sollte)\b' | sort | uniq -c \
+  | awk '{c=$1; $1=""; printf "%s%s (%d×)", (n++ ? ", " : ""), substr($0,2), c}' || true)
+[[ -n "$style_hits" ]] && info "Formulierungen, die der Leitfaden meidet (LF 1.5): $style_hits"
+
+if [[ $guide == itm ]]; then
+  info "guide=itm: Abbildungsbeschriftung unter die Abbildung schreiben (\\caption nach dem Inhalt, ITM 5.7)"
+fi
+
+exit $fail

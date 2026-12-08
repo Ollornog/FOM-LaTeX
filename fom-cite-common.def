@@ -1,0 +1,169 @@
+% fom-cite-common.def
+% Shared bibliography format of the citation styles chicago and harvard
+% (LF 2.6: "Literaturverzeichnis"). Loaded by fom-cite-chicago.def and
+% fom-cite-harvard.def after biblatex.
+%
+% Adapted from the biblatex settings of andygrunwald/FOM-LaTeX-Template
+% (skripte/modsBiblatex2018.tex, MIT License, Copyright (c) 2020 Andreas
+% Grunwald & contributors; see LICENSE). Changes: the keyword ("Stichwort")
+% comes from the field shorttitle (Zotero: "Kurztitel"), with usera as an
+% alias; German strings only; Internet sources listed separately (LF 2.6).
+
+\RequirePackage{xpatch}
+
+% Bibliography (LF 2.6, Anhang 12): single line spacing, second line indented
+% by 1 cm, 6 pt between entries (Word "Standard": 6 pt after), one empty line
+% of 1.5 lines more where the initial letter changes (A to B).
+\AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
+  \interlinepenalty=10000\relax}
+\setlength{\bibhang}{1cm}
+\setlength{\bibitemsep}{6bp}
+\setlength{\bibinitsep}{26.7bp}% 6 + 20.7 bp (one empty line of 1.5 lines)
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburlucpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+
+% Fields the guide does not ask for (LF 2.6 lists author, keyword, year,
+% title, edition, place, publisher; Internet sources with URL and access).
+\AtEveryBibitem{%
+  \ifentrytype{online}{}{%
+    \clearfield{issn}\clearfield{doi}\clearfield{isbn}%
+    \clearfield{url}\clearfield{urlyear}\clearfield{eprint}}%
+  \clearlist{language}%
+  \clearfield{note}%
+  % Contribution in an edited volume (LF 2.6): "in: Hrsg. (Hrsg.), Titel des
+  % Sammelwerks, Jahr, S. 277-294"; edition, place and publisher only in the
+  % separate entry of the volume.
+  \ifentrytype{incollection}{%
+    \clearfield{edition}\clearlist{location}\clearlist{publisher}}{}%
+}
+
+% No full stop at the end of an entry (LF 2.6: "Alle Angaben im
+% Literaturverzeichnis enden ohne einen Punkt").
+\renewcommand*{\finentrypunct}{}
+\renewcommand*{\newunitpunct}{\addcomma\space}
+\DeclareDelimFormat[bib,biblist]{nametitledelim}{\addcolon\space}
+\DeclareDelimFormat{titleyeardelim}{\newunitpunct}
+
+% Names in italics (LF 2.6, examples), all names in the bibliography, family
+% name first, separated by commas (LF: "Mandl, G., Rabel, K.").
+\renewcommand*{\mkbibnamefamily}{\mkbibemph}
+\renewcommand*{\mkbibnamegiven}{\mkbibemph}
+\renewcommand*{\mkbibnamesuffix}{\mkbibemph}
+\renewcommand*{\mkbibnameprefix}{\mkbibemph}
+\DeclareDelimAlias{finalnamedelim}{multinamedelim}
+\DeclareNameAlias{default}{family-given}
+\DeclareNameAlias{sortname}{default}
+
+\DeclareFieldFormat{editortype}{\mkbibparens{#1}}
+\DeclareDelimFormat{editortypedelim}{\addspace}
+\DeclareFieldFormat{translatortype}{\mkbibparens{#1}}
+\DeclareDelimFormat{translatortypedelim}{\addspace}
+\DeclareDelimFormat[bib,biblist]{innametitledelim}{\addcomma\space}
+
+% Titles upright, without quotation marks (LF 2.6, examples).
+\DeclareFieldFormat*{citetitle}{#1}
+\DeclareFieldFormat*{title}{#1}
+\DeclareFieldFormat*{booktitle}{#1}
+\DeclareFieldFormat*{journaltitle}{#1}
+\DeclareFieldFormat*{shorttitle}{#1}
+
+% Internet sources (LF 2.6): Verfasser (Stichwort, Jahr): Titel,
+% <URL> (Datum der Version) [Zugriff JJJJ-MM-TT].
+\xpatchbibdriver{online}
+  {\usebibmacro{organization+location+date}\newunit\newblock}
+  {}
+  {}{}
+\DeclareFieldFormat[online]{date}{\mkbibparens{#1}}
+\DeclareFieldFormat{urldate}{\mkbibbrackets{Zugriff\addspace#1}}
+\DeclareFieldFormat[online]{url}{<\url{#1}>}
+\renewbibmacro*{url+urldate}{%
+  \usebibmacro{url}%
+  \ifentrytype{online}
+    {\setunit*{\addspace}%
+     \iffieldundef{year}
+       {\printtext{(keine Datumsangabe)}}
+       {\usebibmacro{date}}%
+     \setunit*{\addspace}%
+     \usebibmacro{urldate}}%
+    {}}
+
+% Journal articles (LF 2.6): "in: Zeitschrift, Jahrgang (Jahr), Nr. 4, S. 1-5"
+\renewcommand*{\jourvoldelim}{\addcomma\addspace}
+\renewbibmacro*{journal+issuetitle}{%
+  \usebibmacro{journal}%
+  \setunit*{\jourvoldelim}%
+  \iffieldundef{volume}
+    {}
+    {\printfield{volume}}%
+  \iffieldundef{year}
+    {}
+    {\setunit*{\addspace}\printtext[parens]{\printfield{year}}}%
+  \setunit*{\addcomma\addspace Nr\adddot\addspace}%
+  \printfield{number}%
+  \iffieldundef{eid}{}{\setunit*{\addcomma\space}\printfield{eid}}}
+
+% Missing author, place or year (LF 2.6, 3.2): "o. V.", "o. O.", "o. J.".
+\DefineBibliographyStrings{german}{
+  nodate    = {{}o\adddot\addspace J\adddot},
+  andothers = {et\addabbrvspace al\adddot},
+}
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    % usera (andygrunwald template) is an alias of shorttitle, the keyword
+    \map[overwrite]{
+      \step[fieldsource=usera, final]
+      \step[fieldset=shorttitle, origfieldval]
+    }
+    \map{
+      \step[notfield=translator, final]
+      \step[notfield=editor, final]
+      \step[fieldset=author, fieldvalue={{o\noexpand\adddot\addspace V\noexpand\adddot}}]
+    }
+    \map{
+      \pernottype{online}
+      \pernottype{article}
+      \step[notfield=crossref, final]
+      \step[fieldset=location, fieldvalue={o\noexpand\adddot\addspace O\noexpand\adddot}]
+    }
+  }
+}
+
+% No "o. S." from biblatex; a page number is given in the postnote (ITM 6.2:
+% page numbers are required at FOM in every style), "o. S." only explicitly.
+\renewbibmacro*{postnote}{%
+  \setunit{\postnotedelim}%
+  \iffieldundef{postnote}
+    {}
+    {\printfield{postnote}}}
+
+% Keyword of an entry: shorttitle (Zotero "Kurztitel"); without one the full
+% title (scripts/check-thesis.sh reports it).
+\newbibmacro*{fom:keyword}{%
+  \iffieldundef{shorttitle}
+    {\printfield[citetitle]{title}}
+    {\printfield{shorttitle}}}
+
+% Internet sources at the end, under their own heading that is not in the
+% contents (LF 2.6 and footnote 45); with guide=itm one list (ITM 6.3).
+\newif\iffom@hasprint
+\newif\iffom@hasonline
+\AtEveryCitekey{%
+  \ifentrytype{online}{\global\fom@hasonlinetrue}{\global\fom@hasprinttrue}}
+\newcommand\fom@printbibliography{%
+  \iffom@itm
+    \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi>0
+      \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]%
+    \fi
+  \else
+    \iffom@hasprint
+      \printbibliography[nottype=online, heading=bibintoc, title={Literaturverzeichnis}]%
+      \iffom@hasonline
+        \printbibliography[type=online, heading=subbibliography, title={Internetquellen}]%
+      \fi
+    \else
+      \iffom@hasonline
+        \printbibliography[type=online, heading=bibintoc, title={Literaturverzeichnis}]%
+      \fi
+    \fi
+  \fi}

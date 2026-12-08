@@ -1,0 +1,35 @@
+name: CI
+
+# Feature branches run without CI; the gate is pull requests and main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Never cancel runs on main: a cancelled main commit has no required check afterwards.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  tests:
+    # Public repository: GitHub-hosted runner only (no fork code on own hardware).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: TeX-Live/setup-texlive-action@eb78d21f41941476d9121e3a0abcab73265c876f  # v4.1.1
+        with:
+          package-file: .github/tl_packages
+
+      - name: poppler-utils (pdftotext, pdffonts, pdfinfo)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+
+      - name: Suite (build, layout, checks, hygiene)
+        run: ./scripts/check.sh

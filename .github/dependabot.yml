@@ -1,0 +1,19 @@
+# SHA-pinned actions go stale silently; Dependabot reads the version comment behind the pin.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    cooldown:
+      default-days: 3
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"
+    # The pin of this action belongs to the repokit template (dependabot-auto-merge.yml);
+    # it arrives with `repokit sync`, a bump here would diverge from the template.
+    ignore:
+      - dependency-name: "actions/create-github-app-token"
+    groups:
+      small:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]

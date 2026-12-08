@@ -1,0 +1,21 @@
+% Repository logo: the FOM logo with "LaTeX" and "inoffiziell" below it (the
+% template is not an official template of FOM Hochschule). The FOM logo is a
+% trademark of FOM Hochschule and not covered by the MIT License (NOTICE.md).
+% Build: cd docs && lualatex logo.tex && pdftoppm -r 300 -png -singlefile logo.pdf logo
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage[paperwidth=4.2cm,paperheight=4.2cm,margin=0cm]{geometry}
+\setmainfont{Tinos}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold]
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\begin{document}
+\centering
+\vbox to \textheight{\vfill
+  \hbox to \textwidth{\hfill\includegraphics[height=2.2cm]{../assets/fom-logo}\hfill}
+  \vspace{2mm}
+  \hbox to \textwidth{\hfill\fontsize{20}{22}\selectfont\LaTeX\hfill}
+  \vspace{1mm}
+  \hbox to \textwidth{\hfill\fontsize{9}{11}\selectfont inoffiziell\hfill}
+\vfill}
+\end{document}

@@ -1,0 +1,690 @@
+% fom-latex.cls
+% Class for seminar papers and bachelor or master theses at FOM Hochschule
+% für Oekonomie & Management.
+%
+% UNOFFICIAL. This is not a template of FOM Hochschule. It rebuilds
+%   - the "Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbeiten",
+%     version January 2024 (cited as "LF"), with its title page models
+%     (LF Anhang 3 and 4) and the Word template "Formatvorlage
+%     Seminararbeiten" of the module "Wissenschaftliches Arbeiten" (cited as
+%     "Word"): page layout, paragraph, heading, caption and footnote styles;
+%   - the "Leitfaden zur Gestaltung wissenschaftlicher Arbeiten" of the
+%     faculties IT Management (Wirtschaftsinformatik) and Engineering,
+%     version 1.4 of March 2024 (cited as "ITM"), selected with guide=itm.
+% Both guides give the same page layout; they differ in the order of the
+% parts and in the position of figure captions (see the options below).
+%
+% Engine: LuaLaTeX. Bibliography: biblatex + biber (fom-cite-*.def).
+% License: MIT, see LICENSE.
+
+\NeedsTeXFormat{LaTeX2e}[2024/06/01]
+\ProvidesClass{fom-latex}[2026/12/08 v0.1.0 Seminar paper and thesis, FOM Hochschule (unofficial)]
+
+\RequirePackage{iftex}
+% LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
+% \RequireLuaTeX, because the usual cause is the compiler setting on Overleaf.
+\ifluatex\else
+  \ClassError{fom-latex}{%
+    Compiler must be LuaLaTeX. Overleaf: Menu > Compiler > LuaLaTeX.\MessageBreak
+    Der Compiler muss LuaLaTeX sein. Overleaf: Menu > Compiler > LuaLaTeX}{%
+    The template uses fontspec and LuaTeX features (word count, fonts).}%
+  \expandafter\stop
+\fi
+
+% ---------------------------------------------------------------- options --
+%   type      = seminar | bachelor (default) | master    title page and scope
+%   citestyle = chicago (default) | harvard | ieee       LF 3.2, ITM 6.2
+%   guide     = general (default) | itm                  which guideline
+%   ibid      = true | false (default)                   "Ebd." (LF 3.2)
+\newcommand*\fom@type{bachelor}
+\newcommand*\fom@citestyle{chicago}
+\newcommand*\fom@guide{general}
+\newif\iffom@ibid
+\newif\iffom@itm
+\DeclareKeys[fom]{
+  type.store = \fom@type,
+  type.usage = load,
+  citestyle.store = \fom@citestyle,
+  citestyle.usage = load,
+  guide.store = \fom@guide,
+  guide.usage = load,
+  ibid.if = fom@ibid,
+  ibid.usage = load,
+  unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
+}
+\ProcessKeyOptions[fom]
+
+\LoadClass[
+  fontsize=12bp,           % Word points are PostScript points (bp)
+  DIV=12,                  % typearea is overridden by geometry below
+  oneside,                 % LF 1.2 (1): one- or two-sided; one-sided by default
+  parskip=false,
+  numbers=noendperiod,     % "1", "1.1", "2.1.1" (LF Anhang 2, Word)
+  chapterprefix=false,
+  headings=normal,
+  listof=totoc,
+  bibliography=totoc,
+  toc=chapterentrywithdots,
+]{scrreprt}
+
+% Check the option values (a typo would otherwise fall back silently).
+% After the error the default is used, so that only one message appears.
+\newcommand*\fom@checkoption[4]{%
+  \def\fom@ok{0}%
+  \@for\fom@v:=#3\do{\Ifstr{#2}{\fom@v}{\def\fom@ok{1}}{}}%
+  \Ifstr{\fom@ok}{1}{}{\ClassError{fom-latex}{Unknown value `#2' for option #1}{%
+    Allowed values: #3}\edef#2{#4}}}
+\fom@checkoption{type}{\fom@type}{seminar,bachelor,master}{bachelor}
+\fom@checkoption{citestyle}{\fom@citestyle}{chicago,harvard,ieee}{chicago}
+\fom@checkoption{guide}{\fom@guide}{general,itm}{general}
+\Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
+
+% --------------------------------------------------------------- packages --
+\RequirePackage{fontspec}
+\RequirePackage[english,main=ngerman]{babel}
+\RequirePackage[autostyle=true]{csquotes}
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+\RequirePackage[fleqn]{amsmath}
+\RequirePackage{unicode-math}
+\RequirePackage{graphicx}
+\graphicspath{{assets/}}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{float}
+\RequirePackage{needspace}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\RequirePackage[protrusion=false]{microtype}% no margin kerning: the margins are exact (LF 1.2 (9))
+\RequirePackage[ngerman]{selnolig}
+\RequirePackage{acro}
+\RequirePackage{newunicodechar}
+
+% ----------------------------------------------------------------- Layout --
+
+% Font: Times New Roman 12 pt (LF 1.2 (2a), ITM 5.2.2, Word). Times New Roman
+% is used if installed, otherwise the metrically identical Tinos shipped with
+% TeX Live (same line breaks).
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}%
+}{%
+  \setmainfont{Tinos}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+    ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]%
+}
+% Formulas in a Times-like font (TeX Gyre Termes Math, part of TeX Live).
+\setmathfont{texgyretermes-math.otf}
+% Characters missing in Times New Roman/Tinos that reference managers such as
+% Zotero often export: map them to available glyphs. Any other missing glyph
+% is reported as "Missing character" (checked by scripts/check-thesis.sh).
+\newunicodechar{^^^^2010}{-}% hyphen
+\newunicodechar{^^^^2011}{\mbox{-}}% non-breaking hyphen
+\newunicodechar{^^^^2009}{\,}% thin space
+\newunicodechar{^^^^202f}{\,}% narrow no-break space
+\tracinglostchars=2
+
+% Font size with an exact line pitch, independent of \linespread.
+% Word "single" = 1.15 x size (Times New Roman), "1.5 lines" = 1.725 x size.
+% All sizes and distances of the Word template are in Word points, which are
+% PostScript points: bp in TeX (1 bp = 1.00375 pt).
+\newcommand*\fom@font[2]{\linespread{1}\fontsize{#1bp}{#2bp}\selectfont}
+
+% Body text (Word "Standard", LF 1.2 (2a), (3)): 12 pt, 1.5 lines (20.7 pt),
+% justified, 0 pt before and 6 pt after a paragraph, no first-line indent.
+\linespread{1.4374}% 14.454 pt (KOMA, 12 bp) x 1.4374 = 20.776 pt = 20.7 bp
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6bp plus 1bp}
+% No single first or last line of a paragraph at a page break (ITM 5.3).
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+% Page (LF 1.2 (9), ITM 5.2.1, Word): A4, top 4 cm, bottom 2 cm, left 4 cm,
+% right 2 cm; header 2 cm from the top edge (Word: the top of the header
+% line), no footer. headsep is measured (tests/test_template.py): it puts the
+% baseline of the page number at 2 cm + 10.69 bp, the ascent of Times New Roman
+% 12 pt with which Word places the first line of the header.
+\geometry{
+  a4paper,
+  left=4cm, right=2cm, top=4cm, bottom=2cm,
+  headheight=21pt, headsep=46.01bp, footskip=28pt,
+}
+% The footer is empty; the bottom margin of 2 cm holds no text.
+
+% Page numbers (LF 1.2 (10), ITM 5.1, Word): in the header, centred over the
+% text; title page counted (I) but without number; front matter Roman,
+% text Arabic from 1; appendix and bibliography continue Arabic (Word).
+% A plain LaTeX page style: with scrlayer-scrpage the header moved down by
+% 1.9 bp on some pages (measured, tests/test_template.py).
+\def\ps@fom{%
+  \def\@oddhead{\hfil{\fom@nocounthere\fom@font{12}{13.8}\thepage}\hfil}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{}\let\@evenfoot\@oddfoot}
+\pagestyle{fom}
+% Chapter pages keep the page number (KOMA would use "plain").
+\renewcommand*{\chapterpagestyle}{fom}
+
+% Headings (Word "Überschrift 1-4", LF 1.2 (2b), (8)): 12 pt bold, left at
+% the margin, 12 pt before and 6 pt after (the 6 pt come from \parskip of the
+% next paragraph), 1.5 lines. The number hangs, the text starts at 1.5 cm
+% (Word: hanging indent 851 twips). Chapters do not start a new page (Word).
+\setkomafont{disposition}{\normalfont\bfseries}
+\newcommand*\fom@numberbox[1]{\makebox[1.5cm][l]{#1}}
+\renewcommand*{\chapterformat}{\fom@numberbox{\thechapter}}
+\renewcommand*{\sectionformat}{\fom@numberbox{\thesection}}
+\renewcommand*{\subsectionformat}{\fom@numberbox{\thesubsection}}
+\renewcommand*{\subsubsectionformat}{\fom@numberbox{\thesubsubsection}}
+\RedeclareSectionCommand[
+  style=section, level=0, indent=0pt,
+  beforeskip=12bp, afterskip=1sp,
+  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  tocindent=0pt, tocnumwidth=1cm,
+]{chapter}
+\RedeclareSectionCommand[
+  beforeskip=12bp, afterskip=1sp,
+  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  tocindent=0.42cm, tocnumwidth=1.2cm,
+]{section}
+\RedeclareSectionCommand[
+  beforeskip=12bp, afterskip=1sp,
+  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  tocindent=0.85cm, tocnumwidth=1.4cm,
+]{subsection}
+\RedeclareSectionCommand[
+  beforeskip=12bp, afterskip=1sp,
+  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  tocindent=1.27cm, tocnumwidth=1.6cm,
+]{subsubsection}
+% Numbering up to four levels (ITM 5.2.3: "Auf Nummerierung kann ab einer
+% Gliederungstiefe größer vier verzichtet werden"); all four in the contents.
+\setcounter{tocdepth}{\subsubsectiontocdepth}
+\setcounter{secnumdepth}{\subsubsectionnumdepth}
+
+% Table of contents (Word "Verzeichnis 1-4", LF 2.2): 12 pt, 1.5 lines,
+% 5 pt between entries, indented by level (LF Anhang 2, "Abstufungsprinzip"),
+% dot leaders, page numbers; no bold.
+\DeclareTOCStyleEntries[
+  beforeskip=5bp,
+  entryformat=\normalfont,
+  pagenumberformat=\normalfont,
+  linefill=\TOCLineLeaderFill,
+]{tocline}{chapter,section,subsection,subsubsection}
+
+% Lists of figures and tables (Word "Abbildungsverzeichnis", LF 2.3):
+% "Abbildung 1: Title ........ 8", 1.5 lines, no space between entries.
+\DeclareCaptionListFormat{fomfigure}{\figurename~#2:}
+\DeclareCaptionListFormat{fomtable}{\tablename~#2:}
+\captionsetup[figure]{listformat=fomfigure}
+\captionsetup[table]{listformat=fomtable}
+\AtBeginDocument{%
+  \sbox\z@{\figurename~\fom@totalfigures:\ }%
+  \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
+    linefill=\TOCLineLeaderFill]{tocline}{figure}%
+  \sbox\z@{\tablename~\fom@totaltables:\ }%
+  \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
+    linefill=\TOCLineLeaderFill]{tocline}{table}%
+}
+\AfterTOCHead[lof]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
+\AfterTOCHead[lot]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
+
+% Lists (Word "Listenabsatz": indent 1.27 cm; ITM 5.5)
+\setlist{itemsep=0pt, parsep=0pt, topsep=0pt, partopsep=0pt}
+\setlist[itemize]{label=\textbullet, leftmargin=1.27cm}
+\setlist[enumerate]{leftmargin=1.27cm}
+
+% Figures and tables (LF 1.2 (7), (8), 2.3; ITM 5.6, 5.7; Word "Beschriftung"):
+% numbered through the whole work; caption bold, 12 pt, single line spacing,
+% 12 pt before and 6 pt after, "Abbildung 1: Title".
+% guide=general: every caption above its figure or table, left-aligned
+%   (LF 2.3: "Positionierung oberhalb", LF 1.2 (8): "linksbündig ... fett").
+% guide=itm: figure captions below, table captions above, both centred
+%   (ITM 2.3, 2.4, 5.7 and its examples).
+% Placement: exactly here, between the paragraphs; an explicit placement such
+% as [htbp] still lets a float move.
+\floatplacement{figure}{H}
+\floatplacement{table}{H}
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\counterwithout{footnote}{chapter}
+\DeclareCaptionFont{fom}{\fom@nocounthere\fom@font{12}{13.8}\bfseries}
+\iffom@itm
+  \captionsetup{font=fom, labelfont=bf, labelsep=colon, justification=centering,
+    singlelinecheck=false, skip=6bp}
+  \captionsetup[figure]{position=below}
+  \captionsetup[table]{position=above}
+\else
+  \captionsetup{font=fom, labelfont=bf, labelsep=colon, justification=raggedright,
+    singlelinecheck=false, skip=6bp}
+  \captionsetup[figure]{position=above}
+  \captionsetup[table]{position=above}
+\fi
+% Inside floats: single line spacing, centred content (ITM 5.7).
+\g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}
+\AddToHook{env/longtable/begin}{\fom@font{12}{13.8}}
+
+% Source below a figure or table (LF 2.3): "Quelle: In Anlehnung an
+% Langguth, H., Wertmanagement, 2008, S. 8". \source{<text>} prints the line;
+% \sourcecite[<prenote>][<page>]{<key>} formats the citation in the chosen
+% citation style (defined in fom-cite-*.def). Font of the text, left-aligned.
+\NewDocumentCommand\source{+m}{%
+  \par\vspace{4bp}%
+  {\fom@nocounthere\fom@font{12}{13.8}\raggedright Quelle: #1\par}}
+
+% Column type L{<width>}: fixed width, left-aligned (narrow cells look odd
+% when justified).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% Quotations (LF 3.1, ITM 6.2): short quotes in the text with \enquote;
+% a longer quotation (exception) single-spaced and indented:
+% \begin{longquote} ... \end{longquote}
+\NewDocumentEnvironment{longquote}{}{%
+  \par\addvspace{6bp}%
+  \begingroup
+  \leftskip=1cm\relax
+  \fom@font{12}{13.8}\noindent\ignorespaces
+}{%
+  \par\endgroup
+  \addvspace{6bp}%
+}
+
+% Footnotes (LF 1.2 (2c), (6), ITM 5.4, Word "Fußnotentext"): 10 pt, single
+% line spacing, separated by a rule, numbered through, left-aligned
+% (LF: "Empfehlung: Fußnote linksbündig formatieren").
+\setkomafont{footnote}{\fom@nocounthere\fom@font{10}{11.5}}
+\deffootnote[0.45cm]{0.45cm}{0pt}{\makebox[0.45cm][l]{\textsuperscript{\thefootnotemark}}}
+\let\fom@makefntext\@makefntext
+% Left-aligned: ragged right without \raggedright, which would reset the
+% indent KOMA sets with \leftskip.
+\renewcommand\@makefntext[1]{\fom@makefntext{\rightskip=0pt plus 3em\relax#1}}
+\setfootnoterule[0.4pt]{5cm}
+\interfootnotelinepenalty=10000
+
+% List of abbreviations (LF 2.4, ITM 2.5, Muster): alphabetical, short form
+% and long form in two columns.
+\newlength\abbreviationwidth
+\setlength\abbreviationwidth{2.5cm}
+\ExplSyntaxOn
+\NewAcroTemplate[list]{fomcolumns}
+  {
+    \acroheading
+    \acropreamble
+    \par
+    \interlinepenalty = 10000 \relax
+    \acronymsmapF
+      {
+        \noindent \hangindent = \abbreviationwidth \relax
+        \makebox [ \abbreviationwidth ] [ l ] { \acrowrite{short} }
+        \acrowrite{list} \par
+      }
+      { \AcroRerun }
+  }
+\ExplSyntaxOff
+\acsetup{
+  make-links=true,
+  list/template=fomcolumns,
+  list/heading=addchap,
+  list/name=Abkürzungsverzeichnis,
+  % acro does not record uses inside floats, so "used only" would drop
+  % abbreviations that occur only in tables: list every declared one.
+  list/display=all,
+  list/sort=true,
+}
+
+% Formulas (LF 2.5): displayed, indented by 1 cm, numbered
+% through the work "(1)"; refer to them with \eqref.
+\setlength{\mathindent}{1cm}
+\counterwithout{equation}{chapter}
+
+% ------------------------------------------------------------- citations --
+% The citation style module: fom-cite-chicago.def (default), -harvard, -ieee.
+% It loads biblatex and defines \citecf, \citeq, \citesee and \sourcecite.
+\input{fom-cite-\fom@citestyle.def}
+
+% hyperref last: it patches commands of the packages above.
+\RequirePackage{hyperref}
+\hypersetup{hidelinks, pdfdisplaydoctitle=true, hypertexnames=false}
+
+% --------------------------------------------------------------- metadata --
+\newcommand*\fom@title{Titel der Arbeit}
+\newcommand*\fom@author{Vorname Nachname}
+\newcommand*\fom@studentid{}
+\newcommand*\fom@supervisor{}
+\newcommand*\fom@secondsupervisor{}
+\newcommand*\fom@studycentre{}
+\newcommand*\fom@programme{}
+\newcommand*\fom@degree{}
+\newcommand*\fom@semester{}
+\newcommand*\fom@module{}
+\newcommand*\fom@kind{}
+\newcommand*\fom@company{}
+\newcommand*\fom@date{\today}
+\newcommand*\fom@place{}
+\newcommand*\fom@signature{}
+\newcommand*\fom@logo{fom-logo}
+\newcommand*\fom@wordtarget{}
+\newif\iffom@wordsontitle
+
+\renewcommand*\title[1]{\renewcommand*\fom@title{#1}}
+\renewcommand*\author[1]{\renewcommand*\fom@author{#1}}
+\newcommand*\studentid[1]{\renewcommand*\fom@studentid{#1}}
+\newcommand*\supervisor[1]{\renewcommand*\fom@supervisor{#1}}
+\newcommand*\secondsupervisor[1]{\renewcommand*\fom@secondsupervisor{#1}}
+\newcommand*\studycentre[1]{\renewcommand*\fom@studycentre{#1}}
+\newcommand*\programme[1]{\renewcommand*\fom@programme{#1}}
+\newcommand*\degree[1]{\renewcommand*\fom@degree{#1}}
+\newcommand*\semester[1]{\renewcommand*\fom@semester{#1}}
+\newcommand*\module[1]{\renewcommand*\fom@module{#1}}
+\newcommand*\thesiskind[1]{\renewcommand*\fom@kind{#1}}
+\newcommand*\company[1]{\renewcommand*\fom@company{#1}}
+\renewcommand*\date[1]{\renewcommand*\fom@date{#1}}
+\newcommand*\place[1]{\renewcommand*\fom@place{#1}}
+% Optional image of the signature for the PDF upload (LF 1.3, footnote 21).
+\newcommand*\signature[1]{\renewcommand*\fom@signature{#1}}
+% Logo on the title page; \logo{} removes logo and the "unofficial" mark.
+\newcommand*\logo[1]{\renewcommand*\fom@logo{#1}}
+% Seminar papers: number of words the module asks for (LF 1.2 (10a),
+% e.g. 4,000), checked by scripts/check-thesis.sh; \wordsontitle prints the
+% word count on the title page (Muster Seminararbeit: "Anzahl Wörter").
+\newcommand*\wordtarget[1]{\renewcommand*\fom@wordtarget{#1}}
+\newcommand*\wordsontitle{\fom@wordsontitletrue}
+
+% Default kind of work and degree from the class option type.
+\Ifstr{\fom@type}{seminar}{\renewcommand*\fom@kind{Seminararbeit}}{}
+\Ifstr{\fom@type}{bachelor}{\renewcommand*\fom@kind{Bachelor-Thesis}%
+  \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
+\Ifstr{\fom@type}{master}{\renewcommand*\fom@kind{Master-Thesis}%
+  \renewcommand*\fom@degree{Master of Science (M.Sc.)}}{}
+
+\AtBeginDocument{%
+  \hypersetup{pdftitle={\fom@title}, pdfauthor={\fom@author}}%
+}
+
+% ------------------------------------------------------------ title page --
+% Front matter: Roman numbers, the title page counts as I but shows none
+% (LF 1.2 (10)).
+\AtBeginDocument{\pagenumbering{Roman}}
+
+% Logo with the mark "LaTeX-Vorlage, inoffiziell" below it: this template is
+% not an official template of FOM Hochschule.
+\newcommand\fom@logoblock{%
+  \ifx\fom@logo\@empty\else
+    \begin{minipage}[t]{3cm}\centering
+      \includegraphics[width=2.2cm]{\fom@logo}\par\vspace{2pt}%
+      {\fom@font{7}{8}LaTeX-Vorlage\\inoffiziell\par}%
+    \end{minipage}%
+  \fi}
+
+% Title page of a seminar paper (LF Anhang 3, Muster Seminararbeit):
+% left-aligned block, the lines naming the university, programme, semester,
+% kind of work and title bold.
+\newcommand\fom@seminartitle{%
+  \begingroup
+  \fom@nocounthere
+  \fom@font{12}{20.7}\raggedright
+  \hfill\fom@logoblock\par
+  \vspace*{1.5cm}%
+  \textbf{FOM Hochschule für Oekonomie \& Management}\par
+  \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
+  \vspace{1cm}%
+  \ifx\fom@programme\@empty\else
+    \textbf{Berufsbegleitender Studiengang zum \fom@programme}\par\fi
+  \vspace{1cm}%
+  \ifx\fom@semester\@empty\else\textbf{\fom@semester}\par\fi
+  \vspace{2.5cm}%
+  \textbf{\fom@kind\ifx\fom@module\@empty\else\ in \fom@module\fi}\par
+  \vspace{1cm}%
+  \textbf{\fom@title}\par
+  \vspace{1.5cm}%
+  \ifx\fom@supervisor\@empty\else Betreuer/-in: \fom@supervisor\par\fi
+  Autor/-in: \fom@author\par
+  \ifx\fom@studentid\@empty\else Matrikelnummer: \fom@studentid\par\fi
+  Abgabedatum: \fom@date\par
+  \iffom@wordsontitle Anzahl Wörter: \fom@wordsonly\par\fi
+  \endgroup}
+
+% Title page of a thesis (LF Anhang 4, ITM Anhang I): centred, the logo
+% above the name of the university; details at the bottom in two columns.
+\newcommand\fom@thesistitle{%
+  \begingroup
+  \fom@nocounthere
+  \centering
+  \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
+  {\fom@font{16}{18.4}FOM Hochschule für Oekonomie \& Management\par}%
+  \ifx\fom@studycentre\@empty\else
+    \vspace{6pt}{\fom@font{12}{13.8}\fom@studycentre\par}\fi
+  \vspace{2cm}%
+  {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
+  \ifx\fom@programme\@empty\else
+    \vspace{6pt}{\fom@font{12}{13.8}im Studiengang \fom@programme\par}\fi
+  \vspace{1.2cm}%
+  {\fom@font{12}{13.8}zur Erlangung des Grades eines\par}%
+  \vspace{6pt}{\fom@font{14}{16.1}\fom@degree\par}%
+  \vspace{1.2cm}%
+  {\fom@font{12}{13.8}über das Thema\par}%
+  \vspace{6pt}{\fom@font{14}{16.1}\bfseries\fom@title\par}%
+  \vspace{1.5cm}%
+  {\fom@font{12}{13.8}von\par\vspace{6pt}\fom@author\par}%
+  \vfill
+  {\fom@font{12}{17.25}\raggedright
+    \begin{tabular}{@{}ll@{}}
+      \ifx\fom@supervisor\@empty\else Erstgutachter/-in & \fom@supervisor\\\fi
+      \ifx\fom@secondsupervisor\@empty\else Zweitgutachter/-in & \fom@secondsupervisor\\\fi
+      \ifx\fom@studentid\@empty\else Matrikelnummer & \fom@studentid\\\fi
+      Abgabedatum & \fom@date
+    \end{tabular}\par}%
+  \endgroup}
+
+\newcommand\maketitlepage{%
+  \clearpage
+  \thispagestyle{empty}%
+  \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{\fom@thesistitle}%
+  \clearpage
+  \iffom@itm\iffom@confidential\fom@printconfidentiality\fi\fi
+}
+
+% ------------------------------------------------------ confidentiality --
+% Sperrvermerk (LF 1.3, ITM 7.2), wording of both guides.
+% guide=general: after the lists, before the text, Roman page number, listed
+%   in the contents (LF 1.3).
+% guide=itm: directly after the title page, without page number and not in
+%   the contents (ITM 7.2). \confidential in metadata.tex switches it on.
+\newif\iffom@confidential
+\newcommand*\confidential{\fom@confidentialtrue}
+\newcommand\fom@confidentialitysignature{%
+  \vspace{2\baselineskip}%
+  {\fom@font{12}{13.8}\noindent
+    \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
+    \ifx\fom@signature\@empty\else
+      \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
+    \fi\par
+    \noindent\makebox[7.5cm][l]{(Ort, Datum)}(Eigenhändige Unterschrift)\par}}
+\newcommand\fom@printconfidentiality{%
+  \clearpage
+  \iffom@itm
+    \thispagestyle{empty}\addchap*{Sperrvermerk}%
+  \else
+    \addchap{Sperrvermerk}%
+  \fi
+  Die vorliegende Abschlussarbeit enthält unternehmensinterne Daten des in der
+  Arbeit genannten Unternehmens\ifx\fom@company\@empty\else\ (\fom@company)\fi.
+  Aus diesem Grund ist die Veröffentlichung der Arbeit nicht erlaubt. Die Arbeit
+  darf außerhalb der Hochschule nur mit der ausdrücklichen Genehmigung des
+  Unternehmens veröffentlicht werden.\par
+  \fom@confidentialitysignature
+  \clearpage
+  % ITM: the confidentiality clause does not count as a page of the work.
+  \iffom@itm\addtocounter{page}{-1}\fi
+}
+
+% ----------------------------------------------------------- front matter --
+% Headings of the lists: like a chapter, unnumbered, each on a new page,
+% listed in the contents (LF 2.2, ITM 5.1).
+\AddToHook{cmd/tableofcontents/before}{\clearpage}
+\AddToHook{cmd/listoffigures/before}{\clearpage}
+\AddToHook{cmd/listoftables/before}{\clearpage}
+
+% \makefrontmatter: contents, lists of figures and tables (only if present),
+% list of abbreviations (only if abbreviations are declared), and with
+% guide=general the confidentiality clause (LF 1.1, 1.3).
+\newcommand*\fom@totalfigures{0}
+\newcommand*\fom@totaltables{0}
+\newif\iffom@hasabbreviations
+\newcommand\makefrontmatter{%
+  \tableofcontents
+  \ifnum\fom@totalfigures>0 \listoffigures\fi
+  \ifnum\fom@totaltables>0 \listoftables\fi
+  \iffom@hasabbreviations\clearpage\printacronyms\fi
+  \iffom@itm\else\iffom@confidential\fom@printconfidentiality\fi\fi
+}
+\let\fom@DeclareAcronym\DeclareAcronym
+\renewcommand\DeclareAcronym{\global\fom@hasabbreviationstrue\fom@DeclareAcronym}
+
+% ------------------------------------------------------------ main matter --
+% Text from Arabic page 1 (LF 1.2 (10)); the word count runs from here.
+\providecommand\mainmatter{}
+\renewcommand\mainmatter{%
+  \clearpage
+  \pagenumbering{arabic}%
+  \directlua{fom.counting = true}%
+}
+
+% ------------------------------------------------------------ appendix --
+% \addappendix{<title>}{<file>} registers a part of the appendix; each part is
+% named separately with a capital Roman numeral, "Anhang I: Fragebogen"
+% (LF 2.8, ITM 5.1). Figures and tables in it are captioned as in the text.
+\newcounter{fomappendix}
+\renewcommand*\thefomappendix{\Roman{fomappendix}}
+\newcommand*\fom@appendixlist{}
+\newcommand\addappendix[2]{%
+  \g@addto@macro\fom@appendixlist{\fom@appendixpart{#1}{#2}}}
+\newcommand\fom@appendixpart[2]{%
+  \refstepcounter{fomappendix}%
+  \addsec{Anhang \thefomappendix: #1}%
+  \input{#2}\par}
+\newcommand\fom@printappendix{%
+  \ifx\fom@appendixlist\@empty\else
+    \clearpage
+    \addchap{Anhang}%
+    \fom@appendixlist
+  \fi}
+
+% ---------------------------------------------------- AI tools list --
+% KI-Hilfsmittelverzeichnis (LF 1.6, 2.9) or KI-Verzeichnis (ITM 6.2.4):
+% every AI tool used for text, figures or tables; not spell checkers.
+% \aitool{ChatGPT, Version 3.5} adds an entry (wording of the entry as the
+% guide shows it). The local citation in the text: \aicite{...} (adopted
+% unchanged) and \aicitecf{...} (revised, "Vgl."), defined in fom-cite-*.def.
+\newcommand*\fom@aitools{}
+\newcommand\aitool[1]{\g@addto@macro\fom@aitools{\fom@aitoolentry{#1}}}
+\newcommand\fom@aitoolentry[1]{\noindent\hangindent=1cm #1\par}
+\newcommand\fom@printaitools{%
+  \ifx\fom@aitools\@empty\else
+    \clearpage
+    \iffom@itm\addchap{KI-Verzeichnis}\else\addchap{KI-Hilfsmittelverzeichnis}\fi
+    {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%
+  \fi}
+
+% ------------------------------------------------------------ back matter --
+% \makebackmatter: order of the parts after the text.
+% guide=general (LF 1.1): appendix, bibliography, AI tools list.
+% guide=itm (ITM 2.1): bibliography, AI tools list, appendix.
+% Page numbers continue Arabic (Word, Muster Seminararbeit). The number of
+% the last page of the text goes to the .aux file for the scope check.
+\newcommand*\fom@textpages[1]{}
+\newcommand\makebackmatter{%
+  \par
+  \directlua{fom.counting = false}%
+  \immediate\write\@auxout{\string\fom@textpages{\the\value{page}}}%
+  \iffom@itm\else\fom@printappendix\fi
+  \clearpage
+  \fom@printbibliography
+  \fom@printaitools
+  \iffom@itm\fom@printappendix\fi
+}
+
+% ---------------------------------------------- declaration of authorship --
+% Eigenständigkeitserklärung (LF 2.10 with LF Anhang 8; ITM 7.2), wording of
+% both guides. It is confirmed at the registration in the Online-Campus and
+% need not be attached (LF 2.10); if it is attached: last sheet, no page
+% number, not in the contents (ITM 7.2).
+\newcommand\makedeclaration{%
+  \clearpage
+  \thispagestyle{empty}%
+  \begingroup
+  \fom@nocounthere
+  \addchap*{Eigenständigkeitserklärung}%
+  Hiermit versichere ich, dass ich die angemeldete Prüfungsleistung in allen
+  Teilen eigenständig ohne Hilfe von Dritten anfertigen und keine anderen als
+  die in der Prüfungsleistung angegebenen Quellen und zugelassenen Hilfsmittel
+  verwenden werde. Sämtliche wörtlichen und sinngemäßen Übernahmen inklusive
+  KI-generierter Inhalte werde ich kenntlich machen.\par
+  Diese Prüfungsleistung hat zum Zeitpunkt der Abgabe weder in gleicher noch in
+  ähnlicher Form, auch nicht auszugsweise, bereits einer Prüfungsbehörde zur
+  Prüfung vorgelegen; hiervon ausgenommen sind Prüfungsleistungen, für die in
+  der Modulbeschreibung ausdrücklich andere Regelungen festgelegt sind.\par
+  Mir ist bekannt, dass die Zuwiderhandlung gegen den Inhalt dieser Erklärung
+  einen Täuschungsversuch darstellt, der das Nichtbestehen der Prüfung zur Folge
+  hat und daneben strafrechtlich gem. § 156 StGB verfolgt werden kann. Darüber
+  hinaus ist mir bekannt, dass ich bei schwerwiegender Täuschung exmatrikuliert
+  und mit einer Geldbuße bis zu 50.000 EUR nach der für mich gültigen
+  Rahmenprüfungsordnung belegt werden kann.\par
+  Ich erkläre mich damit einverstanden, dass diese Prüfungsleistung zwecks
+  Plagiatsprüfung auf die Server externer Anbieter hochgeladen werden darf. Die
+  Plagiatsprüfung stellt keine Zurverfügungstellung für die Öffentlichkeit
+  dar.\par
+  \vspace{2\baselineskip}%
+  {\fom@font{12}{13.8}\noindent
+    \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
+    \ifx\fom@signature\@empty\else
+      \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
+    \fi\par
+    \noindent\makebox[7.5cm][l]{Ort, Datum}Unterschrift\par}%
+  \endgroup
+}
+
+% ------------------------------------------------------------ word count --
+% Words of the text (LF 1.2 (10a): seminar papers e.g. 4,000 words; the scope
+% refers to the text without figures, tables, formulas, appendix and lists).
+% Counted while typesetting, like Word counts the finished text: every
+% paragraph of the main text from the first chapter to \makebackmatter;
+% not counted: headings, captions, figures, tables, sources below them,
+% footnotes and the page header. Result in the .aux file (\fom@wordcount)
+% and the log, read by scripts/check-thesis.sh.
+\newattribute\fom@nocount
+\newcommand*\fom@nocounthere{\setattribute\fom@nocount{1}}
+\newcommand*\fom@wordcount[1]{\gdef\fom@wordsonly{#1}}
+\newcommand*\fom@wordsonly{0}
+\directlua{
+  fom = fom or {}
+  fom.counting = false
+  fom.words = 0
+  local attr = luatexbase.attributes['fom@nocount']
+  local GLYPH = node.id('glyph')
+  local GLUE = node.id('glue')
+  luatexbase.add_to_callback('pre_linebreak_filter', function(head)
+    if not fom.counting then return true end
+    local inword = false
+    for n in node.traverse(head) do
+      if n.id == GLYPH then
+        if not inword and node.has_attribute(n, attr) == nil then
+          fom.words = fom.words + 1
+          inword = true
+        end
+      elseif n.id == GLUE then
+        inword = false
+      end
+    end
+    return true
+  end, 'fom.wordcount')
+}
+\AtEndDocument{%
+  \immediate\write\@auxout{\string\fom@wordcount{\directlua{tex.sprint(fom.words)}}}%
+  \immediate\write\@auxout{%
+    \string\gdef\string\fom@totalfigures{\the\value{figure}}^^J%
+    \string\gdef\string\fom@totaltables{\the\value{table}}}%
+  \typeout{fom-latex: \directlua{tex.sprint(fom.words)} words of text}}
+\AddToHook{env/table/begin}{\fom@nocounthere}
+\AddToHook{env/figure/begin}{\fom@nocounthere}
+\AddToHook{env/longtable/begin}{\fom@nocounthere}
+
+\endinput
