@@ -1,0 +1,40 @@
+# Files and folders of the release ZIP (the template for students and Overleaf), one per line.
+# Read by .github/workflows/release.yml; tests/test_docs.py checks that every path exists and
+# that the files for students are listed. Development files (tests/, backlog/, CI) stay out.
+fom-latex.cls
+fom-cite-common.def
+fom-cite-chicago.def
+fom-cite-chicago-short.def
+fom-cite-harvard.def
+fom-cite-ieee.def
+fom-cite-legal.def
+fom-formulas.def
+fom-lists.def
+thesis.tex
+seminar.tex
+expose.tex
+metadata.tex
+abbreviations.tex
+symbols.tex
+glossary.tex
+references.bib
+latexmkrc
+chapters
+seminar
+expose
+appendix
+assets
+scripts/check-thesis.sh
+LICENSE
+NOTICE.md
+README.md
+i18n/README.de.md
+CHEATSHEET.md
+i18n/CHEATSHEET.de.md
+docs/zotero.md
+i18n/zotero.de.md
+docs/local-install.md
+i18n/local-install.de.md
+docs/logo.png
+AGENTS.md
+CLAUDE.md

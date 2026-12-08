@@ -47,13 +47,16 @@ jobs:
           cp build/seminar.pdf "dist/fom-latex-$TAG-seminar-example.pdf"
           cp build/expose.pdf "dist/fom-latex-$TAG-expose-example.pdf"
           # No folder inside the ZIP: Overleaf ("Upload Project") expects the .tex files at the top.
-          git archive --format=zip -o "dist/fom-latex-$TAG.zip" HEAD \
-            fom-latex.cls fom-cite-common.def fom-cite-chicago.def fom-cite-chicago-short.def fom-cite-harvard.def \
-            fom-cite-ieee.def fom-cite-legal.def fom-formulas.def fom-lists.def thesis.tex seminar.tex expose.tex metadata.tex abbreviations.tex \
-            symbols.tex glossary.tex references.bib \
-            latexmkrc chapters seminar expose appendix assets scripts/check-thesis.sh LICENSE NOTICE.md \
-            README.md i18n/README.de.md CHEATSHEET.md i18n/CHEATSHEET.de.md docs/zotero.md \
-            i18n/zotero.de.md
+          # The file list is .github/release_files (checked by tests/test_docs.py).
+          mapfile -t files < <(grep -v -e '^#' -e '^$' .github/release_files)
+          git archive --format=zip -o "dist/fom-latex-$TAG.zip" HEAD "${files[@]}"
+          # The ZIP is for students: the AI instructions and the installation guide must be in it.
+          # (A file list first, not a pipe into grep -q: that can end the pipe early.)
+          unzip -Z1 "dist/fom-latex-$TAG.zip" > zip-content.txt
+          grep -qx 'AGENTS.md' zip-content.txt
+          grep -qx 'CLAUDE.md' zip-content.txt
+          grep -qx 'docs/local-install.md' zip-content.txt
+          rm zip-content.txt
           # Same ZIP under a fixed name: the README links to releases/latest/download/fom-latex.zip
           cp "dist/fom-latex-$TAG.zip" dist/fom-latex.zip
           cd dist && sha256sum * > SHA256SUMS

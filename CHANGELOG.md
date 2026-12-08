@@ -19,6 +19,14 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- Local installation guide `docs/local-install.md` (German: `i18n/local-install.de.md`): TeX Live,
+  MiKTeX or MacTeX per operating system, mostly without admin rights, editor, font, Zotero, a first
+  test run and the typical errors (T-8). The README has a prompt to copy for AI assistants that do
+  the installation.
+- `AGENTS.md` (and `CLAUDE.md`, which imports it) for AI tools that help a student: folder, build,
+  options, `scripts/check-thesis.sh`, citing, and what not to do (change the class, invent sources).
+  Both go into the release ZIP; `tests/test_docs.py` checks that the files, options, commands and
+  error messages named in the guides exist and that their links resolve.
 - Document type exposé (`type=expose`, ADR-11): title page "Exposé zur Bachelor-Thesis als
   Prüfungsleistung im Rahmen des Moduls …", bibliography, Internet sources, AI tools list and
   declaration as numbered chapters; example `expose.tex` with the outline of the module and a
@@ -51,6 +59,8 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- The release ZIP contains `docs/logo.png`, which the README in it shows; the file list moves to
+  `.github/release_files`, and the release checks that `AGENTS.md` is in the ZIP.
 - `scripts/check-thesis.sh` runs on macOS (bash 3.2, BSD grep, sed and paste): no `grep -P`, no
   `mapfile`, no GNU-only sed alternation (T-9). The suite runs it with BusyBox tools as well.
 - The first entry of each bibliography list got the gap of a new initial letter whenever the text
