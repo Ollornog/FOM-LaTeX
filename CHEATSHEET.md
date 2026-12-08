@@ -175,7 +175,8 @@ numbered line. Glossary terms go into `glossary.tex`:
 
 ```latex
 \addglossaryterm{Cloud-Computing}{Bereitstellung von Rechenleistung über das Internet.}
-\addglossaryterm[Aenderungsmanagement]{Änderungsmanagement}{…}  % sort key for an umlaut
+\addglossaryterm{Änderungsmanagement}{…}  % sorted as in a dictionary, Ä as A, ß as ss
+\addglossaryterm[Zwei]{2-Faktor-Authentisierung}{…}  % sort key of your own in brackets
 ```
 
 ## AI tools

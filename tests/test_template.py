@@ -651,9 +651,22 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("itm: source code in a fixed-width font (ITM 5.9.2)", re.search(r"Mono", afonts) is not None, afonts)
     p_gl = find_page(ipdf, "Glossar Änderungsmanagement")
     gl = flat(page_text(ipdf, p_gl)) if p_gl else ""
-    r.check("itm: glossary, alphabetical (umlaut by its sort key), term: explanation (ITM 5.1)",
+    r.check("itm: glossary, alphabetical (an umlaut as its base letter, T-18), term: explanation (ITM 5.1)",
             re.search(r"Glossar Änderungsmanagement: Geregelter Umgang .* Cloud-Computing: Bereitstellung .* "
                       r"Pseudocode: Darstellung", gl) is not None, gl[:300])
+    # Sorted as in a German dictionary (DIN 5007-1, variant 1): Ä as A, ß as ss, case ignored, at the
+    # same letters the term without umlaut first; a sort key in brackets wins (T-18)
+    gsd = work / "glossary-sort"
+    gsd.mkdir()
+    copy_template(gsd)
+    shutil.copy2(FIXTURES / "glossary-sort.tex", gsd / "glossary-sort.tex")
+    res = build(gsd, "glossary-sort.tex")
+    gs_pdf = gsd / "glossary-sort.pdf"
+    p_gs = find_page(gs_pdf, "Glossar") if res.returncode == 0 else 0
+    gs_terms = [t for t in re.findall(r"(\S+): ", flat(page_text(gs_pdf, p_gs)))] if p_gs else []
+    r.check("glossary sorted as in a German dictionary: ä as a, ö as o, ü as u, ß as ss, case, own key (T-18)",
+            gs_terms == ["Zuletzt", "Ablauf", "Arger", "Ärger", "Böden", "Boot", "Käse", "Kasten", "Maßband", "Masse",
+                         "Öffnung", "Ozon", "übersicht", "Übung", "Uhr", "Zeitreihe"], f"{res.returncode} {gs_terms}")
     r.check("itm: glossary terms are not in the list of abbreviations",
             "Cloud-Computing" not in flat(page_text(ipdf, find_page(ipdf, "Abkürzungsverzeichnis ERP"))))
     order = ["Literaturverzeichnis", "KI-Verzeichnis", "Anhang"]

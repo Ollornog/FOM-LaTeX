@@ -176,7 +176,8 @@ nummerierte Zeile. Glossarbegriffe stehen in `glossary.tex`:
 
 ```latex
 \addglossaryterm{Cloud-Computing}{Bereitstellung von Rechenleistung über das Internet.}
-\addglossaryterm[Aenderungsmanagement]{Änderungsmanagement}{…}  % Sortierschlüssel bei Umlaut
+\addglossaryterm{Änderungsmanagement}{…}  % sortiert wie im Wörterbuch, Ä wie A, ß wie ss
+\addglossaryterm[Zwei]{2-Faktor-Authentisierung}{…}  % eigener Sortierschlüssel in Klammern
 ```
 
 ## KI-Hilfsmittel

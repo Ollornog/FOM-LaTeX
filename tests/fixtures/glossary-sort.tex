@@ -1,0 +1,28 @@
+% Fixture: glossary terms sorted as in a German dictionary (DIN 5007-1,
+% variant 1: ä = a, ö = o, ü = u, ß = ss, case ignored; at the same letters
+% the term without umlaut first), measured by tests/test_template.py (ITM 5.1,
+% T-18). Each pair is in the wrong order when an umlaut is sorted by its code.
+\documentclass[guide=itm]{fom-latex}
+\addglossaryterm{Zeitreihe}{Z.}
+\addglossaryterm{Arger}{Ohne Umlaut.}
+\addglossaryterm{Ärger}{Mit Umlaut.}
+\addglossaryterm{Ablauf}{A.}
+\addglossaryterm{Boot}{B.}
+\addglossaryterm{Böden}{Kleines ö.}
+\addglossaryterm{Kasten}{K.}
+\addglossaryterm{Käse}{Kleines ä.}
+\addglossaryterm{Masse}{M.}
+\addglossaryterm{Maßband}{Mit ß.}
+\addglossaryterm{Ozon}{O.}
+\addglossaryterm{Öffnung}{Großes Ö.}
+\addglossaryterm{Uhr}{U.}
+\addglossaryterm{Übung}{Großes Ü.}
+\addglossaryterm{übersicht}{Kleines ü am Anfang.}
+\addglossaryterm[Aaa]{Zuletzt}{Mit eigenem Sortierschlüssel.}
+\addbibresource{references.bib}
+\begin{document}
+\mainmatter
+\chapter{Text}
+Text.
+\makebackmatter
+\end{document}

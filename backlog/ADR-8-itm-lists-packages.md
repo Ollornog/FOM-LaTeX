@@ -30,5 +30,6 @@ lists it after the appendix; ITM 5.1 also counts it among the lists of the front
 ordered list of 2.1 decides. LF has no glossary; with `guide=general` it is also printed last.
 
 **Consequences:** the parts appear only if used; the example shows them with `guide=itm` only
-(`\IfGuideITM`). Terms starting with an umlaut need a sort key (`\addglossaryterm[Aenderung]{Änderung}{…}`),
-because acro sorts by character code.
+(`\IfGuideITM`). acro sorts by character code; since T-18 `\addglossaryterm` derives the sort key
+from the term as in a German dictionary (DIN 5007-1, variant 1: Ä as A, ß as ss), a key in brackets
+still wins.
