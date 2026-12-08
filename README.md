@@ -15,7 +15,9 @@ It implements the *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussa
 "Wissenschaftliches Arbeiten". With `guide=itm` it follows the *Leitfaden zur Gestaltung
 wissenschaftlicher Arbeiten* of the faculties IT Management (Wirtschaftsinformatik) and Engineering
 (version 1.4, March 2024, "ITM"). **Ask your supervisor whether a LaTeX version is accepted**; the
-title page of a thesis is provided by FOM in the Online-Campus (LF 2.1).
+title page of a thesis is provided by FOM in the Online-Campus (LF 2.1): put the PDF next to
+`thesis.tex` and write `\titlepagepdf{titelblatt.pdf}` in `metadata.tex`, then it replaces the title
+page set by the template.
 
 ## Quick start without installing anything (Overleaf)
 

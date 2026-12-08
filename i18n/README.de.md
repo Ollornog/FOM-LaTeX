@@ -17,7 +17,8 @@ Sie setzt den *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbei
 wissenschaftlicher Arbeiten* der Dekanate IT-Management (Wirtschaftsinformatik) und
 Ingenieurwesen (Version 1.4, März 2024, „ITM“). **Frag deine Betreuung, ob eine LaTeX-Fassung
 angenommen wird**; das Titelblatt einer Abschlussarbeit stellt die FOM im Online-Campus bereit
-(LF 2.1).
+(LF 2.1): das PDF neben `thesis.tex` legen und `\titlepagepdf{titelblatt.pdf}` in `metadata.tex`
+schreiben, dann ersetzt es das von der Vorlage gesetzte Titelblatt.
 
 ## Schnellstart ohne Installation (Overleaf)
 

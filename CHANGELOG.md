@@ -29,6 +29,9 @@ All notable changes are listed here. The format follows
   with numbered lines), source code with `lstlisting` ("Quelltext 1: …"), their lists after the list
   of tables; glossary with `\addglossaryterm` (new file `glossary.tex`) last in the back matter.
   `\IfGuideITM{…}{…}` for parts of one guide only. New module `fom-lists.def`, new package `listings`.
+- `\titlepagepdf{titelblatt.pdf}`: the title page PDF from the Online-Campus (LF 2.1) in place of
+  the set title page, counted as page I without a number (the way back if the set title page is
+  not accepted, T-1).
 - `nightly-repeat` workflow: the full suite twice a night on main (only after new commits), a flaky
   test turns it red; `ci.yml` can be called by it (`workflow_call`).
 
