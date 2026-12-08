@@ -82,15 +82,15 @@ Die Befehle sind in jeder Zitierweise gleich:
 | `\citelaw[§~16]{urhg}` (Gesetz, im Text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 Bei Chicago steht der Beleg nach dem Satzpunkt (`Text.\citecf{key}`), bei Harvard und IEEE davor
-(`Text \citecf{key}.`).
+(`Text \citecf{key}.`). Seitenangaben: `S.~45\psq` ergibt „S. 45 f.“, `S.~45\psqq` „S. 45 ff.“.
+Mehr im [Spickzettel](CHEATSHEET.de.md).
 
 **Kurze Fußnoten (ITM):** `citestyle=chicago-short` belegt in der Fußnote mit Verfasser, Jahr und
 Seite, wie es der Leitfaden der Dekanate IT-Management und Ingenieurwesen beschreibt (ITM 6.2.1):
 „¹ Vgl. Mustermann/Zweitautor, 2019, S. 438.“ Namen stehen mit Schrägstrich, ab vier Verfassenden
 „Beispiel et al.“; das Literaturverzeichnis kommt ohne Stichwort aus, „Mustermann, Daniel (2019): …“.
 Nach ITM steht das Fußnotenzeichen vor dem Satzpunkt, wenn sich der Beleg auf den Satz bezieht
-(ITM 6.2): `Text\citecf[S.~438]{key}.` ([ADR-10](../backlog/ADR-10-chicago-short.md)) Seitenangaben: `S.~45\psq` ergibt „S. 45 f.“, `S.~45\psqq` „S. 45 ff.“.
-Mehr im [Spickzettel](CHEATSHEET.de.md).
+(ITM 6.2): `Text\citecf[S.~438]{key}.` ([ADR-10](../backlog/ADR-10-chicago-short.md))
 
 **Urteile, Gesetze und sonstige Quellen (LF 2.7):** Einträge vom Typ `@jurisdiction` kommen in
 ein Rechtsprechungsverzeichnis, Gesetze (`@legislation`), Normen (`@standard`), Patente,

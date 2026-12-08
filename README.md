@@ -80,15 +80,15 @@ The commands are the same in every style:
 | `\citelaw[§~16]{urhg}` (law, in the text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 In the Chicago style the citation follows the full stop (`Text.\citecf{key}`), in Harvard and
-IEEE it precedes it (`Text \citecf{key}.`).
+IEEE it precedes it (`Text \citecf{key}.`). Page numbers: `S.~45\psq` gives "S. 45 f.",
+`S.~45\psqq` "S. 45 ff.". More in the [cheat sheet](CHEATSHEET.md).
 
 **Short footnotes (ITM):** `citestyle=chicago-short` cites author, year and page in the footnote, as
 the guide of the faculties IT Management and Engineering describes it (ITM 6.2.1): "¹ Vgl.
 Mustermann/Zweitautor, 2019, S. 438." Names are separated by a slash, from four authors
 "Beispiel et al."; the bibliography has no keyword, "Mustermann, Daniel (2019): …". Under ITM the
 footnote mark stands before the full stop if the citation refers to the sentence (ITM 6.2):
-`Text\citecf[S.~438]{key}.` ([ADR-10](backlog/ADR-10-chicago-short.md)) Page numbers: `S.~45\psq` gives "S. 45 f.",
-`S.~45\psqq` "S. 45 ff.". More in the [cheat sheet](CHEATSHEET.md).
+`Text\citecf[S.~438]{key}.` ([ADR-10](backlog/ADR-10-chicago-short.md))
 
 **Court decisions, laws and other sources (LF 2.7):** entries of the type `@jurisdiction` go to a
 Rechtsprechungsverzeichnis, laws (`@legislation`), standards (`@standard`), patents, interviews,

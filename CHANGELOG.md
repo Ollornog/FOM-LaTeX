@@ -22,7 +22,6 @@ All notable changes are listed here. The format follows
 - `citestyle=chicago-short` (ITM 6.2.1, ADR-10): footnotes with author, year and page,
   "Vgl. Mustermann/Zweitautor, 2019, S. 438.", the bibliography without keyword. New module
   `fom-cite-chicago-short.def`; `scripts/check-thesis.sh` reads the value and asks for no keyword.
-
 - Formulas (LF 2.5, ADR-6): environment `formula` with the caption "Formel 1: …" above and a source
   line below; the lines of a formula are numbered "(1)", "(1a)", "(1b)". Set off by a double line
   (27.6 bp between formula lines, 33.6 bp to the text), indented 1 cm. New module `fom-formulas.def`.
@@ -53,10 +52,6 @@ All notable changes are listed here. The format follows
 ## [0.1.0] - 2026-12-08
 
 ### Added
-
-- `citestyle=chicago-short` (ITM 6.2.1, ADR-10): footnotes with author, year and page,
-  "Vgl. Mustermann/Zweitautor, 2019, S. 438.", the bibliography without keyword. New module
-  `fom-cite-chicago-short.def`; `scripts/check-thesis.sh` reads the value and asks for no keyword.
 
 - Class `fom-latex.cls` (LuaLaTeX, KOMA-Script) with the layout of the FOM guide of January 2024
   and the Word template "Formatvorlage Seminararbeiten": A4, margins 4/2/4/2 cm, Times New Roman
