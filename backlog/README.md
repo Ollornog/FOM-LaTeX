@@ -7,7 +7,7 @@ Konventionen: [README-KONVENTION.md](README-KONVENTION.md).
 
 ## Meilensteine
 
-* ◐ **[M-1](M-1-first-release.md)** 0.1.0 — first release of the template
+* ☑ **[M-1](M-1-first-release.md)** 0.1.0 — first release of the template
 * ☐ **[M-2](M-2-review-and-extras.md)** 0.2.0 — acceptance and remaining parts of the guides
 
 Aufgaben, Fehler und Entscheidungen: die Einzeldateien hier, oder `python3 scripts/_backlog.py list --alle`.
