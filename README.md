@@ -93,9 +93,9 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Headings 12 pt bold, numbered "1", "1.1", number hanging 1.5 cm, 12 pt before, 6 pt after | LF 1.2 (2b), (8), Word | class |
 | Footnotes 10 pt, single, separated by a rule, left-aligned, numbered through | LF 1.2 (2c), (6), (7) | class |
 | Page number top centre; title page I without number, front matter Roman, text Arabic from 1 | LF 1.2 (10), Word | class |
-| Order: title page, contents, lists of figures, tables, abbreviations, (confidentiality), text, appendix, bibliography, AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Order: title page, contents, lists of figures, tables, abbreviations, (formulas and symbols), (confidentiality), text, appendix, bibliography, AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Captions bold above figures and tables, "Abbildung 1: …", source line below | LF 2.3, Word | `\source`, `\sourcecite` |
-| Formulas indented 1 cm, numbered | LF 2.5 | `amsmath` with `fleqn` |
+| Formulas set off by a double line, indented 1 cm, numbered "(1)", "(1a)", caption "Formel 1: …" with source; list of formulas and symbols | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
 | Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately | LF 2.6 | `fom-cite-*.def` |
 | Appendix parts "Anhang I: …" | LF 2.8 | `\addappendix` |
 | List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |
@@ -106,7 +106,7 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
 subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),
-a figure or table without a source line, AI citations without an entry in the list of AI tools.
+a figure, table or captioned formula without a source line, AI citations without an entry in the list of AI tools.
 
 ## Open points
 
@@ -117,6 +117,9 @@ Where the guides leave a value open or contradict each other, the template choos
 - Bibliography ragged right (long URLs); the text is justified.
 - ITM 5.2.2 mentions "Arial 11 pt" as an example; the template uses Times New Roman 12 pt like LF.
 - Math in TeX Gyre Termes Math, a Times-like font.
+- "2facher Zeilenabstand" around formulas (LF 2.5): 27.6 bp between the lines of a formula and
+  33.6 bp to the text before and after, measured against the guide's examples
+  ([ADR-6](backlog/ADR-6-formula-spacing.md)).
 
 ## Development
 

@@ -99,6 +99,7 @@
 \RequirePackage[protrusion=false]{microtype}% no margin kerning: the margins are exact (LF 1.2 (9))
 \RequirePackage[ngerman]{selnolig}
 \RequirePackage{acro}
+\RequirePackage{etoolbox}
 \RequirePackage{newunicodechar}
 
 % ----------------------------------------------------------------- Layout --
@@ -266,8 +267,9 @@
 % Langguth, H., Wertmanagement, 2008, S. 8". \source{<text>} prints the line;
 % \sourcecite[<prenote>][<page>]{<key>} formats the citation in the chosen
 % citation style (defined in fom-cite-*.def). Font of the text, left-aligned.
+\newcommand*\fom@beforesource{\vspace{4bp}}% other below a formula (fom-formulas.def)
 \NewDocumentCommand\source{+m}{%
-  \par\vspace{4bp}%
+  \par\fom@beforesource
   {\fom@nocounthere\fom@font{12}{13.8}\raggedright Quelle: #1\par}}
 
 % Column type L{<width>}: fixed width, left-aligned (narrow cells look odd
@@ -330,10 +332,10 @@
   list/sort=true,
 }
 
-% Formulas (LF 2.5): displayed, indented by 1 cm, numbered
-% through the work "(1)"; refer to them with \eqref.
-\setlength{\mathindent}{1cm}
-\counterwithout{equation}{chapter}
+% Formulas (LF 2.5): indented by 1 cm, set off by a double line, numbered
+% "(1)", "(1a)"; captioned "Formel 1:" with a source; list of formulas and
+% symbols. See fom-formulas.def.
+\input{fom-formulas.def}
 
 % ------------------------------------------------------------- citations --
 % The citation style module: fom-cite-chicago.def (default), -harvard, -ieee.
@@ -524,7 +526,8 @@
 \AddToHook{cmd/listoftables/before}{\clearpage}
 
 % \makefrontmatter: contents, lists of figures and tables (only if present),
-% list of abbreviations (only if abbreviations are declared), and with
+% list of abbreviations (only if abbreviations are declared), list of
+% formulas and symbols (only if present, LF 1.1, 2.5), and with
 % guide=general the confidentiality clause (LF 1.1, 1.3).
 \newcommand*\fom@totalfigures{0}
 \newcommand*\fom@totaltables{0}
@@ -534,6 +537,7 @@
   \ifnum\fom@totalfigures>0 \listoffigures\fi
   \ifnum\fom@totaltables>0 \listoftables\fi
   \iffom@hasabbreviations\clearpage\printacronyms\fi
+  \fom@printformulas
   \iffom@itm\else\iffom@confidential\fom@printconfidentiality\fi\fi
 }
 \let\fom@DeclareAcronym\DeclareAcronym

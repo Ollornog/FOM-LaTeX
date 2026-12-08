@@ -96,9 +96,9 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Überschriften 12 pt fett, nummeriert „1“, „1.1“, Nummer hängend 1,5 cm, 12 pt davor, 6 pt danach | LF 1.2 (2b), (8), Word | Klasse |
 | Fußnoten 10 pt, einzeilig, durch Strich getrennt, linksbündig, fortlaufend nummeriert | LF 1.2 (2c), (6), (7) | Klasse |
 | Seitenzahl oben mittig; Titelblatt I ohne Zahl, Vorspann römisch, Text arabisch ab 1 | LF 1.2 (10), Word | Klasse |
-| Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Sperrvermerk), Text, Anhang, Literaturverzeichnis, KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Formel- und Symbolverzeichnis), (Sperrvermerk), Text, Anhang, Literaturverzeichnis, KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Beschriftung fett über Abbildungen und Tabellen, „Abbildung 1: …“, Quellenzeile darunter | LF 2.3, Word | `\source`, `\sourcecite` |
-| Formeln 1 cm eingerückt, nummeriert | LF 2.5 | `amsmath` mit `fleqn` |
+| Formeln mit doppeltem Zeilenabstand abgesetzt, 1 cm eingerückt, nummeriert „(1)“, „(1a)“, Beschriftung „Formel 1: …“ mit Quelle; Formel- und Symbolverzeichnis | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
 | Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert | LF 2.6 | `fom-cite-*.def` |
 | Anhangteile „Anhang I: …“ | LF 2.8 | `\addappendix` |
 | KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
@@ -109,7 +109,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
 Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen
-Unterpunkt (3.2.1 ohne 3.2.2), eine Abbildung oder Tabelle ohne Quellenzeile, KI-Belege ohne
+Unterpunkt (3.2.1 ohne 3.2.2), eine Abbildung, Tabelle oder beschriftete Formel ohne Quellenzeile, KI-Belege ohne
 Eintrag im KI-Hilfsmittelverzeichnis.
 
 ## Offene Punkte
@@ -123,6 +123,9 @@ es:
 - Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
 - ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
 - Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.
+- „2facher Zeilenabstand“ bei Formeln (LF 2.5): 27,6 bp zwischen den Zeilen einer Formel und
+  33,6 bp zum Text davor und danach, gemessen an den Beispielen des Leitfadens
+  ([ADR-6](../backlog/ADR-6-formula-spacing.md)).
 
 ## Entwicklung
 

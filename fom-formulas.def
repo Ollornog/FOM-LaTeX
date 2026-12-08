@@ -1,0 +1,133 @@
+% fom-formulas.def
+% Formulas and the list of formulas and symbols (LF 2.5, LF 1.1; ITM 5.8).
+% Loaded by fom-latex.cls. Decision on the spacing: backlog/ADR-6.
+%
+% Rules of LF 2.5 and how they are set:
+%   - set off from the text with "2facher Zeilenabstand": each line of a
+%     formula takes a double line (Word "Doppelt", 2 x 13.8 bp = 27.6 bp
+%     baseline to baseline), and the text line before and after a formula is
+%     27.6 bp + 6 bp (the space after a paragraph, LF 1.2 (2a)) = 33.6 bp
+%     away from the formula line (ADR-6);
+%   - indented by 1 cm (fleqn, \mathindent);
+%   - numbered through the work in round brackets at the end of the last line,
+%     "(1)"; transformations and derivations add a letter, "(1a)", "(1b)";
+%   - captioned "Formel 1: Title" (bold, LF 1.2 (8)) and sourced like figures:
+%     \begin{formula}{Title} ... \source{...} \end{formula};
+%   - symbols explained in the "Formel- und Symbolverzeichnis" after the list
+%     of abbreviations (LF 1.1, 2.5): \addsymbol{$C_0$}{Kapitalwert}.
+
+% ------------------------------------------------------------- spacing --
+% Indent 1 cm (LF 2.5); the number at the right margin.
+\setlength{\mathindent}{1cm}
+\counterwithout{equation}{chapter}
+% Text line to formula line: \baselineskip (20.7 bp) + 12.9 bp = 33.6 bp.
+% Lines of an aligned formula: \baselineskip + \jot = 20.7 + 6.9 = 27.6 bp.
+% \normalsize resets the display skips, so they are set after it.
+\newcommand*\fom@formulaskips{%
+  \setlength{\abovedisplayskip}{12.9bp}%
+  \setlength{\belowdisplayskip}{12.9bp}%
+  \setlength{\abovedisplayshortskip}{12.9bp}%
+  \setlength{\belowdisplayshortskip}{12.9bp}%
+  \setlength{\jot}{6.9bp}}
+\apptocmd{\normalsize}{\fom@formulaskips}{}{%
+  \ClassError{fom-latex}{Cannot patch \string\normalsize}{fom-formulas.def}}
+\AtBeginDocument{\fom@formulaskips}
+
+% ----------------------------------------------------- captioned formula --
+% A non-floating block (like figures, placed exactly here):
+%   \begin{formula}[list entry]{Title}\label{f:key}
+%     \begin{align}
+%       (a+b)^2 &= (a+b)(a+b) \\
+%               &= a^2 + 2ab + b^2.
+%     \end{align}
+%     \sourcecite[In Anlehnung an][S.~44]{key}
+%   \end{formula}
+% The caption "Formel n:" has the number of the first line; the following
+% lines get the letters "(na)", "(nb)" (LF 2.5, Anhang 7). \ref{f:key} gives
+% n, \eqref of a line label "(na)".
+\DeclareNewTOC[
+  type=fomformula,
+  types=fomformulas,
+  float,
+  floattype=4,
+  name=Formel,
+  listname={Formel- und Symbolverzeichnis},
+]{lfo}
+\floatplacement{fomformula}{H}
+\DeclareCaptionListFormat{fomformula}{Formel~#2:}
+\captionsetup[fomformula]{listformat=fomformula, position=above, skip=0pt}
+\AddToHook{env/fomformula/begin}{\fom@nocounthere}
+\newcommand*\fom@totalformulas{0}
+\newif\iffom@informula
+% A display that starts in vertical mode would open a paragraph with an empty
+% first line; inside a formula block \noindent avoids it (TeX drops an empty
+% \noindent paragraph before a display).
+\newcommand*\fom@displayhook[1]{%
+  \AddToHook{env/#1/before}{\iffom@informula\ifvmode\noindent\fi\fi}}
+\@for\fom@env:=equation,equation*,align,align*,gather,gather*,multline,multline*,%
+    flalign,flalign*,alignat,alignat*\do{\expandafter\fom@displayhook\expandafter{\fom@env}}
+\NewDocumentEnvironment{formula}{o +m}{%
+  \begin{fomformula}%
+  \fom@nocounthere
+  % inside the float box: the layout of the text, not the single spacing of
+  % figures (\@floatboxreset), so that the formula lines keep 27.6 bp
+  \raggedright\fom@font{12}{20.7}\fom@formulaskips\setlength{\parskip}{0pt}%
+  % the source line 33.6 bp below the last formula line: its distance is
+  % computed as if the line had the 20.7 bp of the text (lines of a formula
+  % have struts of 0.3 x 20.7 bp depth)
+  \def\fom@beforesource{\prevdepth=\dimexpr\prevdepth-6.9bp\relax}%
+  % a display directly after the caption: no empty line before it
+  \fom@informulatrue
+  \setcounter{fomformula}{\value{equation}}%
+  \IfValueTF{#1}{\caption[#1]{#2}}{\caption{#2}}%
+  \setcounter{parentequation}{\value{fomformula}}%
+  \setcounter{equation}{0}%
+  \edef\theparentequation{\arabic{parentequation}}%
+  \def\theequation{\theparentequation
+    \ifnum\value{equation}>\@ne\@alph{\numexpr\value{equation}-\@ne\relax}\fi}%
+  \def\theHequation{fomformula.\theparentequation.\arabic{equation}}%
+  \ignorespaces
+}{%
+  \par
+  \end{fomformula}%
+  \setcounter{equation}{\value{parentequation}}%
+  \ignorespacesafterend
+}
+
+% ----------------------------------------------------------- symbols --
+% \addsymbol{<symbol>}{<explanation>} in the preamble (symbols.tex), listed in
+% the order given; common symbols such as % and EUR are not listed (LF 2.5).
+\newlength\symbolwidth
+\setlength\symbolwidth{2.5cm}
+\newcommand*\fom@symbols{}
+\newcommand\addsymbol[2]{\g@addto@macro\fom@symbols{\fom@symbolentry{#1}{#2}}}
+\newcommand\fom@symbolentry[2]{%
+  \noindent\hangindent=\symbolwidth\relax
+  \makebox[\symbolwidth][l]{#1}#2\par}
+
+% ------------------------------------------------- list of formulas --
+% "Formel- und Symbolverzeichnis" (LF 1.1, 2.5; ITM 5.1 "Verzeichnis von
+% Formelzeichen und Indizes"): the captioned formulas "Formel 1: Title ....
+% page" as in the list of figures, below them the symbols in two columns.
+% Printed by \makefrontmatter after the list of abbreviations, only if there
+% is a captioned formula or a symbol.
+\AtBeginDocument{%
+  \sbox\z@{Formel~\fom@totalformulas:\ }%
+  \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
+    linefill=\TOCLineLeaderFill]{tocline}{fomformula}%
+}
+\newcommand\fom@printformulas{%
+  \ifnum0\ifnum\fom@totalformulas>0 1\fi\ifx\fom@symbols\@empty\else1\fi>0
+    \clearpage
+    \addchap{Formel- und Symbolverzeichnis}%
+    \begingroup
+    \interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp
+    \ifnum\fom@totalformulas>0 \listoftoc*{lfo}\fi
+    \ifx\fom@symbols\@empty\else
+      \ifnum\fom@totalformulas>0 \par\vspace{20.7bp}\fi
+      \fom@symbols
+    \fi
+    \endgroup
+  \fi}
+\AtEndDocument{%
+  \immediate\write\@auxout{\string\gdef\string\fom@totalformulas{\the\value{fomformula}}}}

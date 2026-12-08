@@ -6,6 +6,18 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Formulas (LF 2.5, ADR-6): environment `formula` with the caption "Formel 1: …" above and a source
+  line below; the lines of a formula are numbered "(1)", "(1a)", "(1b)". Set off by a double line
+  (27.6 bp between formula lines, 33.6 bp to the text), indented 1 cm. New module `fom-formulas.def`.
+- "Formel- und Symbolverzeichnis" after the list of abbreviations (LF 1.1, 2.5): captioned formulas
+  and the symbols declared with `\addsymbol` in the new file `symbols.tex`.
+- `scripts/check-thesis.sh` also reports a captioned formula without a source line and a formula
+  at the start of a section.
+- `nightly-repeat` workflow: the full suite twice a night on main (only after new commits), a flaky
+  test turns it red; `ci.yml` can be called by it (`workflow_call`).
+
 ## [0.1.0] - 2026-12-08
 
 ### Added

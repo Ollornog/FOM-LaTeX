@@ -85,13 +85,27 @@ Refer to it in the text: `Abbildung~\ref{fig:prozess} zeigt …`. Never at the s
 
 ## Formulas
 
+LF 2.5: set off from the text, indented 1 cm, numbered, captioned "Formel 1: …" with a source. A
+transformation keeps the number and gets a letter, "(1a)". No blank line before or after a
+formula. End the formula with a full stop; align the equals signs with `&=`.
+
 ```latex
-\begin{equation}
-  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
-\end{equation}
+\begin{formula}{Kapitalwert einer Investition}\label{f:kapitalwert}
+  \begin{align}
+    C_0 &= \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}\\
+        &= \sum_{t=0}^{n} \frac{Z_t}{(1+i)^t}. \label{eq:kapitalwert-a}
+  \end{align}
+  \sourcecite[In Anlehnung an][S.~440]{mustermann_2019}
+\end{formula}
 ```
 
-Refer to it with `Formel~\eqref{eq:kapitalwert}`.
+`Formel~\ref{f:kapitalwert}` gives "Formel 1", `\eqref{eq:kapitalwert-a}` "(1a)". A plain
+`equation` in the text is numbered, too, but has no caption. Symbols for the "Formel- und
+Symbolverzeichnis" go into `symbols.tex`:
+
+```latex
+\addsymbol{$C_0$}{Kapitalwert}
+```
 
 ## AI tools
 

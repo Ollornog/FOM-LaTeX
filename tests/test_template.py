@@ -23,8 +23,9 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 r = Report("Template — build, layout and citations")
 
 TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
-                  "fom-cite-harvard.def", "fom-cite-ieee.def", "thesis.tex", "seminar.tex",
-                  "metadata.tex", "abbreviations.tex", "references.bib", "latexmkrc"]
+                  "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-formulas.def", "thesis.tex",
+                  "seminar.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
+                  "latexmkrc"]
 TEMPLATE_DIRS = ["chapters", "seminar", "appendix", "assets", "scripts"]
 
 CM = 72 / 2.54  # bp per cm
@@ -80,6 +81,15 @@ def find_page(pdf: Path, needle: str, start: int = 1) -> int:
 
 def header(pdf: Path, page: int) -> list[tuple[float, float, float, float, str]]:
     return [w for w in words(pdf, page) if w[1] < TOP - 20]
+
+
+def line_of(pdf: Path, page: int, word: str) -> str:
+    """The words on the line of the first occurrence of <word>, left to right."""
+    ws = words(pdf, page)
+    hit = next((w for w in ws if w[4] == word), None)
+    if hit is None:
+        return ""
+    return " ".join(w[4] for w in sorted((w for w in ws if abs(w[3] - hit[3]) < 1.5), key=lambda w: w[0]))
 
 
 def near(a: float, b: float, tol: float = 0.6) -> bool:
@@ -171,10 +181,12 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # ---- Order of the parts (LF 1.1)
     toc = flat(page_text(thesis, 2) + page_text(thesis, 3))
-    order = ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Abkürzungsverzeichnis", "1 Einleitung",
-             "Anhang", "Literaturverzeichnis", "KI-Hilfsmittelverzeichnis"]
+    order = ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Abkürzungsverzeichnis",
+             "Formel- und Symbolverzeichnis", "1 Einleitung", "Anhang", "Literaturverzeichnis",
+             "KI-Hilfsmittelverzeichnis"]
     pos = [toc.find(s) for s in order]
-    r.check("order: lists, text, appendix, bibliography, AI tools list (LF 1.1)",
+    r.check("order: lists (formulas and symbols after abbreviations), text, appendix, bibliography, "
+            "AI tools list (LF 1.1)",
             all(p >= 0 for p in pos) and pos == sorted(pos), f"{list(zip(order, pos))}")
     r.check("contents list the appendix parts 'Anhang I: …' (LF 2.8)",
             "Anhang I: Fragebogen" in toc and "Anhang II: Interviewleitfaden" in toc)
@@ -248,6 +260,25 @@ with tempfile.TemporaryDirectory() as tmp:
                               capture_output=True, text=True).stdout
     r.check("caption bold (LF 1.2 (8))", re.search(r"(TimesNewRomanPS-BoldMT|Tinos-Bold)", capfonts) is not None)
 
+    # ---- Formulas in the example (LF 2.5)
+    pfo = find_page(thesis, "Formel 1: Kapitalwert einer Investition", p_intro)
+    fot = flat(page_text(thesis, pfo))
+    r.check("formula caption 'Formel 1: Title' with a source below (LF 2.5)",
+            pfo > 0 and re.search(r"Formel 1: Kapitalwert einer Investition .*\(1\) .*\(1a\) .*"
+                                  r"Quelle: In Anlehnung an Mustermann, D\., Finanzinvestitionen, 2019, S\. 440",
+                                  fot) is not None, fot[:300])
+    r.check("a transformation gets the number with a letter, '(1a)' (LF 2.5)", "hier (1a)." in fot)
+    r.check("formulas numbered through the work: the next equation is (2) (LF 2.5)", "(2)" in fot)
+    p_fl = find_page(thesis, "Formel- und Symbolverzeichnis Formel 1")
+    fl = flat(page_text(thesis, p_fl)) if p_fl else ""
+    entry = line_of(thesis, p_fl, "Investition") if p_fl else ""
+    r.check("list of formulas 'Formel 1: Title … page' (LF 2.5)",
+            re.fullmatch(rf"Formel 1: Kapitalwert einer Investition( \.)+ {pfo - p_intro + 1}", entry) is not None,
+            entry)
+    r.check("list of symbols: symbol and explanation (LF 2.5)", "Kapitalwert" in fl
+            and "Einzahlungsüberschuss im Jahr" in fl and re.search(r"[IVX]+", " ".join(
+                w[4] for w in header(thesis, p_fl))) is not None, fl[:300])
+
     # ---- Footnotes: 10 pt, single line spacing (LF 1.2 (2c))
     fn = [w for w in words(thesis, p_intro) if w[4] == "Vgl."]
     r.check("footnote text 10 pt (LF 1.2 (2c))", bool(fn) and near(fn[0][3] - fn[0][1], 10.92 * 10 / 12, 0.15),
@@ -286,7 +317,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("check-thesis.sh fails on the placeholder thesis (scope)", chk.returncode == 1
             and "❌ Umfang: " in chk.stdout, chk.stdout[-300:])
     for line in ("✅ Jede Quelle hat ein Stichwort", "✅ Nach jeder Überschrift", "✅ Keine Abbildung",
-                 "✅ Jede unterteilte", "✅ Jede Abbildung und Tabelle hat eine Quellenzeile",
+                 "✅ Jede unterteilte", "✅ Jede Abbildung, Tabelle und Formel hat eine Quellenzeile",
                  "✅ KI-Hilfsmittel"):
         r.check(f"check-thesis.sh on the example: {line}", line in chk.stdout, chk.stdout[-500:])
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "seminar.tex"], cwd=work,
@@ -317,6 +348,8 @@ with tempfile.TemporaryDirectory() as tmp:
         r.check(f"check-thesis.sh reports: {why}", line in chk.stdout, chk.stdout[-700:])
     r.check("check-thesis.sh names the faulty sections", "Einzelner Unterpunkt" in chk.stdout
             and "Allein" in chk.stdout and "ohne_stichwort" in chk.stdout)
+    r.check("check-thesis.sh reports a captioned formula without source (LF 2.5)",
+            re.search(r"❌ Ohne Quellenzeile .*f:ohne", chk.stdout) is not None, chk.stdout[-700:])
 
     # ---- Variants: Harvard, IEEE, guide=itm with confidentiality and declaration
     hv = variant(work, "harvard", **{"citestyle=chicago": "citestyle=harvard"})
@@ -420,5 +453,68 @@ with tempfile.TemporaryDirectory() as tmp:
     mark = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "X"] if res.returncode == 0 else []
     r.check("calibration: a 12 bp word at baseline 100 bp has its box top at 100 - 8.328 bp",
             bool(mark) and near(mark[0][1], 100 - ASCENT_BOX_12, 0.02), f"{mark}")
+    # The bold face differs: Times New Roman Bold 7.944 bp, Tinos Bold 8.328 bp (measured).
+    bold = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "B"] if res.returncode == 0 else []
+    r.check("calibration: the bold face (captions) measured, between 7.9 and 8.4 bp",
+            bool(bold) and 7.9 <= 100 - bold[0][1] <= 8.4, f"{bold}")
+    ascent_bold = 100 - bold[0][1] if bold else ASCENT_BOX_12
+
+    # ---- Formulas measured (LF 2.5, ADR-6): a double line of 27.6 bp per formula line, 27.6 + 6 bp
+    #      from the text line before and after, indent 1 cm, number at the right margin
+    fd = work / "formulas"
+    fd.mkdir()
+    copy_template(fd)
+    shutil.copy2(FIXTURES / "formulas.tex", fd / "formulas.tex")
+    res = build(fd, "formulas.tex")
+    fpdf = fd / "formulas.pdf"
+    r.check("formula fixture builds", res.returncode == 0, res.stdout[-300:])
+    flog = (fd / "formulas.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+    r.check("formula fixture: no warnings", res.returncode == 0 and not warnings_of(flog),
+            " | ".join(warnings_of(flog)[:3]))
+    pf1 = find_page(fpdf, "Textzeile vor der beschrifteten") if res.returncode == 0 else 0
+    fw = words(fpdf, pf1) if pf1 else []
+
+    def base(word: str, nth: int = 0, ascent: float = ASCENT_BOX_12) -> float | None:
+        """Baseline of a word in the body font (box top + calibrated ascent)."""
+        hits = [w for w in fw if w[4] == word]
+        return hits[nth][1] + ascent if len(hits) > nth else None
+
+    def gap(a: float | None, b: float | None, want: float) -> bool:
+        return a is not None and b is not None and near(b - a, want, 0.1)
+
+    cap_y, n1, n1a, src_y = base("binomische", ascent=ascent_bold), base("(1)"), base("(1a)"), base("Quelle:")
+    r.check("formula: caption line to the first formula line 6 + 27.6 = 33.6 bp (LF 1.2 (2b), 2.5)",
+            gap(cap_y, n1, 33.6), f"{cap_y} {n1}")
+    r.check("formula: lines of a formula 27.6 bp apart, a double line (LF 2.5 '2facher Zeilenabstand')",
+            gap(n1, n1a, 27.6), f"{n1} {n1a}")
+    r.check("formula: last formula line to the source line 33.6 bp (LF 2.5)", gap(n1a, src_y, 33.6),
+            f"{n1a} {src_y}")
+    before, n2, after = base("Gleichung:"), base("(2)"), base("nach")
+    r.check("equation in the text: 33.6 bp from the text line before (LF 2.5, ADR-6)",
+            gap(before, n2, 33.6), f"{before} {n2}")
+    r.check("equation in the text: 33.6 bp to the text line after (LF 2.5, ADR-6)",
+            gap(n2, after, 33.6), f"{n2} {after}")
+    first_glyph = min((w[0] for w in fw if n1 is not None and near(w[1] + ASCENT_BOX_12, n1, 4)
+                       and w[4] not in ("(1)",)), default=None)
+    r.check("formula indented by 1 cm (LF 2.5)", first_glyph is not None and near(first_glyph, LEFT + CM, 0.6),
+            f"{first_glyph}")
+    num = [w for w in fw if w[4] in ("(1)", "(1a)", "(2)") and w[0] > (LEFT + RIGHT) / 2]
+    r.check("number in round brackets at the right margin (LF 2.5)",
+            len(num) == 3 and all(near(w[2], RIGHT, 0.6) for w in num), f"{[(w[4], w[2]) for w in num]}")
+    flab = [w for w in fw if w[4] == "Formel" and cap_y is not None
+            and near(w[1] + ascent_bold, cap_y, 0.5)]
+    r.check("formula caption left at the margin (LF 1.2 (8))", bool(flab) and near(flab[0][0], LEFT, 0.5))
+    ft = flat(page_text(fpdf, pf1)) if pf1 else ""
+    r.check("references: Formel~\\ref gives 1, \\eqref the line '(1)', '(1a)', next equation '(2)'",
+            "Verweis auf Formel 1, die Gleichung (1) und die Umformung (1a)." in ft
+            and "(Gleichung (2))" in ft, ft[-300:])
+    p_ffl = find_page(fpdf, "Formel- und Symbolverzeichnis Formel 1") if pf1 else 0
+    fl = flat(page_text(fpdf, p_ffl)) if p_ffl else ""
+    r.check("fixture: list of formulas and symbols, the symbols in two columns (LF 2.5)",
+            re.fullmatch(r"Formel 1: Erste binomische Formel( \.)+ 1", line_of(fpdf, p_ffl, "binomische")) is not None
+            and "Erster Summand" in fl and "Zweiter Summand" in fl
+            and [round(w[0], 1) for w in words(fpdf, p_ffl) if w[4] in ("Erster", "Zweiter")]
+            == [round(LEFT + 2.5 * CM, 1)] * 2, fl[:300])
+
 
 sys.exit(r.done())

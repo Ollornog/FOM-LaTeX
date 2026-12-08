@@ -36,7 +36,8 @@ REQUIRED = [
     "CONTRIBUTING.md", "i18n/CONTRIBUTING.de.md", "SECURITY.md", "i18n/SECURITY.de.md",
     "CODE_OF_CONDUCT.md", "i18n/CODE_OF_CONDUCT.de.md",
     "NOTICE.md", "fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
-    "fom-cite-harvard.def", "fom-cite-ieee.def", "thesis.tex", "seminar.tex", "metadata.tex",
+    "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-formulas.def", "symbols.tex", "thesis.tex",
+    "seminar.tex", "metadata.tex",
     "references.bib", "abbreviations.tex", "latexmkrc", "assets/fom-logo.pdf",
     "docs/zotero.md", "i18n/zotero.de.md",
     "scripts/check.sh", "scripts/check-thesis.sh", "scripts/_residue_check.sh", ".githooks/pre-push",
@@ -79,6 +80,15 @@ version = m.group(1) if m else None
 changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 r.check(f"version {version}: class and CHANGELOG agree",
         version is not None and f"## [{version}]" in changelog)
+
+# ---- Every module and input file of the template is in the release ZIP (Overleaf gets nothing else)
+_release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+_inputs = sorted({f for f in FILES if re.fullmatch(r"fom-[a-z-]+\.def", f)}
+                 | {m + ".tex" for m in re.findall(r"\\input\{([a-z-]+)\}", (ROOT / "thesis.tex").read_text(
+                     encoding="utf-8")) if (ROOT / f"{m}.tex").exists()})
+_missing_zip = [f for f in _inputs if not re.search(rf"(?<![\w.-]){re.escape(f)}(?![\w.-])", _release)]
+r.check(f"release ZIP contains every module and input file ({len(_inputs)})", bool(_inputs) and not _missing_zip,
+        " | ".join(_missing_zip))
 
 # ---- No artefacts, no secrets
 artefakte = hygiene.pruefe_artefakte(FILES, POLICY)

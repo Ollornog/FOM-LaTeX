@@ -30,8 +30,21 @@ Tabelle~\ref{tab:vergleich} vergleicht zwei Varianten.
 \end{table}
 
 \section{Formeln}
-Formeln werden abgesetzt, eingerückt und nummeriert, wie Formel~\eqref{eq:kapitalwert}:
+Formeln werden abgesetzt, um 1~cm eingerückt, nummeriert, beschriftet und mit einer Quelle
+belegt (LF 2.5), wie Formel~\ref{f:kapitalwert}. Die Symbole stehen im Formel- und
+Symbolverzeichnis.
+
+\begin{formula}{Kapitalwert einer Investition}\label{f:kapitalwert}
+  \begin{align}
+    C_0 &= \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}\\
+        &= \sum_{t=0}^{n} \frac{Z_t}{(1+i)^t} \quad\text{mit } Z_0 = -A_0. \label{eq:kapitalwert-a}
+  \end{align}
+  \sourcecite[In Anlehnung an][S.~440]{mustermann_2019}
+\end{formula}
+
+Eine Umformung erhält die Nummer der Formel mit einem Buchstaben, hier \eqref{eq:kapitalwert-a}.
+Eine einzelne Gleichung im Text ist ebenfalls abgesetzt und nummeriert:
 \begin{equation}
-  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
+  q = 1 + i. \label{eq:zinsfaktor}
 \end{equation}
 Platzhaltertext nach der Formel.

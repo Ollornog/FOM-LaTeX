@@ -1,5 +1,5 @@
 % Fixture: exactly 12 words of text (tests/test_template.py). Not counted:
-% headings, captions, the table, the source line and the footnote.
+% headings, captions, the table, the formula, the source lines and the footnote.
 \documentclass{fom-latex}
 \addbibresource{references.bib}
 \begin{document}
@@ -12,6 +12,11 @@ Eins zwei drei vier fünf sechs.\footnote{Eine Fußnote mit fünf Wörtern.}
   \begin{tabular}{ll} a b & c d \\ \end{tabular}
   \source{Eigene Darstellung}
 \end{table}
+
+\begin{formula}{Eine Formel}
+  \begin{equation} a = b \end{equation}
+  \source{Eigene Darstellung}
+\end{formula}
 
 Sieben acht neun zehn elf zwölf.
 \makebackmatter

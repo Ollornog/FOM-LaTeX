@@ -119,7 +119,7 @@ structure=$(awk '
     last = lvl; head = 1; next
   }
   line ~ /^[[:space:]]*\\label\{[^}]*\}[[:space:]]*$/ { next }
-  line ~ /^[[:space:]]*\\begin\{(figure|table|longtable)\}/ { if (head) print "float " FILENAME ":" FNR }
+  line ~ /^[[:space:]]*\\begin\{(figure|table|longtable|formula)\}/ { if (head) print "float " FILENAME ":" FNR }
   { last = -1; head = 0 }
 ' "${text[@]}")
 headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' || true)
@@ -155,17 +155,18 @@ else
   bad "Einzelner Unterpunkt ohne zweiten auf derselben Ebene (LF 2.2): $single"
 fi
 
-# 7. A source line below every figure and table (LF 2.3: "Quelle: …",
-#    also "Quelle: Eigene Darstellung").
+# 7. A source line below every figure, table and captioned formula (LF 2.3:
+#    "Quelle: …", also "Quelle: Eigene Darstellung"; LF 2.5: formulas "wie bei
+#    den Abbildungen und Tabellen … mit einer Quelle zu belegen").
 floats_nosource=$(cat "${text[@]}" | sed 's/\(^\|[^\\]\)%.*$/\1/' | awk '
-  /\\begin\{(figure|table)\}/ { inside = 1; src = 0; label = "(ohne Label)" }
-  inside && /\\label\{/ { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
+  /\\begin\{(figure|table|formula)\}/ { inside = 1; src = 0; label = "(ohne Label)" }
+  inside && /\\label\{/ && label == "(ohne Label)" { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
   inside && /\\(source|sourcecite)[\[{]/ { src = 1 }
-  /\\end\{(figure|table)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' || true)
+  /\\end\{(figure|table|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' || true)
 if [[ -z "$floats_nosource" ]]; then
-  ok "Jede Abbildung und Tabelle hat eine Quellenzeile"
+  ok "Jede Abbildung, Tabelle und Formel hat eine Quellenzeile"
 else
-  bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3): $floats_nosource"
+  bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3, 2.5): $floats_nosource"
 fi
 
 # 8. AI tools: used in the text means listed (LF 1.6, 2.9; ITM 6.2.4)
