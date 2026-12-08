@@ -34,7 +34,6 @@ LEFT, RIGHT, TOP = 4 * CM, PAGE_W - 2 * CM, 4 * CM
 # Calibrated with tests/fixtures/calibrate.tex: pdftotext reports the top of a
 # word in Times New Roman/Tinos 12 bp this far above its baseline.
 ASCENT_BOX_12 = 8.328
-ASCENT_BOX_12_BOLD = 7.944  # the same for the bold face (captions)
 
 
 def copy_template(dest: Path) -> None:
@@ -433,6 +432,33 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("an unknown option value stops with an error", res.returncode != 0
             and "Unknown value `apa' for option citestyle" in log, log[-300:])
 
+    # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
+    wd = work / "wc"
+    wd.mkdir()
+    copy_template(wd)
+    shutil.copy2(FIXTURES / "wordcount.tex", wd / "wordcount.tex")
+    res = build(wd, "wordcount.tex")
+    aux = (wd / "wordcount.aux").read_text(encoding="utf-8") if (wd / "wordcount.aux").exists() else ""
+    wc = re.findall(r"\\fom@wordcount\{(\d+)\}", aux)
+    r.check("word count: text only, without headings, captions, tables, footnotes (LF 1.2 (10))",
+            res.returncode == 0 and wc[-1:] == ["12"], f"{wc}")
+
+    # ---- Calibration of the vertical measurements above
+    cd = work / "cal"
+    cd.mkdir()
+    copy_template(cd)
+    shutil.copy2(FIXTURES / "calibrate.tex", cd / "calibrate.tex")
+    res = subprocess.run(["lualatex", "-interaction=nonstopmode", "calibrate.tex"], cwd=cd,
+                         capture_output=True, text=True)
+    mark = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "X"] if res.returncode == 0 else []
+    r.check("calibration: a 12 bp word at baseline 100 bp has its box top at 100 - 8.328 bp",
+            bool(mark) and near(mark[0][1], 100 - ASCENT_BOX_12, 0.02), f"{mark}")
+    # The bold face differs: Times New Roman Bold 7.944 bp, Tinos Bold 8.328 bp (measured).
+    bold = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "B"] if res.returncode == 0 else []
+    r.check("calibration: the bold face (captions) measured, between 7.9 and 8.4 bp",
+            bool(bold) and 7.9 <= 100 - bold[0][1] <= 8.4, f"{bold}")
+    ascent_bold = 100 - bold[0][1] if bold else ASCENT_BOX_12
+
     # ---- Formulas measured (LF 2.5, ADR-6): a double line of 27.6 bp per formula line, 27.6 + 6 bp
     #      from the text line before and after, indent 1 cm, number at the right margin
     fd = work / "formulas"
@@ -456,7 +482,7 @@ with tempfile.TemporaryDirectory() as tmp:
     def gap(a: float | None, b: float | None, want: float) -> bool:
         return a is not None and b is not None and near(b - a, want, 0.1)
 
-    cap_y, n1, n1a, src_y = base("binomische", ascent=ASCENT_BOX_12_BOLD), base("(1)"), base("(1a)"), base("Quelle:")
+    cap_y, n1, n1a, src_y = base("binomische", ascent=ascent_bold), base("(1)"), base("(1a)"), base("Quelle:")
     r.check("formula: caption line to the first formula line 6 + 27.6 = 33.6 bp (LF 1.2 (2b), 2.5)",
             gap(cap_y, n1, 33.6), f"{cap_y} {n1}")
     r.check("formula: lines of a formula 27.6 bp apart, a double line (LF 2.5 '2facher Zeilenabstand')",
@@ -476,7 +502,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("number in round brackets at the right margin (LF 2.5)",
             len(num) == 3 and all(near(w[2], RIGHT, 0.6) for w in num), f"{[(w[4], w[2]) for w in num]}")
     flab = [w for w in fw if w[4] == "Formel" and cap_y is not None
-            and near(w[1] + ASCENT_BOX_12_BOLD, cap_y, 0.5)]
+            and near(w[1] + ascent_bold, cap_y, 0.5)]
     r.check("formula caption left at the margin (LF 1.2 (8))", bool(flab) and near(flab[0][0], LEFT, 0.5))
     ft = flat(page_text(fpdf, pf1)) if pf1 else ""
     r.check("references: Formel~\\ref gives 1, \\eqref the line '(1)', '(1a)', next equation '(2)'",
@@ -490,29 +516,5 @@ with tempfile.TemporaryDirectory() as tmp:
             and [round(w[0], 1) for w in words(fpdf, p_ffl) if w[4] in ("Erster", "Zweiter")]
             == [round(LEFT + 2.5 * CM, 1)] * 2, fl[:300])
 
-    # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
-    wd = work / "wc"
-    wd.mkdir()
-    copy_template(wd)
-    shutil.copy2(FIXTURES / "wordcount.tex", wd / "wordcount.tex")
-    res = build(wd, "wordcount.tex")
-    aux = (wd / "wordcount.aux").read_text(encoding="utf-8") if (wd / "wordcount.aux").exists() else ""
-    wc = re.findall(r"\\fom@wordcount\{(\d+)\}", aux)
-    r.check("word count: text only, without headings, captions, tables, footnotes (LF 1.2 (10))",
-            res.returncode == 0 and wc[-1:] == ["12"], f"{wc}")
-
-    # ---- Calibration of the vertical measurements above
-    cd = work / "cal"
-    cd.mkdir()
-    copy_template(cd)
-    shutil.copy2(FIXTURES / "calibrate.tex", cd / "calibrate.tex")
-    res = subprocess.run(["lualatex", "-interaction=nonstopmode", "calibrate.tex"], cwd=cd,
-                         capture_output=True, text=True)
-    mark = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "X"] if res.returncode == 0 else []
-    r.check("calibration: a 12 bp word at baseline 100 bp has its box top at 100 - 8.328 bp",
-            bool(mark) and near(mark[0][1], 100 - ASCENT_BOX_12, 0.02), f"{mark}")
-    bold = [w for w in words(cd / "calibrate.pdf", 1) if w[4] == "B"] if res.returncode == 0 else []
-    r.check("calibration: the same for the bold face, 100 - 7.944 bp",
-            bool(bold) and near(bold[0][1], 100 - ASCENT_BOX_12_BOLD, 0.02), f"{bold}")
 
 sys.exit(r.done())
