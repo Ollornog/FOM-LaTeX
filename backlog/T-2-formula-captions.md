@@ -2,7 +2,7 @@
 id: T-2
 type: Task
 title: Formula captions "Formel 1:" with source and the list of formulas and symbols
-status: offen
+status: erledigt
 milestone: M-2
 points: 3
 tags: [layout]
