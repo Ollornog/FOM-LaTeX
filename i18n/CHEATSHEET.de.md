@@ -142,8 +142,10 @@ nach einer Formel. Die Formel endet mit einem Punkt; Gleichheitszeichen mit `&=`
 \end{formula}
 ```
 
-`Formel~\ref{f:kapitalwert}` ergibt „Formel 1“, `\eqref{eq:kapitalwert-a}` „(1a)“. Eine einfache
-`equation` im Text wird ebenfalls nummeriert, hat aber keine Beschriftung. Symbole für das
+`Formel~\ref{f:kapitalwert}` ergibt „Formel 1“, `\eqref{eq:kapitalwert-a}` „(1a)“. Jede
+abgesetzte Formel steht in einem `formula`-Block, auch eine einzelne Gleichung (LF 2.5);
+`scripts/check-thesis.sh` meldet `equation`, `align` oder `\[` außerhalb davon (mit `guide=itm` nur als
+Hinweis: ITM 5.8 erlaubt Gleichungen ohne Beschriftung). Symbole für das
 Formel- und Symbolverzeichnis stehen in `symbols.tex`:
 
 ```latex

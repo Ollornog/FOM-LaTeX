@@ -141,8 +141,10 @@ formula. End the formula with a full stop; align the equals signs with `&=`.
 \end{formula}
 ```
 
-`Formel~\ref{f:kapitalwert}` gives "Formel 1", `\eqref{eq:kapitalwert-a}` "(1a)". A plain
-`equation` in the text is numbered, too, but has no caption. Symbols for the "Formel- und
+`Formel~\ref{f:kapitalwert}` gives "Formel 1", `\eqref{eq:kapitalwert-a}` "(1a)". Every
+displayed formula goes into a `formula` block, a single equation too (LF 2.5); `scripts/check-thesis.sh`
+reports an `equation`, `align` or `\[` outside one (with `guide=itm` only as a
+note: ITM 5.8 allows equations without a caption). Symbols for the "Formel- und
 Symbolverzeichnis" go into `symbols.tex`:
 
 ```latex

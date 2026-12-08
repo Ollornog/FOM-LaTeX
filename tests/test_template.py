@@ -158,20 +158,6 @@ with tempfile.TemporaryDirectory() as tmp:
     rights = [w[2] for w in body_words if w[1] < 600]
     r.check("justified text ends 2 cm from the right edge (LF 1.2 (3), (9))",
             bool(rights) and near(max(rights), RIGHT, 0.5), f"{max(rights) if rights else None}")
-    # Word puts the first baseline 11.34 bp below the top margin (ascent and line gap of Times New
-    # Roman 12 pt), measured in the guide's own PDF (LF Anhang 12) and the Muster Seminararbeit (ADR-9).
-    # Measured on a page that starts with body text (regular face: a sentence running on or a paragraph of
-    # the placeholder text), not with a heading or a caption in bold.
-    first = None
-    for _p in range(p_intro, page_count(thesis) + 1):
-        _ws = [w for w in words(thesis, _p) if w[1] > TOP - 10]
-        if _ws:
-            _top = min(_ws, key=lambda w: (round(w[1]), w[0]))
-            if _top[4][:1].islower() or _top[4].startswith("Platzhalter"):
-                first = _top
-                break
-    r.check("first baseline of a page 4 cm + 11.34 bp from the top edge, as in Word (LF 1.2 (9), ADR-9)",
-            first is not None and near(first[1] + ASCENT_BOX_12, TOP + 11.34, 0.3), f"{first}")
     # line pitch: 1.5 lines of Times New Roman 12 pt in Word = 20.7 bp
     pg = find_page(thesis, "Platzhaltertext. Ein längeres wörtliches Zitat")
     pgw = words(thesis, pg)
@@ -361,7 +347,10 @@ with tempfile.TemporaryDirectory() as tmp:
                                   r"Quelle: In Anlehnung an Mustermann, D\., Finanzinvestitionen, 2019, S\. 440",
                                   fot) is not None, fot[:300])
     r.check("a transformation gets the number with a letter, '(1a)' (LF 2.5)", "hier (1a)." in fot)
-    r.check("formulas numbered through the work: the next equation is (2) (LF 2.5)", "(2)" in fot)
+    p_f2 = find_page(thesis, "Formel 2: Zinsfaktor", pfo) if pfo else 0
+    f2t = flat(page_text(thesis, p_f2)) if p_f2 else ""
+    r.check("formulas numbered through the work: the next formula is 'Formel 2' with '(2)' (LF 2.5)",
+            re.search(r"Formel 2: Zinsfaktor .*\(2\) .*Quelle: Eigene Darstellung", f2t) is not None, f2t[:300])
     p_fl = find_page(thesis, "Formel- und Symbolverzeichnis Formel 1")
     fl = flat(page_text(thesis, p_fl)) if p_fl else ""
     entry = line_of(thesis, p_fl, "Kapitalwert") if p_fl else ""
@@ -460,7 +449,7 @@ with tempfile.TemporaryDirectory() as tmp:
             and "❌ Umfang: " in chk.stdout, chk.stdout[-300:])
     for line in ("✅ Jede Quelle hat ein Stichwort", "✅ Nach jeder Überschrift", "✅ Keine Abbildung",
                  "✅ Jede unterteilte", "✅ Jede Abbildung, Tabelle und Formel hat eine Quellenzeile",
-                 "✅ KI-Hilfsmittel"):
+                 "✅ Jede abgesetzte Formel steht im Formelblock", "✅ KI-Hilfsmittel"):
         r.check(f"check-thesis.sh on the example: {line}", line in chk.stdout, chk.stdout[-500:])
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "seminar.tex"], cwd=work,
                          capture_output=True, text=True)
@@ -531,6 +520,22 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Allein" in chk.stdout and "ohne_stichwort" in chk.stdout)
     r.check("check-thesis.sh reports a captioned formula without source (LF 2.5)",
             re.search(r"❌ Ohne Quellenzeile .*f:ohne", chk.stdout) is not None, chk.stdout[-700:])
+    bare = re.search(r"❌ Abgesetzte Formel ohne Beschriftung.*", chk.stdout)
+    r.check("check-thesis.sh reports displayed formulas outside a formula block, equation and \\[ (LF 2.5, T-15)",
+            bare is not None and bare.group(0).endswith(": faultchapter.tex:19 faultchapter.tex:21"),
+            chk.stdout[-700:])
+    # guide=itm: information only (ITM 5.8 shows numbered equations without caption); the class options
+    # come from the main file, the build files are the same.
+    (bad / "faultsitm.tex").write_text((bad / "faults.tex").read_text(encoding="utf-8").replace(
+        "\\documentclass{fom-latex}", "\\documentclass[guide=itm]{fom-latex}"), encoding="utf-8")
+    for ext in ("aux", "log", "bbl"):
+        shutil.copy2(bad / f"faults.{ext}", bad / f"faultsitm.{ext}")
+    ichk = subprocess.run(["bash", "scripts/check-thesis.sh", "faultsitm.tex"], cwd=bad, capture_output=True,
+                          text=True)
+    r.check("check-thesis.sh with guide=itm: a displayed formula without caption is information (ITM 5.8, T-15)",
+            "guide=itm" in ichk.stdout and "❌ Abgesetzte Formel" not in ichk.stdout
+            and re.search(r"ℹ️ +Abgesetzte Formel ohne Beschriftung.*: faultchapter\.tex:19 faultchapter\.tex:21$",
+                          ichk.stdout, re.M) is not None, ichk.stdout[-700:])
 
     # ---- Variants: Harvard, IEEE, guide=itm with confidentiality and declaration
     hv = variant(work, "harvard", **{"citestyle=chicago": "citestyle=harvard"})
@@ -1069,6 +1074,13 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("calibration: the bold face (captions) measured, between 7.9 and 8.4 bp",
             bool(bold) and 7.9 <= 100 - bold[0][1] <= 8.4, f"{bold}")
     ascent_bold = 100 - bold[0][1] if bold else ASCENT_BOX_12
+    # Word puts the first baseline 11.34 bp below the top margin (ascent and line gap of Times New
+    # Roman 12 pt), measured in the guide's own PDF (LF Anhang 12) and the Muster Seminararbeit (ADR-9).
+    # Measured on the calibration page, which starts with body text in the regular face; the page
+    # breaks of the example decide nothing.
+    first = next((w for w in words(cd / "calibrate.pdf", 1) if w[4] == "Text."), None) if res.returncode == 0 else None
+    r.check("first baseline of a page 4 cm + 11.34 bp from the top edge, as in Word (LF 1.2 (9), ADR-9)",
+            first is not None and near(first[1] + ASCENT_BOX_12, TOP + 11.34, 0.3), f"{first}")
 
     # ---- Formulas measured (LF 2.5, ADR-6): a double line of 27.6 bp per formula line, 27.6 + 6 bp
     #      from the text line before and after, indent 1 cm, number at the right margin

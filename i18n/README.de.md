@@ -191,7 +191,8 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
 Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen
-Unterpunkt (3.2.1 ohne 3.2.2), eine Abbildung, Tabelle oder beschriftete Formel ohne Quellenzeile, KI-Belege ohne
+Unterpunkt (3.2.1 ohne 3.2.2), eine Abbildung, Tabelle oder beschriftete Formel ohne Quellenzeile, eine abgesetzte Formel außerhalb
+der Umgebung `formula` (ohne Beschriftung und Quelle), KI-Belege ohne
 Eintrag im KI-Hilfsmittelverzeichnis.
 
 ## Offene Punkte
