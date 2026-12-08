@@ -15,7 +15,7 @@
 \DeclareFieldFormat[jurisdiction,legislation]{pages}{#1}
 \DeclareFieldFormat[jurisdiction,legislation]{number}{#1}
 \DeclareFieldFormat[jurisdiction]{type}{#1}
-\DeclareFieldFormat[jurisdiction]{volume}{#1}
+\DeclareFieldFormat[jurisdiction,legislation]{volume}{#1}
 \DeclareFieldFormat[jurisdiction,legislation]{addendum}{#1}
 \newbibmacro*{fom:germandate}{%
   \iffieldundef{day}
@@ -45,8 +45,9 @@
   \usebibmacro{fom:jurisdiction}%
   \usebibmacro{finentry}}
 % Laws (LF 2.7, type legislation; Zotero "Statute"): title with the
-% abbreviation (shorttitle), date, gazette (journaltitle, pages), amendments
-% (addendum):
+% abbreviation (shorttitle), date, gazette (journaltitle; Zotero "Code"), its
+% part (volume; Zotero "Code Number", e.g. "I" of "BGBl. I"), page (pages),
+% amendments (addendum):
 %   Gesetz über ... - Urheberrechtsgesetz (UrhG) vom 09.09.1965 (BGBl I,
 %   1273) zuletzt geändert durch ...
 \newbibmacro*{fom:legislation}{%
@@ -56,7 +57,8 @@
   \iffieldundef{journaltitle}
     {}
     {\setunit{\addspace}%
-     \printtext[parens]{\printfield{journaltitle}\setunit{\addcomma\space}\printfield{pages}}}%
+     \printtext[parens]{\printfield{journaltitle}\setunit{\addspace}\printfield{volume}%
+       \setunit{\addcomma\space}\printfield{pages}}}%
   \setunit{\addspace}%
   \printfield{addendum}}
 \DeclareBibliographyDriver{legislation}{%

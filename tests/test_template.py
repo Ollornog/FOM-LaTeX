@@ -71,6 +71,11 @@ def flat(text: str) -> str:
     return re.sub(r"\s+", " ", text)
 
 
+def pdf_flat(pdf: Path) -> str:
+    """The whole PDF as flat text."""
+    return flat(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout)
+
+
 def page_count(pdf: Path) -> int:
     out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True).stdout
     return int(re.search(r"^Pages:\s+(\d+)", out, re.M).group(1))
@@ -716,6 +721,49 @@ with tempfile.TemporaryDirectory() as tmp:
                 "and interview are", "UrhG" not in lsrc and all(s in lsrc for s in ("DIN 16511", "Zentralarchiv", "Zünd")),
                 lsrc[:300])
 
+    # Zotero export (T-13): a court decision, a law and an interview in the form Better BibTeX writes them
+    # (tests/fixtures/bbt-export.bib names the source); every field LF 2.7 asks for is printed.
+    bbt_dirs = {}
+    for n in ("chicago", "harvard"):
+        d = variant(work, f"bbt-{n}", **{"citestyle=chicago": f"citestyle={n}"})
+        with (d / "references.bib").open("a", encoding="utf-8") as f:
+            f.write("\n" + (FIXTURES / "bbt-export.bib").read_text(encoding="utf-8"))
+        with (d / "chapters" / "02-grundlagen.tex").open("a", encoding="utf-8") as f:
+            f.write("\n\\section{Zotero}\nUrteil.\\citecf[S.~43]{bverfg_1983} Das regelt \\citelaw[§~26 Abs.~1]{bdsg_2017}. "
+                    "Interview.\\citecf{experte_2026}\n")
+        bbt_dirs[n] = d
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        bbt_res = dict(zip(bbt_dirs, pool.map(lambda d: build(d, "thesis.tex"), bbt_dirs.values())))
+    bbt_text = {n: pdf_flat(d / "thesis.pdf") if bbt_res[n].returncode == 0 else "" for n, d in bbt_dirs.items()}
+    bbt_log = {n: (d / "thesis.log").read_text(encoding="utf-8", errors="replace") if bbt_res[n].returncode == 0
+               else "" for n, d in bbt_dirs.items()}
+    for n in bbt_dirs:
+        r.check(f"Better BibTeX export, {n}: builds without warnings (langid, keywords and the Extra fields)",
+                bbt_res[n].returncode == 0 and not warnings_of(bbt_log[n]),
+                bbt_res[n].stdout[-200:] + " | ".join(warnings_of(bbt_log[n])[:3]))
+    bt, bh = bbt_text["chicago"], bbt_text["harvard"]
+    court = "BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, BVerfGE 65, 1–71 = NJW 1984, 419"
+    law = ("Bundesdatenschutzgesetz (BDSG) vom 30.06.2017 (BGBl. I, 2097) zuletzt geändert durch Gesetz vom "
+           "23.06.2021 (BGBl. I, S. 1858)")
+    interview = ("Experte, Erik (Digitalisierung, 2026): Digitalisierung im Mittelstand, Interview vom 04. Mai 2026 in "
+                 "Essen [Transkript im Anhang]")
+    for want, why in ((f"Vgl. {court}, S. 43.", "Case: court, Extra type, date, docket number, reporter, volume, "
+                                                "first page, Extra addendum in the footnote"),
+                      ("Das regelt § 26 Abs. 1 BDSG.", "Statute: \\citelaw prints the short title"),
+                      ("Vgl. Experte, E., Digitalisierung, 2026.", "Interview: interviewee, short title, year"),
+                      (f"{court} ", "Case in the Rechtsprechungsverzeichnis"),
+                      (law, "Statute: name of act, short title, date enacted, code, code number, pages, Extra addendum "
+                            "in the Quellenverzeichnis"),
+                      (interview, "Interview: Extra howpublished in the Quellenverzeichnis")):
+        r.check(f"Better BibTeX export, chicago: '{want.strip()}' ({why}, LF 2.6, 2.7)", want in bt + " ",
+                " | ".join(re.findall(r".{30}(?:1983|BDSG|Experte).{60}", bt)[:4]))
+    r.check("Better BibTeX export, harvard: '(vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, S. 43)', '§ 26 Abs. 1 "
+            "BDSG', '(vgl. Experte, 2026)', the law and the interview in the Quellenverzeichnis",
+            all(s in bh for s in ("(vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, S. 43)", "§ 26 Abs. 1 BDSG",
+                                  "(vgl. Experte, 2026)", law,
+                                  "Experte, Erik (2026): Digitalisierung im Mittelstand, Interview vom 04. Mai 2026")),
+            " | ".join(re.findall(r".{30}(?:1983|BDSG|Experte).{60}", bh)[:4]))
+
     # Title page PDF from the Online-Campus (LF 2.1): a one-page PDF built here stands in for it
     tp = variant(work, "titlepdf", **{"% \\titlepagepdf{titelblatt.pdf}": "\\titlepagepdf{titelblatt.pdf}"})
     (tp / "titelblatt.tex").write_text("\\documentclass{article}\\pagestyle{empty}\\begin{document}"
@@ -757,9 +805,6 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # ---- English variant (language=english, T-5, ADR-12): the strings of the class in English,
     #      everything else (layout, order, citation rules) as in German
-    def pdf_flat(pdf: Path) -> str:
-        return flat(subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True).stdout)
-
     en = variant(work, "english", **{"citestyle=chicago": "citestyle=chicago, language=english",
                                      "% \\confidential": "\\confidential"})
     for f in ("seminar.tex", "expose.tex"):
