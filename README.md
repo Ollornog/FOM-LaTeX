@@ -207,7 +207,8 @@ Where the guides leave a value open or contradict each other, the template choos
   template follows 2.1 ([ADR-8](backlog/ADR-8-itm-lists-packages.md)).
 - "2facher Zeilenabstand" around formulas (LF 2.5): 27.6 bp between the lines of a formula and
   33.6 bp to the text before and after, measured against the guide's examples
-  ([ADR-6](backlog/ADR-6-formula-spacing.md)).
+  ([ADR-6](backlog/ADR-6-formula-spacing.md)); the caption of a formula 32.7 bp below the text line
+  before it, as Word sets the guide's example ([ADR-9](backlog/ADR-9-comparison-with-word.md)).
 
 ## Development
 
