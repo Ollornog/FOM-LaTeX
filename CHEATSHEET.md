@@ -23,6 +23,9 @@ example text in the snippets is German, like the paper.
 \subsubsection{Modell}        % 1.1.1.1
 ```
 
+Exposé (`expose.tex`): the schedule is a table like the one in the section "Tables" below,
+captioned "Zeitplan der Bachelor-Thesis" with the source line "Eigene Darstellung".
+
 Between a heading and its first subheading there is a short introduction (LF 2.2), and every
 divided level has at least two points: 3.2.1 needs a 3.2.2. `scripts/check-thesis.sh` checks both.
 

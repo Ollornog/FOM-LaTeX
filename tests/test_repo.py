@@ -39,7 +39,7 @@ REQUIRED = [
     "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def", "symbols.tex",
     "fom-lists.def", "glossary.tex",
     "thesis.tex",
-    "seminar.tex", "metadata.tex",
+    "seminar.tex", "expose.tex", "metadata.tex",
     "references.bib", "abbreviations.tex", "latexmkrc", "assets/fom-logo.pdf",
     "docs/zotero.md", "i18n/zotero.de.md",
     "scripts/check.sh", "scripts/check-thesis.sh", "scripts/_residue_check.sh", ".githooks/pre-push",
@@ -91,6 +91,16 @@ _inputs = sorted({f for f in FILES if re.fullmatch(r"fom-[a-z-]+\.def", f)}
 _missing_zip = [f for f in _inputs if not re.search(rf"(?<![\w.-]){re.escape(f)}(?![\w.-])", _release)]
 r.check(f"release ZIP contains every module and input file ({len(_inputs)})", bool(_inputs) and not _missing_zip,
         " | ".join(_missing_zip))
+
+# ---- The three examples and their chapter folders are in the release ZIP and its example PDFs
+_examples = ["thesis", "seminar", "expose"]
+_dirs = sorted({d for e in _examples for d in re.findall(r"\\input\{([a-z]+)/", (ROOT / f"{e}.tex").read_text(
+    encoding="utf-8"))})
+_zip_missing = [x for x in [f"{e}.tex" for e in _examples] + _dirs
+                if not re.search(rf"(?<![\w./-]){re.escape(x)}(?![\w./-])", _release)]
+_pdf_missing = [e for e in _examples if f"build/{e}.pdf" not in _release]
+r.check(f"release: examples {', '.join(_examples)} and folders {', '.join(_dirs)} in the ZIP, each as example PDF",
+        not _zip_missing and not _pdf_missing and "expose" in _dirs, f"{_zip_missing} {_pdf_missing}")
 
 # ---- No artefacts, no secrets
 artefakte = hygiene.pruefe_artefakte(FILES, POLICY)

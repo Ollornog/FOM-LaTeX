@@ -32,7 +32,8 @@
 \fi
 
 % ---------------------------------------------------------------- options --
-%   type      = seminar | bachelor (default) | master    title page and scope
+%   type      = seminar | bachelor (default) | master | expose
+%                                                        title page and scope
 %   citestyle = chicago (default) | chicago-short | harvard | ieee
 %                                                        LF 3.2, ITM 6.2
 %   guide     = general (default) | itm                  which guideline
@@ -75,7 +76,9 @@
   \@for\fom@v:=#3\do{\Ifstr{#2}{\fom@v}{\def\fom@ok{1}}{}}%
   \Ifstr{\fom@ok}{1}{}{\ClassError{fom-latex}{Unknown value `#2' for option #1}{%
     Allowed values: #3}\edef#2{#4}}}
-\fom@checkoption{type}{\fom@type}{seminar,bachelor,master}{bachelor}
+\fom@checkoption{type}{\fom@type}{seminar,bachelor,master,expose}{bachelor}
+\newif\iffom@expose
+\Ifstr{\fom@type}{expose}{\fom@exposetrue}{}
 \fom@checkoption{citestyle}{\fom@citestyle}{chicago,chicago-short,harvard,ieee}{chicago}
 \fom@checkoption{guide}{\fom@guide}{general,itm}{general}
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
@@ -433,6 +436,11 @@
   \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
 \Ifstr{\fom@type}{master}{\renewcommand*\fom@kind{Master-Thesis}%
   \renewcommand*\fom@degree{Master of Science (M.Sc.)}}{}
+\Ifstr{\fom@type}{expose}{\renewcommand*\fom@kind{Exposé zur Bachelor-Thesis}%
+  \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
+% Parts after the text: unnumbered (LF 1.1), numbered chapters in an exposé
+% (ADR-11: the outline of the module counts them on, "6 Literaturverzeichnis").
+\newcommand\fom@backchap[1]{\iffom@expose\chapter{#1}\else\addchap{#1}\fi}
 
 \AtBeginDocument{%
   \hypersetup{pdftitle={\fom@title}, pdfauthor={\fom@author}}%
@@ -522,11 +530,41 @@
     \end{tabular}\par}%
   \endgroup}
 
+% Title page of an exposé (module "Exposé", preparing the thesis): centred
+% like the title page of a thesis; title, author and student ID first, then
+% "Exposé zur Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …",
+% degree, programme, university, date and the supervisor at the bottom.
+\newcommand\fom@exposetitle{%
+  \begingroup
+  \fom@nocounthere
+  \centering
+  \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
+  {\fom@font{14}{16.1}\bfseries\fom@title\par}%
+  \vspace{1.5cm}%
+  {\fom@font{12}{13.8}\fom@author\par
+    \ifx\fom@studentid\@empty\else\vspace{6pt}Matrikelnummer: \fom@studentid\par\fi}%
+  \vspace{2cm}%
+  {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
+  \vspace{6pt}{\fom@font{12}{13.8}als Prüfungsleistung im Rahmen des Moduls\par}%
+  \ifx\fom@module\@empty\else\vspace{6pt}{\fom@font{14}{16.1}\fom@module\par}\fi
+  \vspace{1.2cm}%
+  {\fom@font{12}{13.8}zur Erlangung des akademischen Grades \fom@degree\par
+    \ifx\fom@programme\@empty\else\vspace{6pt}im Studiengang \fom@programme\par\fi
+    \vspace{6pt}der FOM Hochschule für Oekonomie \& Management\par
+    \ifx\fom@studycentre\@empty\else\vspace{6pt}\fom@studycentre\par\fi}%
+  \vspace{1.2cm}%
+  {\fom@font{12}{13.8}\fom@date\par}%
+  \vfill
+  \ifx\fom@supervisor\@empty\else
+    {\fom@font{12}{13.8}vorgelegt bei\par\vspace{6pt}\fom@supervisor\par}\fi
+  \endgroup}
+
 \newcommand\maketitlepage{%
   \clearpage
   \ifx\fom@titlepagepdf\@empty
     \thispagestyle{empty}%
-    \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{\fom@thesistitle}%
+    \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{%
+      \iffom@expose\fom@exposetitle\else\fom@thesistitle\fi}%
     \clearpage
   \else
     \includepdf[pages=1]{\fom@titlepagepdf}%
@@ -620,7 +658,7 @@
 \newcommand\fom@printappendix{%
   \ifx\fom@appendixlist\@empty\else
     \clearpage
-    \addchap{Anhang}%
+    \fom@backchap{Anhang}%
     \fom@appendixlist
   \fi}
 
@@ -636,7 +674,7 @@
 \newcommand\fom@printaitools{%
   \ifx\fom@aitools\@empty\else
     \clearpage
-    \iffom@itm\addchap{KI-Verzeichnis}\else\addchap{KI-Hilfsmittelverzeichnis}\fi
+    \iffom@itm\fom@backchap{KI-Verzeichnis}\else\fom@backchap{KI-Hilfsmittelverzeichnis}\fi
     \fom@singleafterheading
     {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%
   \fi}
@@ -666,13 +704,14 @@
 % Eigenständigkeitserklärung (LF 2.10 with LF Anhang 8; ITM 7.2), wording of
 % both guides. It is confirmed at the registration in the Online-Campus and
 % need not be attached (LF 2.10); if it is attached: last sheet, no page
-% number, not in the contents (ITM 7.2).
+% number, not in the contents (ITM 7.2). In an exposé it is the last numbered
+% chapter, with page number and in the contents (outline of the module, ADR-11).
 \newcommand\makedeclaration{%
   \clearpage
-  \thispagestyle{empty}%
+  \iffom@expose\else\thispagestyle{empty}\fi
   \begingroup
   \fom@nocounthere
-  \addchap*{Eigenständigkeitserklärung}%
+  \iffom@expose\chapter{Eigenständigkeitserklärung}\else\addchap*{Eigenständigkeitserklärung}\fi
   Hiermit versichere ich, dass ich die angemeldete Prüfungsleistung in allen
   Teilen eigenständig ohne Hilfe von Dritten anfertigen und keine anderen als
   die in der Prüfungsleistung angegebenen Quellen und zugelassenen Hilfsmittel

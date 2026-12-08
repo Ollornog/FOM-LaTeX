@@ -6,7 +6,7 @@
 
 <p align="right"><a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Lizenz: MIT"></a></p>
 
-Inoffizielle LaTeX-Vorlage für Seminararbeiten sowie Bachelor- und Master-Thesen an der FOM
+Inoffizielle LaTeX-Vorlage für Seminararbeiten, Exposés sowie Bachelor- und Master-Thesen an der FOM
 Hochschule für Oekonomie & Management. **Das ist keine offizielle Vorlage der FOM Hochschule**; sie
 ist nicht von ihr freigegeben, und das FOM-Logo auf dem Titelblatt ist eine Marke der FOM
 Hochschule ([Hinweise](../NOTICE.md)).
@@ -25,10 +25,10 @@ schreiben, dann ersetzt es das von der Vorlage gesetzte Titelblatt.
 1. **[Vorlage herunterladen (ZIP)](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip)**, nicht entpacken.
 2. **[Overleaf öffnen](https://www.overleaf.com/project)** und anmelden (ein kostenloses Konto reicht).
 3. **New Project** → **Upload Project** → `fom-latex.zip` wählen.
-4. **Menu** → **Compiler**: **LuaLaTeX**. Hauptdokument: `thesis.tex` (Thesis) oder `seminar.tex`
-   (Seminararbeit).
-5. **Recompile**. Angaben in `metadata.tex` eintragen (Seminararbeit: oben in `seminar.tex`) und in
-   `chapters/` schreiben.
+4. **Menu** → **Compiler**: **LuaLaTeX**. Hauptdokument: `thesis.tex` (Thesis), `seminar.tex`
+   (Seminararbeit) oder `expose.tex` (Exposé).
+5. **Recompile**. Angaben in `metadata.tex` eintragen (Seminararbeit und Exposé: oben in
+   `seminar.tex` bzw. `expose.tex`) und in `chapters/` (`seminar/`, `expose/`) schreiben.
 6. Literatur: die Zotero-Bibliothek als `references.bib` exportieren ([Zotero-Anleitung](zotero.de.md)).
 
 Das kostenlose Overleaf-Konto bricht nach einer Zeitgrenze ab; für eine lange Thesis braucht es
@@ -51,10 +51,20 @@ eine Lizenz oder den eigenen Rechner.
 
 | Option | Werte | Wirkung |
 |---|---|---|
-| `type` | `seminar`, `bachelor` (Vorgabe), `master` | Titelblatt (LF Anhang 3 oder 4), Grad, Umfangsprüfung |
+| `type` | `seminar`, `bachelor` (Vorgabe), `master`, `expose` | Titelblatt (LF Anhang 3 oder 4, Exposé), Grad, Umfangsprüfung |
 | `citestyle` | `chicago` (Vorgabe), `chicago-short`, `harvard`, `ieee` | Zitierweise (LF 3.2; kurze Fußnoten ohne Stichwort: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
+
+**Exposé** (`type=expose`, Modul „Exposé“, ca. 1.500 Wörter): Titelblatt „Exposé zur
+Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …“ (für eine Master-Thesis
+`\thesiskind{Exposé zur Master-Thesis}` und `\degree{…}`), danach Inhalts- und
+Tabellenverzeichnis. `expose.tex` gibt die Gliederung des Moduls vor: 1 Problemstellung,
+Forschungsfrage und Zielsetzung, 2 Theoretischer Hintergrund und Forschungsstand, 3 Methodisches
+Vorgehen, 4 Vorläufige Gliederung, 5 Zeitplan (als Tabelle), danach Literaturverzeichnis,
+Internetquellen, KI-Hilfsmittelverzeichnis und Eigenständigkeitserklärung als nummerierte Kapitel
+6–9 ([ADR-11](../backlog/ADR-11-expose.md)). Mit `\wordtarget{1500}` meldet
+`scripts/check-thesis.sh` die Wörter und den Bereich von ±15 %.
 
 `guide=itm` ändert: Abbildungsbeschriftungen zentriert (`\caption` unter die Abbildung schreiben),
 Sperrvermerk direkt nach dem Titelblatt ohne Seitenzahl, Nachspann in der Reihenfolge
@@ -132,6 +142,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
 | Seminararbeit: Titelblatt im Raster der Leerzeilen von LF Anhang 3, Logo im oberen Rand; Wortzahl | LF Anhang 3, Muster-Seminararbeit, ADR-9 | `\wordsontitle` |
 | Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
+| Exposé: Titelblatt, Gliederung des Moduls, Zeitplan, Nachspann als nummerierte Kapitel; ca. 1.500 Wörter (±15 %) | Modul „Exposé“, ADR-11 | `type=expose`, `expose.tex` |
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
 Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen
