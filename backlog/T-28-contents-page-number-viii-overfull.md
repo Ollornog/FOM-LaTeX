@@ -1,6 +1,6 @@
 ---
 id: T-28
-type: Bug
+type: Task
 title: "Contents: a page number such as \"VIII\" is wider than its box (overfull line)"
 status: erledigt
 milestone: M-3
