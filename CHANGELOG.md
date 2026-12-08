@@ -19,6 +19,11 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- Document type exposé (`type=expose`, ADR-11): title page "Exposé zur Bachelor-Thesis als
+  Prüfungsleistung im Rahmen des Moduls …", bibliography, Internet sources, AI tools list and
+  declaration as numbered chapters; example `expose.tex` with the outline of the module and a
+  schedule table, in the release ZIP and as example PDF. `scripts/check-thesis.sh` reports the words
+  against `\wordtarget` with ±15 %.
 - `citestyle=chicago-short` (ITM 6.2.1, ADR-10): footnotes with author, year and page,
   "Vgl. Mustermann/Zweitautor, 2019, S. 438.", the bibliography without keyword. New module
   `fom-cite-chicago-short.def`; `scripts/check-thesis.sh` reads the value and asks for no keyword.

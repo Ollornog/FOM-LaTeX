@@ -6,7 +6,7 @@
 
 <p align="right"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a></p>
 
-Unofficial LaTeX template for seminar papers and bachelor or master theses at FOM Hochschule für
+Unofficial LaTeX template for seminar papers, exposés and bachelor or master theses at FOM Hochschule für
 Oekonomie & Management. **This is not an official template of FOM Hochschule**; it is not endorsed
 by it, and the FOM logo on the title page is a trademark of FOM Hochschule ([notices](NOTICE.md)).
 
@@ -24,10 +24,10 @@ page set by the template.
 1. **[Download the template (ZIP)](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip)**; do not unpack it.
 2. **[Open Overleaf](https://www.overleaf.com/project)** and sign in (a free account is enough).
 3. **New Project** → **Upload Project** → choose `fom-latex.zip`.
-4. **Menu** → **Compiler**: **LuaLaTeX**. Main document: `thesis.tex` (thesis) or `seminar.tex`
-   (seminar paper).
-5. **Recompile**. Enter your details in `metadata.tex` (seminar paper: at the top of
-   `seminar.tex`) and write in `chapters/`.
+4. **Menu** → **Compiler**: **LuaLaTeX**. Main document: `thesis.tex` (thesis), `seminar.tex`
+   (seminar paper) or `expose.tex` (exposé).
+5. **Recompile**. Enter your details in `metadata.tex` (seminar paper and exposé: at the top of
+   `seminar.tex` or `expose.tex`) and write in `chapters/` (`seminar/`, `expose/`).
 6. References: export your Zotero library as `references.bib` ([Zotero guide](docs/zotero.md)).
 
 The free Overleaf account stops compiling after a time limit; a long thesis may need a licence or
@@ -49,10 +49,19 @@ your own computer.
 
 | Option | Values | Effect |
 |---|---|---|
-| `type` | `seminar`, `bachelor` (default), `master` | title page (LF Anhang 3 or 4), degree, scope check |
+| `type` | `seminar`, `bachelor` (default), `master`, `expose` | title page (LF Anhang 3 or 4, exposé), degree, scope check |
 | `citestyle` | `chicago` (default), `chicago-short`, `harvard`, `ieee` | citation style (LF 3.2; short footnotes without keyword: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
+
+**Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
+Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`
+and `\degree{…}` for a master thesis), then contents and list of tables. `expose.tex` gives the
+outline of the module: 1 Problemstellung, Forschungsfrage und Zielsetzung, 2 Theoretischer
+Hintergrund und Forschungsstand, 3 Methodisches Vorgehen, 4 Vorläufige Gliederung, 5 Zeitplan (a
+table), then bibliography, Internet sources, AI tools list and declaration as numbered chapters 6–9
+([ADR-11](backlog/ADR-11-expose.md)). `\wordtarget{1500}`: `scripts/check-thesis.sh` reports the
+words and the range of ±15 %.
 
 `guide=itm` changes: figure captions centred (write `\caption` below the figure), confidentiality
 clause right after the title page without page number, back matter in the order bibliography, AI
@@ -129,6 +138,7 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Algorithms "Algorithmus 1: …" with numbered lines, source code "Quelltext 1: …" in a fixed-width font, their lists after the list of tables; glossary after the appendix | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
 | Seminar: title page on the grid of empty lines of LF Anhang 3, logo in the top margin; number of words | LF Anhang 3, Muster Seminararbeit, ADR-9 | `\wordsontitle` |
 | Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
+| Exposé: title page, outline of the module, schedule, back matter as numbered chapters; about 1,500 words (±15 %) | module "Exposé", ADR-11 | `type=expose`, `expose.tex` |
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
 subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),

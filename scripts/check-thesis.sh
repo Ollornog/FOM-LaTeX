@@ -3,7 +3,7 @@
 # Gestaltung von Seminar- und Abschlussarbeiten, January 2024; ITM = guide of
 # the faculties IT Management and Engineering, version 1.4) against the last
 # build. Run `latexmk` first.
-# Usage: scripts/check-thesis.sh [thesis.tex|seminar.tex]   (default thesis.tex)
+# Usage: scripts/check-thesis.sh [thesis.tex|seminar.tex|expose.tex]   (default thesis.tex)
 # Exit code 0 = all checks passed, 1 = at least one check failed.
 # German quotation marks („…“) in the messages are intended text, not shell quotes.
 # shellcheck disable=SC1111
@@ -45,17 +45,20 @@ info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(e
 
 # 1. Scope (LF 1.2 (10)): seminar papers as the module says (e.g. 4,000 words),
 #    bachelor 40-60 pages, master 60-80 pages, without figures, tables,
-#    formulas, appendix and lists.
+#    formulas, appendix and lists. Exposé: about 1,500 words, ±15 % (module
+#    "Exposé", ADR-11).
 words=$(grep -oP '\\fom@wordcount\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
 pages=$(grep -oP '\\fom@textpages\{\K[0-9]+' "$BUILD/$NAME.aux" | tail -n1 || true)
-if [[ $type == seminar ]]; then
+if [[ $type == seminar || $type == expose ]]; then
   target=$(grep -oP '^\s*\\wordtarget\{\K[0-9]+' "$MAIN" || true)
   if [[ -z "$words" ]]; then
     bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)"
   elif [[ -z "$target" ]]; then
     info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))"
   else
-    info "Umfang: $words Wörter Text, Vorgabe $target (LF 1.2 (10a)); Abweichung mit der Betreuung klären"
+    range=""
+    [[ $type == expose ]] && range=" (±15 %: $((target * 85 / 100))–$((target * 115 / 100)))"
+    info "Umfang: $words Wörter Text, Vorgabe $target$range (LF 1.2 (10a)); Abweichung mit der Betreuung klären"
   fi
 else
   min=40 max=60

@@ -26,9 +26,9 @@ TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def"
                   "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def",
                   "fom-lists.def", "glossary.tex",
                   "thesis.tex",
-                  "seminar.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
+                  "seminar.tex", "expose.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
                   "latexmkrc"]
-TEMPLATE_DIRS = ["chapters", "seminar", "appendix", "assets", "scripts"]
+TEMPLATE_DIRS = ["chapters", "seminar", "expose", "appendix", "assets", "scripts"]
 
 CM = 72 / 2.54  # bp per cm
 PAGE_W, PAGE_H = 595.28, 841.89
@@ -124,8 +124,8 @@ with tempfile.TemporaryDirectory() as tmp:
     copy_template(work)
     res = build(work)
     r.check("examples build (latexmk, LuaLaTeX + biber)", res.returncode == 0, res.stdout[-400:])
-    thesis, seminar = work / "thesis.pdf", work / "seminar.pdf"
-    for name in ("thesis", "seminar"):
+    thesis, seminar, expose = work / "thesis.pdf", work / "seminar.pdf", work / "expose.pdf"
+    for name in ("thesis", "seminar", "expose"):
         log = (work / f"{name}.log").read_text(encoding="utf-8", errors="replace")
         w = warnings_of(log)
         r.check(f"{name}: no warnings in the log", not w, " | ".join(w[:3]))
@@ -207,6 +207,12 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("contents list the appendix parts 'Anhang I: …' (LF 2.8)",
             "Anhang I: Fragebogen" in toc and "Anhang II: Interviewleitfaden" in toc)
     r.check("Internet sources are not in the contents (LF 2.6, footnote 45)", "Internetquellen" not in toc)
+    tw = words(thesis, 2) + words(thesis, 3)
+    # "Anhang" itself at the margin; its parts "Anhang I: …" are indented one level.
+    back = [w for w in tw if w[4] in ("Literaturverzeichnis", "KI-Hilfsmittelverzeichnis")]
+    back += sorted((w for w in tw if w[4].startswith("Anhang")), key=lambda w: w[0])[:1]
+    r.check("parts after the text unnumbered in the contents of a thesis (LF 1.1)",
+            len(back) == 3 and all(near(w[0], LEFT, 0.5) for w in back), f"{back}")
     r.check("dot leaders without gaps, full stops 3 bp apart as in Word (LF, Muster Seminararbeit, ADR-9)",
             re.search(r"\.{20,}", page_text(thesis, 2)) is not None, page_text(thesis, 2)[:120])
     r.check("general example without the ITM parts: no glossary, algorithms or source code lists",
@@ -407,6 +413,40 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("seminar title page: the logo in the top margin, the grid starts at the text area",
             bool(mark) and mark[0][3] < TOP - 3, f"{mark}")
 
+    # ---- Exposé (module "Exposé", ADR-11)
+    e1 = flat(page_text(expose, 1))
+    for text in ("Titel der Bachelor-Thesis: Untertitel", "Matrikelnummer: 123456",
+                 "Exposé zur Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls Exposé",
+                 "zur Erlangung des akademischen Grades Bachelor of Science (B.Sc.)",
+                 "im Studiengang Wirtschaftsinformatik", "der FOM Hochschule für Oekonomie & Management",
+                 "vorgelegt bei Prof. Dr. Vorname Nachname"):
+        r.check(f"exposé title page: '{text}'", text in e1, e1[:300])
+    r.check("exposé title page without page number (LF 1.2 (10))", not header(expose, 1),
+            f"{header(expose, 1)}")
+    etoc = flat(page_text(expose, 2))
+    eorder = ["Tabellenverzeichnis", "1 Problemstellung, Forschungsfrage und Zielsetzung",
+              "2 Theoretischer Hintergrund und Forschungsstand", "3 Methodisches Vorgehen",
+              "4 Vorläufige Gliederung der Thesis", "5 Zeitplan", "6 Literaturverzeichnis",
+              "7 Internetquellen", "8 KI-Hilfsmittelverzeichnis", "9 Eigenständigkeitserklärung"]
+    epos = [m.start() if (m := re.search(re.escape(s) + r" ?\.", etoc)) else -1 for s in eorder]
+    r.check("exposé contents: lists, chapters 1-5, then bibliography, Internet sources, AI tools list "
+            "and declaration as chapters 6-9 (ADR-11)",
+            all(p >= 0 for p in epos) and epos == sorted(epos), f"{list(zip(eorder, epos))} {etoc[:400]}")
+    elot = flat(page_text(expose, find_page(expose, "Tabellenverzeichnis Tabelle 1")))
+    r.check("exposé: list of tables with the schedule 'Tabelle 1: Zeitplan der Bachelor-Thesis'",
+            re.search(r"Tabelle 1: Zeitplan der Bachelor-Thesis ?\.{3,} \d", elot) is not None, elot[:200])
+    p_zp = find_page(expose, "5 Zeitplan", 3)
+    zp = flat(page_text(expose, p_zp)) if p_zp else ""
+    r.check("exposé: schedule as a table with caption above and source below (LF 2.3)",
+            "Tabelle 1: Zeitplan der Bachelor-Thesis" in zp and "Quelle: Eigene Darstellung" in zp
+            and zp.find("Tabelle 1:") < zp.find("Literaturrecherche") < zp.find("Quelle:"), zp[:300])
+    p_net = find_page(expose, "7 Internetquellen", 3)
+    r.check("exposé: Internet sources on their own as chapter 7 (ADR-11)",
+            p_net > 0 and "Muster" in flat(page_text(expose, p_net)), f"{p_net}")
+    p_decl = find_page(expose, "9 Eigenständigkeitserklärung", 3)
+    r.check("exposé: declaration last, numbered, with page number (ADR-11)",
+            p_decl == page_count(expose) and bool(header(expose, p_decl)), f"{p_decl} {page_count(expose)}")
+
     # ---- check-thesis.sh on the examples
     chk = subprocess.run(["bash", "scripts/check-thesis.sh"], cwd=work, capture_output=True, text=True)
     r.check("check-thesis.sh fails on the placeholder thesis (scope)", chk.returncode == 1
@@ -420,6 +460,13 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("check-thesis.sh passes the seminar example", chk.returncode == 0, chk.stdout[-500:])
     r.check("check-thesis.sh reports words and target of a seminar paper",
             re.search(r"Umfang: \d+ Wörter Text, Vorgabe 4000", chk.stdout) is not None)
+    chk = subprocess.run(["bash", "scripts/check-thesis.sh", "expose.tex"], cwd=work,
+                         capture_output=True, text=True)
+    r.check("check-thesis.sh passes the exposé example", chk.returncode == 0, chk.stdout[-500:])
+    r.check("check-thesis.sh reports words and target of an exposé (±15 %)",
+            "type=expose" in chk.stdout
+            and re.search(r"Umfang: \d+ Wörter Text, Vorgabe 1500 \(±15 %: 1275–1725\)", chk.stdout) is not None,
+            chk.stdout[:400])
 
     # ---- check-thesis.sh finds what the guide forbids (one fixture per rule)
     bad = work / "bad"

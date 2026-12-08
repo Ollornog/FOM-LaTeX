@@ -22,6 +22,9 @@ Alles hier lässt sich in die Kapiteldateien (`chapters/01-einleitung.tex` usw.)
 \subsubsection{Modell}        % 1.1.1.1
 ```
 
+Exposé (`expose.tex`): Der Zeitplan ist eine Tabelle wie im Abschnitt „Tabellen“ unten, beschriftet
+mit „Zeitplan der Bachelor-Thesis“ und der Quellenzeile „Eigene Darstellung“.
+
 Zwischen einer Überschrift und ihrer ersten Unterüberschrift steht eine kurze Einführung (LF 2.2),
 und jede unterteilte Ebene hat mindestens zwei Punkte: Zu 3.2.1 gehört ein 3.2.2.
 `scripts/check-thesis.sh` prüft beides.

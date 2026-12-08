@@ -213,30 +213,39 @@
     {\fom@ifsource
        {\global\fom@hassourcetrue}
        {\ifentrytype{online}{\global\fom@hasonlinetrue}{\global\fom@hasprinttrue}}}}
+% Headings of the lists: chapters in the contents; in an exposé numbered
+% chapters, the Internet sources a chapter of their own (ADR-11).
+\defbibheading{fom:chapter}[\bibname]{\chapter{#1}}
+\newcommand*\fom@bibheading{bibintoc}
+\newcommand*\fom@bibsubheading{subbibliography}
+\iffom@expose
+  \renewcommand*\fom@bibheading{fom:chapter}
+  \renewcommand*\fom@bibsubheading{fom:chapter}
+\fi
 \newcommand\fom@printbibliography{%
   \iffom@itm
     \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi\iffom@hascourt1\fi\iffom@hassource1\fi>0
-      \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]%
+      \printbibliography[heading=\fom@bibheading, title={Literaturverzeichnis}]%
     \fi
   \else
     \iffom@hasprint
-      \printbibliography[check=fom:literature, heading=bibintoc, title={Literaturverzeichnis}]%
+      \printbibliography[check=fom:literature, heading=\fom@bibheading, title={Literaturverzeichnis}]%
       \iffom@hasonline
-        \printbibliography[check=fom:online, heading=subbibliography, title={Internetquellen}]%
+        \printbibliography[check=fom:online, heading=\fom@bibsubheading, title={Internetquellen}]%
       \fi
     \else
       \iffom@hasonline
-        \printbibliography[check=fom:online, heading=bibintoc, title={Literaturverzeichnis}]%
+        \printbibliography[check=fom:online, heading=\fom@bibheading, title={Literaturverzeichnis}]%
       \fi
     \fi
     \iffom@hascourt
       \clearpage
       \begin{refcontext}[sorting=fomcourt]
-        \printbibliography[type=jurisdiction, heading=bibintoc, title={Rechtsprechungsverzeichnis}]%
+        \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={Rechtsprechungsverzeichnis}]%
       \end{refcontext}%
     \fi
     \iffom@hassource
       \clearpage
-      \printbibliography[check=fom:source, heading=bibintoc, title={Quellenverzeichnis}]%
+      \printbibliography[check=fom:source, heading=\fom@bibheading, title={Quellenverzeichnis}]%
     \fi
   \fi}
