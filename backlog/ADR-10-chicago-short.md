@@ -26,3 +26,10 @@ guide. Footnotes start with a capital letter (LF 3.2), so "Vgl." instead of the 
 **Consequences:** `scripts/check-thesis.sh` asks for a keyword only with `chicago`. Under ITM the
 footnote mark stands before the full stop when the citation refers to the sentence (ITM 6.2); the
 author places it, the template does not move punctuation.
+
+**Addendum 2026-12-08 (T-26):** the example of ITM 6.2.1 (Abbildung 7) and a real ITM paper (T-22)
+write the year in brackets, "Vgl. Name (2018), S. 39". ITM 6.2.3 accepts either form as long as it
+is uniform, and the exposé examples behind this decision use "Name, 2019". So the comma form stays
+the default and the class option `yearparens` switches `chicago-short` to "Vgl. Mayer/Schulz (2019),
+S. 9–10." in footnotes and source lines; "Ebd." and the bibliography do not change. With another
+citation style the option warns and does nothing.

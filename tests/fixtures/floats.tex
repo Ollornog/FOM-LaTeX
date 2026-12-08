@@ -1,0 +1,37 @@
+% Fixture: captions above a figure, a table and a formula after a text line
+% with and without descenders ("g", "p"), measured by tests/test_template.py
+% (LF p. 15: 32.7 bp from the text line to the caption; T-17, T-25, ADR-9).
+\documentclass{fom-latex}
+\addsymbol{$a$}{Erster Summand}
+\addbibresource{references.bib}
+\begin{document}
+\makefrontmatter
+\mainmatter
+\chapter{Gleitobjekte}
+Textzeile mit Unterlängen vor der Abbildung.
+\begin{figure}
+  \caption{Abbildungstitel}
+  \rule{4cm}{1cm}
+  \source{Eigene Darstellung}
+\end{figure}
+Textzeile vor der Tabelle.
+\begin{table}
+  \caption{Tabellentitel}
+  \begin{tabular}{ll} A & B \\ C & D \\ \end{tabular}
+  \source{Eigene Darstellung}
+\end{table}
+Textzeile vor der zweiten Abbildung.
+\begin{figure}
+  \caption{Zweiter Abbildungstitel}
+  \rule{4cm}{1cm}
+  \source{Eigene Darstellung}
+\end{figure}
+Textzeile mit Unterlängen vor der Formel: gpq.
+\begin{formula}{Formeltitel}
+  \begin{equation}
+    a = a.
+  \end{equation}
+  \source{Eigene Darstellung}
+\end{formula}
+Textzeile nach der Formel.
+\end{document}

@@ -48,6 +48,7 @@ stop if the citation refers to the sentence.
 
 ```latex
 Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
+% with the option yearparens (example of ITM 6.2.1):          % ¹ Vgl. Theisen (2021), S. 187.
 ```
 
 Internet sources with `onlinestyle=url` (LF 2.6 variant): the same commands, the URL replaces
@@ -123,8 +124,9 @@ Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
 ```
 
 `keywords = {source}` moves any entry to the Quellenverzeichnis, `keywords = {literature}` keeps
-one in the bibliography. IEEE and `guide=itm`: one list. Court decisions and laws in the
-bibliography for the whole paper: `legalsources=bibliography` in `\documentclass`.
+one in the bibliography. IEEE and `guide=itm`: one list (`guide=itm, legalsources=separate`: lists of
+court decisions and laws of their own, ITM 6.3). Court decisions and laws in the bibliography for
+the whole paper: `legalsources=bibliography` in `\documentclass`.
 
 ## Formulas
 

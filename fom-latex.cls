@@ -44,14 +44,19 @@
 %                                                        and access date (LF 2.6)
 %   legalsources = separate (default) | bibliography     court decisions and laws
 %                                                        in their own lists or in
-%                                                        the bibliography (LF 2.7)
+%                                                        the bibliography (LF 2.7);
+%                                                        with guide=itm one list
+%                                                        unless set (ITM 6.3)
+%   yearparens = true | false (default)                  chicago-short: "Vgl. Name
+%                                                        (2018), S. 39" (ITM 6.2.1)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
 \newcommand*\fom@language{german}
 \newcommand*\fom@onlinestyle{full}
-\newcommand*\fom@legalsources{separate}
+\newcommand*\fom@legalsources{}
 \newif\iffom@ibid
+\newif\iffom@yearparens
 \newif\iffom@itm
 \DeclareKeys[fom]{
   type.store = \fom@type,
@@ -62,6 +67,8 @@
   guide.usage = load,
   ibid.if = fom@ibid,
   ibid.usage = load,
+  yearparens.if = fom@yearparens,
+  yearparens.usage = load,
   language.store = \fom@language,
   language.usage = load,
   onlinestyle.store = \fom@onlinestyle,
@@ -115,10 +122,23 @@
     {\fom@onlineurltrue}}{}
 % Court decisions and laws in the Rechtsprechungs- and Quellenverzeichnis (LF
 % 2.7, ADR-7) or, as some supervisors want, in the bibliography (T-14,
-% ADR-13). IEEE and guide=itm have one list either way.
+% ADR-13). IEEE has one list either way. guide=itm has one list unless
+% legalsources=separate is set: then court decisions and laws get lists of
+% their own, as ITM 6.3 allows for legal papers (T-27, ADR-13).
+\newif\iffom@legalset
+\Ifstr{\fom@legalsources}{}{\def\fom@legalsources{separate}}{\fom@legalsettrue}
 \fom@checkoption{legalsources}{\fom@legalsources}{separate,bibliography}{separate}
 \newif\iffom@legalbib
 \Ifstr{\fom@legalsources}{bibliography}{\fom@legalbibtrue}{}
+\newif\iffom@itmlegal
+\iffom@itm\iffom@legalset\Ifstr{\fom@legalsources}{separate}{%
+  \Ifstr{\fom@citestyle}{ieee}
+    {\ClassWarningNoLine{fom-latex}{legalsources=separate has no effect with citestyle=ieee}}
+    {\fom@itmlegaltrue}}{}\fi\fi
+% chicago-short with the year in brackets, "Vgl. Name (2018), S. 39", the
+% example of ITM 6.2.1 (T-26, ADR-10).
+\iffom@yearparens\Ifstr{\fom@citestyle}{chicago-short}{}{%
+  \ClassWarningNoLine{fom-latex}{yearparens has an effect with citestyle=chicago-short only}}\fi
 % Strings in the language of the paper (ADR-12).
 \input{fom-strings.def}
 
@@ -257,11 +277,15 @@
 % 5 pt between entries, indented by level (LF Anhang 2, "Abstufungsprinzip"),
 % dot leaders, page numbers; no bold. The leader is a row of full stops
 % without gaps (3 bp apart), as Word draws it (LF, Muster Seminararbeit).
+% Page numbers in a box of their own width at the right margin, the leader up
+% to the number like Word's tab: a fixed box of 1.55 em was too narrow for
+% "VIII" (overfull line in a long ITM contents; T-28).
 \renewcommand*\@dotsep{0}
 \DeclareTOCStyleEntries[
   beforeskip=5bp,
   entryformat=\normalfont,
   pagenumberformat=\normalfont,
+  pagenumberbox=\mbox,
   linefill=\TOCLineLeaderFill,
 ]{tocline}{chapter,section,subsection,subsubsection}
 
@@ -281,10 +305,10 @@
 \AtBeginDocument{%
   \sbox\z@{\figurename~\fom@totalfigures:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill]{tocline}{figure}%
+    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{figure}%
   \sbox\z@{\tablename~\fom@totaltables:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill]{tocline}{table}%
+    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{table}%
 }
 \AfterTOCHead[lof]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
 \AfterTOCHead[lot]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
@@ -319,6 +343,23 @@
     singlelinecheck=false, skip=6bp}
   \captionsetup[figure]{position=above}
   \captionsetup[table]{position=above}
+\fi
+% A caption above its figure, table or formula: 32.7 bp from the baseline of
+% the text line before it to the baseline of the caption, as Word sets the
+% guide's example (LF p. 15: a 1.5 line and the 12 pt before a caption;
+% T-17, T-25, ADR-9). TeX puts a float box \lineskip below the descenders of
+% the line before it, so the distance changed with the text ("Abbildung" has
+% a "g": 2.4 bp more); the kern takes the depth of that line out and adds the
+% space still missing (#1). Like the space before a heading it vanishes at
+% the top of a page.
+\newcommand*\fom@abovecaption[1]{%
+  \par
+  \ifdim\prevdepth>-1000\p@\kern\dimexpr#1-\prevdepth\relax\else\kern#1\relax\fi}
+\iffom@itm
+  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
+\else
+  \AddToHook{env/figure/before}{\fom@abovecaption{1.65bp}}
+  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
 \fi
 % Inside floats: single line spacing, centred content (ITM 5.7).
 \g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}

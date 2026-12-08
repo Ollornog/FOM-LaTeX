@@ -79,7 +79,8 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
 | `language` | `german` (default), `english` | English headings, title pages and citation words for a paper in English (after agreement with the supervisor) |
 | `onlinestyle` | `full` (default), `url` | Internet sources by URL and access date only, the variant of LF 2.6 (not with IEEE) |
-| `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography |
+| `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
+| `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
 
 **Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`
@@ -141,7 +142,9 @@ footnote mark stands before the full stop if the citation refers to the sentence
 Rechtsprechungsverzeichnis, laws (`@legislation`), standards (`@standard`), patents, interviews,
 archives and company documents (`@misc`) to a Quellenverzeichnis, both after the bibliography.
 `keywords = {source}` or `keywords = {literature}` moves an entry. IEEE and `guide=itm` keep one
-list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)). Examples in `references.bib`. If the
+list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)); with `guide=itm`, `legalsources=separate`
+gives a legal paper a Rechtsprechungsverzeichnis and a Gesetzesverzeichnis of its own, as ITM 6.3
+allows. Examples in `references.bib`. If the
 supervisor wants court decisions and laws in the bibliography, `legalsources=bibliography` puts them
 there, sorted by court or title; the other sources stay in the Quellenverzeichnis
 ([ADR-13](backlog/ADR-13-legal-sources-in-the-bibliography.md)).
@@ -212,7 +215,8 @@ Where the guides leave a value open or contradict each other, the template choos
 - "2facher Zeilenabstand" around formulas (LF 2.5): 27.6 bp between the lines of a formula and
   33.6 bp to the text before and after, measured against the guide's examples
   ([ADR-6](backlog/ADR-6-formula-spacing.md)); the caption of a formula 32.7 bp below the text line
-  before it, as Word sets the guide's example ([ADR-9](backlog/ADR-9-comparison-with-word.md)).
+  before it, as Word sets the guide's example ([ADR-9](backlog/ADR-9-comparison-with-word.md)); a
+  caption above a figure or table alike.
 
 ## Development
 

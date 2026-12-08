@@ -70,11 +70,11 @@
     flalign,flalign*,alignat,alignat*\do{\expandafter\fom@displayhook\expandafter{\fom@env}}
 % Text line to the caption: 32.7 bp baseline to baseline as in Word (the LF
 % example on p. 15: a 1.5 line and the 12 pt before a caption, LF 1.2 (2b);
-% T-17, ADR-9). The float skip alone gives 25.2 bp; the 7.5 bp more stand
-% outside the float box, so that they vanish at the top of a page like the
-% space before a heading.
+% T-17, ADR-9), whatever the descenders of that line (\fom@abovecaption in
+% fom-latex.cls, T-25). The caption has no skip above it, so 6 bp more than
+% for figures and tables stand outside the float box.
 \NewDocumentEnvironment{formula}{o +m}{%
-  \par\vspace{7.5bp}%
+  \fom@abovecaption{7.65bp}%
   \begin{fomformula}%
   \fom@nocounthere
   % inside the float box: the layout of the text, not the single spacing of
@@ -122,7 +122,7 @@
 \AtBeginDocument{%
   \sbox\z@{\fom@s{formula}~\fom@totalformulas:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill]{tocline}{fomformula}%
+    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{fomformula}%
 }
 \newcommand\fom@printformulas{%
   \ifnum0\ifnum\fom@totalformulas>0 1\fi\ifx\fom@symbols\@empty\else1\fi>0

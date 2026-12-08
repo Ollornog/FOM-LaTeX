@@ -81,7 +81,8 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
 | `language` | `german` (Vorgabe), `english` | englische Überschriften, Titelseiten und Zitierwörter für eine Arbeit auf Englisch (nach Absprache mit der Betreuung) |
 | `onlinestyle` | `full` (Vorgabe), `url` | Internetquellen nur mit URL und Zugriffsdatum, die Variante aus LF 2.6 (nicht bei IEEE) |
-| `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis |
+| `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
+| `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
 
 **Exposé** (`type=expose`, Modul „Exposé“, ca. 1.500 Wörter): Titelblatt „Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …“ (für eine Master-Thesis
@@ -146,7 +147,9 @@ ein Rechtsprechungsverzeichnis, Gesetze (`@legislation`), Normen (`@standard`), 
 Interviews, Archivalien und Unternehmensunterlagen (`@misc`) in ein Quellenverzeichnis, beide nach
 dem Literaturverzeichnis. `keywords = {source}` oder `keywords = {literature}` verschiebt einen
 Eintrag. IEEE und `guide=itm` behalten ein Verzeichnis
-([ADR-7](../backlog/ADR-7-legal-and-other-sources.md)). Beispiele in `references.bib`. Will die
+([ADR-7](../backlog/ADR-7-legal-and-other-sources.md)); mit `guide=itm` gibt `legalsources=separate`
+einer rechtswissenschaftlichen Arbeit ein eigenes Rechtsprechungs- und Gesetzesverzeichnis, wie
+ITM 6.3 es erlaubt. Beispiele in `references.bib`. Will die
 Betreuung Urteile und Gesetze im Literaturverzeichnis sehen, setzt `legalsources=bibliography` sie
 dorthin, sortiert nach Gericht oder Titel; die übrigen Quellen bleiben im Quellenverzeichnis
 ([ADR-13](../backlog/ADR-13-legal-sources-in-the-bibliography.md)).
@@ -221,7 +224,8 @@ es:
 - „2facher Zeilenabstand“ bei Formeln (LF 2.5): 27,6 bp zwischen den Zeilen einer Formel und
   33,6 bp zum Text davor und danach, gemessen an den Beispielen des Leitfadens
   ([ADR-6](../backlog/ADR-6-formula-spacing.md)); die Beschriftung einer Formel 32,7 bp unter der
-  Textzeile davor, wie Word das Beispiel des Leitfadens setzt ([ADR-9](../backlog/ADR-9-comparison-with-word.md)).
+  Textzeile davor, wie Word das Beispiel des Leitfadens setzt ([ADR-9](../backlog/ADR-9-comparison-with-word.md));
+  eine Beschriftung über einer Abbildung oder Tabelle ebenso.
 
 ## Entwicklung
 

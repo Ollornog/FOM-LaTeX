@@ -27,7 +27,7 @@ every page was measured with `pdftotext -bbox`. Only measurements and rules go i
 | Kind of work on the seminar title page | LF Anhang 3: after 4 empty lines; Muster: 5 | – | LF |
 | Headings | Muster: 6 pt before (LF 1.2 (2b) and the Word template: 12 pt) | 12 pt | kept (LF) |
 | Formula caption after a text line | 32.7 bp baseline to baseline (LF p. 15: a 1.5 line and the 12 pt before a caption; LF Anhang 7 after a single-spaced source line: 25.8 bp) | 25.2 bp | corrected (T-17): 7.5 bp more before the formula block, dropped at the top of a page like the space before a heading; test |
-| Figure and table caption after a text line | 32.7 bp (same caption style as formulas) | 31.2 bp on a page without stretch | open: T-25 |
+| Figure and table caption after a text line | 32.7 bp (same caption style as formulas) | 31.2 bp, 33.6 bp after a line with descenders (TeX sets the float box below the descenders) | corrected (T-25): a kern before the float takes out the depth of the line before and adds what is missing, so 32.7 bp with and without descenders, for formulas too; dropped at the top of a page; test |
 | Captions and source lines | Muster: 10 pt (Word template "Beschriftung": 12 pt bold) | 12 pt bold | kept (Word template, LF 1.2 (8)) |
 | Footnote numbers in the footnote | Muster: full size; Word template: superscript | superscript | kept (Word template) |
 | Last footnote line | its descent ends at the bottom margin (1.4 bp higher) | baseline on the bottom margin | kept: below 0.5 mm |

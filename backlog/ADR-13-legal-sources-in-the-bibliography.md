@@ -20,4 +20,12 @@ decisions, via `sortkey` from `institution`) or title (laws). Standards, patents
 archives and the other sources stay in the Quellenverzeichnis; `keywords = {source}` still moves
 an entry there. The citation in the text does not change.
 
-**Consequences:** IEEE and `guide=itm` have one list anyway; the option changes nothing there.
+**Consequences:** IEEE has one list anyway; the option changes nothing there.
+
+**Addendum 2026-12-08 (T-27):** ITM 6.3 asks for one list "im Allgemeinen" but names a separate
+list of laws as usual in legal papers. With `guide=itm` the default stays one list (ADR-7); an
+explicitly set `legalsources=separate` gives a Rechtsprechungsverzeichnis (court decisions, sorted
+by court and date) and a Gesetzesverzeichnis (`legislation`, `legal`; English "Table of Statutes")
+after the one list. Standards, interviews and archives stay in the one list, `keywords =
+{literature}` keeps a law there. The class tells the explicit value from the default by an empty
+default. With IEEE the option warns and does nothing (numbering in order of citation).

@@ -27,6 +27,11 @@ All notable changes are listed here. The format follows
   (LF 2.5, T-15); with `guide=itm` as information only, because ITM 5.8 shows numbered equations
   without a caption. The example thesis sets its single equation in a `formula` block.
 
+- Option `yearparens` for `citestyle=chicago-short`: "Vgl. Theisen (2021), S. 179–193." as in the
+  example of ITM 6.2.1 (T-26, ADR-10); the comma form stays the default.
+- `guide=itm` with an explicit `legalsources=separate`: court decisions in a Rechtsprechungsverzeichnis
+  and laws in a Gesetzesverzeichnis after the one list, as ITM 6.3 allows for legal papers (T-27,
+  ADR-13). Without the option ITM keeps one list.
 - `scripts/check-thesis.sh` reports in English when the paper sets `language=english` (T-12): the same
   checks, every message in both languages; in an English paper the style check looks for "I think",
   "in my opinion", "I believe" and "one should".
@@ -39,11 +44,17 @@ All notable changes are listed here. The format follows
 - Interviews, archive records, videos and other sources without a publisher keep their URL and
   access date, "<https://…> [Zugriff 2026-05-10]", so a source that is only online can be found
   (T-24). Books and articles still print no URL (LF 2.6).
+- Contents and lists: a page number wider than 1.55 em ("VIII") no longer sticks out of its box with
+  an overfull line; the number takes its own width at the right margin, the dot leader runs up to it
+  as in Word (T-28).
 - Installation guide: package names checked against the package indexes (T-21). Debian needs
   `fonts-texgyre-math` for the formula font; Fedora 43 ships TeX Live 2023 like Ubuntu 24.04, so the
   table names Fedora 44; `latexmk` is listed on Fedora.
 - The caption of a formula is 32.7 bp below the text line before it, as Word sets the guide's
   example (LF p. 15), instead of 25.2 bp (T-17, ADR-9).
+- A caption above a figure or table is 32.7 bp below the text line before it, as in Word, instead of
+  31.2 bp, or 33.6 bp after a line with descenders; formula captions no longer depend on the
+  descenders of that line either (T-25, ADR-9).
 - A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now
   known from the entries biber writes, not from the first citation.
 
