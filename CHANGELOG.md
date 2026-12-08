@@ -43,6 +43,8 @@ All notable changes are listed here. The format follows
 - Glossary: terms are sorted as in a German dictionary (DIN 5007-1, variant 1: Ä as A, ß as ss,
   case ignored), the sort key comes from the term; a key in brackets still wins (T-18). Before, a
   term starting with an umlaut came after "Z" unless it had a key of its own.
+- ADR-9 records the comparison with a real ITM seminar paper (T-22): the ITM parts agree where the
+  ITM guide backs the paper; two variants it allows are planned (T-26, T-27).
 - `guide=itm`: formulas are centred with the number at the right margin, as in every example of
   ITM 5.8, which has no rule on the indent (T-16, ADR-6). The general guide keeps the 1 cm indent
   of LF 2.5.
