@@ -103,9 +103,12 @@ in `glossary.tex`). `\IfGuideITM{…}{…}` includes them only with `guide=itm`,
 **English** (`language=english`, for a paper in English after agreement with the supervisor): title
 pages, list names, captions and citation words in English, "FOM University of Applied Sciences for
 Economics and Management", "Bibliography", "Figure 1: …", "Source: …", "Cf. Theisen, M. R., …",
-"n. d."; hyphenation and quotation marks follow. Write the page as `[p.~12]`. The declaration of
-authorship and the confidentiality clause keep the German wording of FOM
-([ADR-12](backlog/ADR-12-english-variant.md)).
+"n. d."; hyphenation and quotation marks follow. Write the page as `[p.~12]`. The confidentiality
+clause is the "Confidentiality Clause" both guides give for English papers (LF 1.3, ITM 7.2). The
+declaration of authorship stays German: the guide offers its template in German only (LF 2.10), the
+binding wording is set by the examination board (ITM 7.2), and FOM publishes no English one; it is
+confirmed in the Online-Campus anyway. `scripts/check-thesis.sh` reports in English
+([ADR-12](backlog/ADR-12-english-variant.md), [ADR-14](backlog/ADR-14-english-clause-german-declaration.md)).
 
 ## Citing
 

@@ -27,11 +27,12 @@ Cases", "List of Sources", "List of Formulas and Symbols", "List of Algorithms",
 citations "Cf." / "cf.", "See" / "see", "Source:", "n. d.", "Anon.", "n. p.", "[accessed …]",
 "(no date)", page ranges "f." and "ff." as in German (not biblatex's "sq." and "sqq.").
 
-**Not translated:** the declaration of authorship and the confidentiality clause keep the German
-wording of FOM and the guides (no official English wording known; T-11). Court decisions and laws
+**Not translated:** the declaration of authorship keeps the German wording of FOM (ADR-14; until
+2026-12-08 the confidentiality clause did, too: both guides do give an English one, T-11). Court
+decisions and laws
 keep the German form ("Beschl. v. 01.03.1979", "vom 09.09.1965"): they are German sources. The page
-in a citation is written by the author (`[p.~12]` in English). `scripts/check-thesis.sh` keeps its
-German messages.
+in a citation is written by the author (`[p.~12]` in English). `scripts/check-thesis.sh` reports
+in English since T-12 (before: German messages only).
 
 **Consequences:** a new string goes into `fom-strings.def` with both languages; the tests check the
 English wording of every example and style and that no German string of the class is left.

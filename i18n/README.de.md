@@ -107,8 +107,12 @@ Quelltexte (`\begin{lstlisting}[language=Java, caption={…}]`) und ein Glossar
 Titelseiten, Verzeichnisnamen, Beschriftungen und Zitierwörter auf Englisch, „FOM University of
 Applied Sciences for Economics and Management“, „Bibliography“, „Figure 1: …“, „Source: …“, „Cf.
 Theisen, M. R., …“, „n. d.“; Silbentrennung und Anführungszeichen folgen. Die Seite als `[p.~12]`
-schreiben. Eigenständigkeitserklärung und Sperrvermerk behalten den deutschen Wortlaut der FOM
-([ADR-12](../backlog/ADR-12-english-variant.md)).
+schreiben. Der Sperrvermerk ist die „Confidentiality Clause“, die beide Leitfäden für englische
+Arbeiten vorgeben (LF 1.3, ITM 7.2). Die Eigenständigkeitserklärung bleibt deutsch: Der Leitfaden
+bietet ihre Vorlage nur auf Deutsch an (LF 2.10), den verbindlichen Wortlaut gibt der
+Prüfungsausschuss vor (ITM 7.2), und die FOM veröffentlicht keinen englischen; bestätigt wird sie
+ohnehin im Online-Campus. `scripts/check-thesis.sh` meldet auf Englisch
+([ADR-12](../backlog/ADR-12-english-variant.md), [ADR-14](../backlog/ADR-14-english-clause-german-declaration.md)).
 
 ## Zitieren
 

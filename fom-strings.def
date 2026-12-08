@@ -62,6 +62,23 @@
 \fom@defstr{aitools}{KI-Hilfsmittelverzeichnis}{List of AI Tools}
 \fom@defstr{aitoolsitm}{KI-Verzeichnis}{List of AI Tools}
 
+% ------------------------------------------- confidentiality clause --
+% Both guides give the English wording of the clause for English papers
+% (LF 1.3, ITM 7.2; T-11, ADR-14). The company of \company goes between the
+% two parts.
+\fom@defstr{confidentiality}{Sperrvermerk}{Confidentiality Clause}
+\fom@defstr{confstart}{Die vorliegende Abschlussarbeit enthält unternehmensinterne
+  Daten des in der Arbeit genannten Unternehmens}{The following assignment contains
+  confidential data relating to internal company matters of the company named in
+  the assignment}
+\fom@defstr{confend}{Aus diesem Grund ist die Veröffentlichung der Arbeit nicht
+  erlaubt. Die Arbeit darf außerhalb der Hochschule nur mit der ausdrücklichen
+  Genehmigung des Unternehmens veröffentlicht werden.}{Therefore, the publication
+  of the thesis is not permitted. Outside the university, the thesis may only be
+  published with the prior written consent of the company.}
+\fom@defstr{confplacedate}{(Ort, Datum)}{(Location, date)}
+\fom@defstr{confsignature}{(Eigenhändige Unterschrift)}{(genuine signature)}
+
 % ------------------------------------------------------ citations --
 \fom@defstr{source}{Quelle}{Source}
 \fom@defstr{cf}{Vgl.}{Cf.}% start of a footnote
