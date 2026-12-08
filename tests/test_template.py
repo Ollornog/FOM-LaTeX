@@ -521,6 +521,22 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Zentralarchiv" not in kqt and "Beispiel, Anna" in kqt and "Beispiel, Anna" not in klt,
             f"{kqt[:200]} || {klt[:200]}")
 
+    # Title page PDF from the Online-Campus (LF 2.1): a one-page PDF built here stands in for it
+    tp = variant(work, "titlepdf", **{"% \\titlepagepdf{titelblatt.pdf}": "\\titlepagepdf{titelblatt.pdf}"})
+    (tp / "titelblatt.tex").write_text("\\documentclass{article}\\pagestyle{empty}\\begin{document}"
+                                       "TITELBLATT AUS DEM ONLINE-CAMPUS\\end{document}\n", encoding="utf-8")
+    subprocess.run(["lualatex", "-interaction=nonstopmode", "titelblatt.tex"], cwd=tp, capture_output=True)
+    res = build(tp, "thesis.tex")
+    tpdf = tp / "thesis.pdf"
+    r.check("\\titlepagepdf: the PDF replaces the set title page, page I without number, contents on II",
+            res.returncode == 0
+            and [w[4] for w in words(tpdf, 1)] == ["TITELBLATT", "AUS", "DEM", "ONLINE-CAMPUS"]
+            and [w[4] for w in header(tpdf, 2)] == ["II"] and "Inhaltsverzeichnis" in page_text(tpdf, 2),
+            res.stdout[-300:])
+    tlog = (tp / "thesis.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+    r.check("\\titlepagepdf: no warnings", res.returncode == 0 and not warnings_of(tlog),
+            " | ".join(warnings_of(tlog)[:3]))
+
     nl = variant(work, "nologo", **{"% \\logo{}": "\\logo{}"})
     res = build(nl, "thesis.tex")
     r.check("\\logo{} removes logo and mark", res.returncode == 0

@@ -400,6 +400,13 @@
 \newcommand*\signature[1]{\renewcommand*\fom@signature{#1}}
 % Logo on the title page; \logo{} removes logo and the "unofficial" mark.
 \newcommand*\logo[1]{\renewcommand*\fom@logo{#1}}
+% Title page from the Online-Campus (LF 2.1: FOM provides the title page of a
+% thesis): \titlepagepdf{titelblatt.pdf} puts the first page of that PDF in
+% place of the title page set by the template; it counts as page I without
+% a number (pdfpages default: page style empty). pdfpages is loaded only then.
+\newcommand*\fom@titlepagepdf{}
+\newcommand*\titlepagepdf[1]{\renewcommand*\fom@titlepagepdf{#1}}
+\AtEndPreamble{\ifx\fom@titlepagepdf\@empty\else\RequirePackage{pdfpages}\fi}
 % Seminar papers: number of words the module asks for (LF 1.2 (10a),
 % e.g. 4,000), checked by scripts/check-thesis.sh; \wordsontitle prints the
 % word count on the title page (Muster Seminararbeit: "Anzahl Wörter").
@@ -494,9 +501,13 @@
 
 \newcommand\maketitlepage{%
   \clearpage
-  \thispagestyle{empty}%
-  \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{\fom@thesistitle}%
-  \clearpage
+  \ifx\fom@titlepagepdf\@empty
+    \thispagestyle{empty}%
+    \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{\fom@thesistitle}%
+    \clearpage
+  \else
+    \includepdf[pages=1]{\fom@titlepagepdf}%
+  \fi
   \iffom@itm\iffom@confidential\fom@printconfidentiality\fi\fi
 }
 
