@@ -1,0 +1,27 @@
+% Fixture: formulas with simple lines (no fractions or sums, so that no line
+% is taller than the double line), measured by tests/test_template.py (LF 2.5).
+\documentclass{fom-latex}
+\addsymbol{$a$}{Erster Summand}
+\addsymbol{$b$}{Zweiter Summand}
+\addbibresource{references.bib}
+\begin{document}
+\makefrontmatter
+\mainmatter
+\chapter{Formeln}
+Textzeile vor der beschrifteten Formel.
+
+\begin{formula}{Erste binomische Formel}\label{f:binom}
+  \begin{align}
+    (a + b)^2 &= (a + b)(a + b) \label{eq:binom}\\
+              &= a^2 + 2ab + b^2. \label{eq:binom-a}
+  \end{align}
+  \source{In Anlehnung an eine Formelsammlung}
+\end{formula}
+
+Verweis auf Formel~\ref{f:binom}, die Gleichung~\eqref{eq:binom} und die Umformung~\eqref{eq:binom-a}.
+Textzeile vor der Gleichung:
+\begin{equation}
+  x = y + z. \label{eq:einzeln}
+\end{equation}
+Textzeile nach der Gleichung (Gleichung~\eqref{eq:einzeln}).
+\end{document}

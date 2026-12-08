@@ -86,13 +86,27 @@ Im Text darauf verweisen: `Abbildung~\ref{fig:prozess} zeigt …`. Nie am Anfang
 
 ## Formeln
 
+LF 2.5: vom Text abgesetzt, 1 cm eingerückt, nummeriert, beschriftet „Formel 1: …“ mit Quelle.
+Eine Umformung behält die Nummer und bekommt einen Buchstaben, „(1a)“. Keine Leerzeile vor oder
+nach einer Formel. Die Formel endet mit einem Punkt; Gleichheitszeichen mit `&=` untereinander.
+
 ```latex
-\begin{equation}
-  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
-\end{equation}
+\begin{formula}{Kapitalwert einer Investition}\label{f:kapitalwert}
+  \begin{align}
+    C_0 &= \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}\\
+        &= \sum_{t=0}^{n} \frac{Z_t}{(1+i)^t}. \label{eq:kapitalwert-a}
+  \end{align}
+  \sourcecite[In Anlehnung an][S.~440]{mustermann_2019}
+\end{formula}
 ```
 
-Verweis mit `Formel~\eqref{eq:kapitalwert}`.
+`Formel~\ref{f:kapitalwert}` ergibt „Formel 1“, `\eqref{eq:kapitalwert-a}` „(1a)“. Eine einfache
+`equation` im Text wird ebenfalls nummeriert, hat aber keine Beschriftung. Symbole für das
+Formel- und Symbolverzeichnis stehen in `symbols.tex`:
+
+```latex
+\addsymbol{$C_0$}{Kapitalwert}
+```
 
 ## KI-Hilfsmittel
 

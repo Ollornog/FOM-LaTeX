@@ -6,13 +6,16 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Called twice a night by nightly-repeat.yml (repeatability of the suite).
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   # Never cancel runs on main: a cancelled main commit has no required check afterwards.
-  group: ci-${{ github.ref }}
+  # github.workflow keeps the passes of nightly-repeat (caller's ref) apart from a push run.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
