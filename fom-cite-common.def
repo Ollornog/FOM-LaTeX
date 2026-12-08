@@ -275,7 +275,10 @@
 \newif\iffom@hasonline
 \newif\iffom@hascourt
 \newif\iffom@hassource
-\AtEveryCitekey{%
+% Which lists have entries: set for every entry biber writes to the .bbl, the
+% cited ones and those added by \nocite alike (T-19; set at the first citation
+% before, a bibliography from \nocite only did not appear).
+\AtDataInput{%
   \ifboolexpr{test {\ifentrytype{jurisdiction}} and not bool {fom@legalbib}}
     {\global\fom@hascourttrue}
     {\fom@ifsource

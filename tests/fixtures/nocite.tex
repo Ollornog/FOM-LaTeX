@@ -1,0 +1,11 @@
+% Fixture: a bibliography built from \nocite only (T-19, tests/test_template.py).
+% One entry for each list: literature, Internet source, court decision, law.
+\documentclass{fom-latex}
+\addbibresource{references.bib}
+\begin{document}
+\mainmatter
+\chapter{Text}
+Text ohne Zitat.
+\nocite{theisen_2021,muster_2015,bverfg_1979,urhg}
+\makebackmatter
+\end{document}

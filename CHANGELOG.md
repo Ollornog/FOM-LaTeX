@@ -18,6 +18,11 @@ All notable changes are listed here. The format follows
   ADR-13), sorted with the literature by court or title; no Rechtsprechungsverzeichnis then, the
   other sources stay in the Quellenverzeichnis. The separate lists stay the default (ADR-7).
 
+### Fixed
+
+- A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now
+  known from the entries biber writes, not from the first citation.
+
 ### Changed
 
 - README: the template keeps its own title page; `\titlepagepdf` is the fallback when a supervisor

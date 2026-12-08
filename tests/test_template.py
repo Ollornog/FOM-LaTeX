@@ -978,6 +978,26 @@ with tempfile.TemporaryDirectory() as tmp:
             and "„Beispielseite zur Zitierweise,“ besucht am 2021-03-17" in uit and "Zugriff am" not in uit
             .replace("Zugriff am 01.11.2023", ""), " | ".join(re.findall(r".{40}a\.example.{20}", uit)[:2]))
 
+    # ---- A bibliography from \nocite only (T-19): every list appears, with guide=itm the one list
+    nc_dirs = {}
+    for n, opts in (("nocite", ""), ("nocite-itm", "[guide=itm]")):
+        d = work / n
+        d.mkdir()
+        copy_template(d)
+        (d / "nocite.tex").write_text((FIXTURES / "nocite.tex").read_text(encoding="utf-8").replace(
+            "\\documentclass{fom-latex}", f"\\documentclass{opts}{{fom-latex}}"), encoding="utf-8")
+        nc_dirs[n] = d
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        nc_res = dict(zip(nc_dirs, pool.map(lambda d: build(d, "nocite.tex"), nc_dirs.values())))
+    nct = {n: pdf_flat(d / "nocite.pdf") if nc_res[n].returncode == 0 else "" for n, d in nc_dirs.items()}
+    r.check("\\nocite only: bibliography, Internet sources, Rechtsprechungs- and Quellenverzeichnis appear",
+            all(s in nct["nocite"] for s in ("Literaturverzeichnis Theisen, Manuel René", "Internetquellen Muster, Erika",
+                                             "Rechtsprechungsverzeichnis BVerfG", "Quellenverzeichnis Gesetz über")),
+            nc_res["nocite"].stdout[-200:] + nct["nocite"][-400:])
+    r.check("\\nocite only, guide=itm: the one list with all four entries (ITM 6.3)",
+            re.search(r"Literaturverzeichnis .*BVerfG.*Gesetz über.*Muster, Erika.*Theisen", nct["nocite-itm"])
+            is not None, nct["nocite-itm"][-400:])
+
     # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
     wd = work / "wc"
     wd.mkdir()
