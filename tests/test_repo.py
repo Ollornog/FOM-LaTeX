@@ -66,6 +66,8 @@ adressen = hygiene.pruefe_adressen(str(ROOT), FILES, POLICY, zusaetzliche_hosts=
     # local installation guide: official downloads and documentation
     r"miktex\.org", r"(www\.)?tug\.org", r"(www\.)?texstudio\.org", r"mirror\.ctan\.org",
     r"strawberryperl\.com", r"code\.visualstudio\.com", r"(www\.)?zotero\.org", r"git-scm\.com",
+    # public pages of FOM searched for an English declaration of authorship (ADR-14)
+    r"(www\.)?fom\.de", r"(www\.)?fom-international\.com",
     # placeholder addresses of the fictitious Internet sources in references.bib
     r"example\.org"])
 r.check("only neutral example addresses", not adressen, " | ".join(sorted(set(adressen))[:4]))

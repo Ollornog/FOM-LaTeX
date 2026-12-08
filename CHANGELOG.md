@@ -27,6 +27,10 @@ All notable changes are listed here. The format follows
   (LF 2.5, T-15); with `guide=itm` as information only, because ITM 5.8 shows numbered equations
   without a caption. The example thesis sets its single equation in a `formula` block.
 
+- `scripts/check-thesis.sh` reports in English when the paper sets `language=english` (T-12): the same
+  checks, every message in both languages; in an English paper the style check looks for "I think",
+  "in my opinion", "I believe" and "one should".
+
 ### Fixed
 
 - The caption of a formula is 32.7 bp below the text line before it, as Word sets the guide's
@@ -36,6 +40,10 @@ All notable changes are listed here. The format follows
 
 ### Changed
 
+- `language=english`: the confidentiality clause takes the English wording both guides give for
+  English papers, "Confidentiality Clause … (Location, date) (genuine signature)" (LF 1.3, ITM 7.2).
+  The declaration of authorship stays German: the guide has a German template only (LF 2.10) and
+  FOM publishes no English one (T-11, ADR-14).
 - Laws: the part of the gazette (`volume`, Zotero "Code Number") is printed, "(BGBl. I, 2097)" (T-13).
 - README: the template keeps its own title page; `\titlepagepdf` is the fallback when a supervisor
   asks for the title page of the Online-Campus. Being unofficial, the template promises no acceptance

@@ -20,9 +20,14 @@ BUILD=.
 [[ -f "build/$NAME.aux" ]] && BUILD=build
 
 fail=0
-ok()   { printf '✅ %s\n' "$1"; }
-bad()  { printf '❌ %s\n' "$1"; fail=1; }
-info() { printf 'ℹ️  %s\n' "$1"; }
+# Every message comes in German and English: ok "<German>" "<English>". The
+# language is that of the paper (class option language, T-12); before the
+# options are read, the messages are English.
+lang=english
+msg()  { if [[ $lang == english ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
+ok()   { printf '✅ %s\n' "$(msg "$@")"; }
+bad()  { printf '❌ %s\n' "$(msg "$@")"; fail=1; }
+info() { printf 'ℹ️  %s\n' "$(msg "$@")"; }
 
 for f in "$BUILD/$NAME.log" "$BUILD/$NAME.aux"; do
   [[ -f "$f" ]] || { echo "❌ $f missing, run latexmk first"; exit 1; }
@@ -35,6 +40,7 @@ type=$(opt type); type=${type:-bachelor}
 style=$(opt citestyle); style=${style:-chicago}
 guide=$(opt guide); guide=${guide:-general}
 online=$(opt onlinestyle); online=${online:-full}
+lang=$(opt language); lang=${lang:-german}
 # Arrays filled line by line (mapfile needs bash 4; macOS ships bash 3.2).
 inputs=()
 while IFS= read -r f; do inputs+=("$f"); done < <(grep -v '^[[:space:]]*%' "$MAIN" \
@@ -48,7 +54,8 @@ while IFS= read -r f; do text+=("$f"); done < <(awk '/^[[:space:]]*\\mainmatter/
     sub(/\.tex$/, "", f); print f ".tex"; $0 = substr($0, RSTART + RLENGTH) } }' "$MAIN" \
   | while read -r f; do [[ -f "$f" ]] && echo "$f"; done)
 src=$(cat "$MAIN" ${inputs[@]+"${inputs[@]}"} | sed -E 's/(^|[^\\])%.*$/\1/')
-info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(en)"
+info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(en)" \
+    "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} text file(s)"
 # No text file: the checks read an empty file, not standard input.
 (( ${#text[@]} > 0 )) || text=(/dev/null)
 
@@ -61,40 +68,47 @@ pages=$(sed -n 's/.*\\fom@textpages{\([0-9][0-9]*\)}.*/\1/p' "$BUILD/$NAME.aux" 
 if [[ $type == seminar || $type == expose ]]; then
   target=$(sed -n 's/^[[:space:]]*\\wordtarget{\([0-9][0-9]*\)}.*/\1/p' "$MAIN" | tail -n1)
   if [[ -z "$words" ]]; then
-    bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)"
+    bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)" \
+        "Scope: no word count in $BUILD/$NAME.aux (class too old?)"
   elif [[ -z "$target" ]]; then
-    info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))"
+    info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))" \
+        "Scope: $words words of text; enter the target of the module description with \\wordtarget{…} (LF 1.2 (10a))"
   else
     range=""
     [[ $type == expose ]] && range=" (±15 %: $((target * 85 / 100))–$((target * 115 / 100)))"
-    info "Umfang: $words Wörter Text, Vorgabe $target$range (LF 1.2 (10a)); Abweichung mit der Betreuung klären"
+    info "Umfang: $words Wörter Text, Vorgabe $target$range (LF 1.2 (10a)); Abweichung mit der Betreuung klären" \
+        "Scope: $words words of text, target $target$range (LF 1.2 (10a)); agree on a deviation with the supervisor"
   fi
 else
   min=40 max=60
   [[ $type == master ]] && min=60 max=80
   if [[ -z "$pages" ]]; then
-    bad "Umfang: keine Seitenzahl des Textteils in $BUILD/$NAME.aux (\\makebackmatter fehlt?)"
+    bad "Umfang: keine Seitenzahl des Textteils in $BUILD/$NAME.aux (\\makebackmatter fehlt?)" \
+        "Scope: no page count of the text in $BUILD/$NAME.aux (\\makebackmatter missing?)"
   elif (( pages >= min && pages <= max )); then
-    ok "Umfang: $pages Seiten Textteil ($min–$max, LF 1.2 (10b))"
+    ok "Umfang: $pages Seiten Textteil ($min–$max, LF 1.2 (10b))" \
+        "Scope: $pages pages of text ($min–$max, LF 1.2 (10b))"
   else
-    bad "Umfang: $pages Seiten Textteil, vorgesehen $min–$max (LF 1.2 (10b); Abbildungen und Tabellen zählen hier mit, mit der Betreuung klären)"
+    bad "Umfang: $pages Seiten Textteil, vorgesehen $min–$max (LF 1.2 (10b); Abbildungen und Tabellen zählen hier mit, mit der Betreuung klären)" \
+        "Scope: $pages pages of text, expected $min–$max (LF 1.2 (10b); figures and tables count here, agree with the supervisor)"
   fi
-  [[ -n "$words" ]] && info "Wörter im Textteil: $words"
+  [[ -n "$words" ]] && info "Wörter im Textteil: $words" "Words in the text: $words"
 fi
 
 # 2. No glyphs missing from the font (would print as empty boxes)
 missing=$(grep -c 'Missing character' "$BUILD/$NAME.log" || true)
 if (( missing == 0 )); then
-  ok "Schrift: alle Zeichen vorhanden"
+  ok "Schrift: alle Zeichen vorhanden" "Font: all characters present"
 else
-  bad "Schrift: $missing fehlende Zeichen, siehe 'Missing character' in $BUILD/$NAME.log"
+  bad "Schrift: $missing fehlende Zeichen, siehe 'Missing character' in $BUILD/$NAME.log" \
+      "Font: $missing missing characters, see 'Missing character' in $BUILD/$NAME.log"
 fi
 
 # 3. Undefined references or citations
 if grep -qE 'There were undefined (references|citations)|Citation .* undefined' "$BUILD/$NAME.log"; then
-  bad "Undefinierte Verweise oder Zitate im Log"
+  bad "Undefinierte Verweise oder Zitate im Log" "Undefined references or citations in the log"
 else
-  ok "Alle Verweise und Zitate aufgelöst"
+  ok "Alle Verweise und Zitate aufgelöst" "All references and citations resolved"
 fi
 
 # 4. Keyword of every source (LF 2.6, footnote 54: one keyword of one or two
@@ -116,11 +130,14 @@ if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
   without=$(grep '^missing ' <<<"$report" | cut -d' ' -f2 | paste -sd' ' - || true)
   long=$(grep '^long ' <<<"$report" | cut -d' ' -f2- | paste -sd';' - || true)
   if [[ -z "$without" ]]; then
-    ok "Jede Quelle hat ein Stichwort (Feld shorttitle, Zotero „Kurztitel“)"
+    ok "Jede Quelle hat ein Stichwort (Feld shorttitle, Zotero „Kurztitel“)" \
+        "Every source has a keyword (field shorttitle, Zotero \"Short Title\")"
   else
-    bad "Quellen ohne Stichwort (shorttitle, LF 2.6), die Vorlage setzt den vollen Titel ein: $without"
+    bad "Quellen ohne Stichwort (shorttitle, LF 2.6), die Vorlage setzt den vollen Titel ein: $without" \
+        "Sources without keyword (shorttitle, LF 2.6), the template uses the full title: $without"
   fi
-  [[ -n "$long" ]] && info "Stichwort länger als zwei Wörter (LF 2.6, Fußnote 54): $long"
+  [[ -n "$long" ]] && info "Stichwort länger als zwei Wörter (LF 2.6, Fußnote 54): $long" \
+      "Keyword longer than two words (LF 2.6, footnote 54): $long"
 fi
 
 # 5. A heading is followed by text before the next lower heading (LF 2.2:
@@ -143,14 +160,17 @@ structure=$(awk '
 headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' - || true)
 floats_bad=$(grep '^float ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' - || true)
 if [[ -z "$headings_bad" ]]; then
-  ok "Nach jeder Überschrift folgt Text vor der nächsten Unterüberschrift"
+  ok "Nach jeder Überschrift folgt Text vor der nächsten Unterüberschrift" \
+      "Every heading is followed by text before the next subheading"
 else
-  bad "Überschrift direkt gefolgt von einer Unterüberschrift (einleitenden Absatz schreiben, LF 2.2): $headings_bad"
+  bad "Überschrift direkt gefolgt von einer Unterüberschrift (einleitenden Absatz schreiben, LF 2.2): $headings_bad" \
+      "Heading directly followed by a subheading (write an introductory paragraph, LF 2.2): $headings_bad"
 fi
 if [[ -z "$floats_bad" ]]; then
-  ok "Keine Abbildung oder Tabelle am Beginn eines Abschnitts"
+  ok "Keine Abbildung oder Tabelle am Beginn eines Abschnitts" "No figure or table at the start of a section"
 else
-  bad "Abbildung oder Tabelle direkt nach einer Überschrift (LF 2.3): $floats_bad"
+  bad "Abbildung oder Tabelle direkt nach einer Überschrift (LF 2.3): $floats_bad" \
+      "Figure or table directly after a heading (LF 2.3): $floats_bad"
 fi
 
 # 6. Every level of the outline that is divided has at least two points
@@ -168,23 +188,27 @@ single=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk '
   }
   END { close_level(1) }' | paste -sd';' - || true)
 if [[ -z "$single" ]]; then
-  ok "Jede unterteilte Gliederungsebene hat mindestens zwei Punkte"
+  ok "Jede unterteilte Gliederungsebene hat mindestens zwei Punkte" \
+      "Every divided level of the outline has at least two points"
 else
-  bad "Einzelner Unterpunkt ohne zweiten auf derselben Ebene (LF 2.2): $single"
+  bad "Einzelner Unterpunkt ohne zweiten auf derselben Ebene (LF 2.2): $single" \
+      "Single subpoint without a second one on the same level (LF 2.2): $single"
 fi
 
 # 7. A source line below every figure, table and captioned formula (LF 2.3:
 #    "Quelle: …", also "Quelle: Eigene Darstellung"; LF 2.5: formulas "wie bei
 #    den Abbildungen und Tabellen … mit einer Quelle zu belegen").
-floats_nosource=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk '
-  /\\begin\{(figure|table|formula)\}/ { inside = 1; src = 0; label = "(ohne Label)" }
-  inside && /\\label\{/ && label == "(ohne Label)" { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
+floats_nosource=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk -v nolabel="$(msg "(ohne Label)" "(no label)")" '
+  /\\begin\{(figure|table|formula)\}/ { inside = 1; src = 0; label = nolabel }
+  inside && /\\label\{/ && label == nolabel { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
   inside && /\\(source|sourcecite)[\[{]/ { src = 1 }
   /\\end\{(figure|table|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' - || true)
 if [[ -z "$floats_nosource" ]]; then
-  ok "Jede Abbildung, Tabelle und Formel hat eine Quellenzeile"
+  ok "Jede Abbildung, Tabelle und Formel hat eine Quellenzeile" \
+      "Every figure, table and formula has a source line"
 else
-  bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3, 2.5): $floats_nosource"
+  bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3, 2.5): $floats_nosource" \
+      "Without source line \\source{…} or \\sourcecite{…} (LF 2.3, 2.5): $floats_nosource"
 fi
 
 # 7a. Every displayed formula has a caption and a source (LF 2.5: formulas are
@@ -209,20 +233,25 @@ formulas_bare=$(awk '
     } }
 ' "${text[@]}" | paste -sd' ' - || true)
 if [[ -z "$formulas_bare" ]]; then
-  ok "Jede abgesetzte Formel steht im Formelblock mit Beschriftung (formula)"
+  ok "Jede abgesetzte Formel steht im Formelblock mit Beschriftung (formula)" \
+      "Every displayed formula is in a formula block with a caption (formula)"
 elif [[ $guide == itm ]]; then
-  info "Abgesetzte Formel ohne Beschriftung und Quelle (ITM 5.8 erlaubt sie, LF 2.5 nicht; mit der Betreuung klären): $formulas_bare"
+  info "Abgesetzte Formel ohne Beschriftung und Quelle (ITM 5.8 erlaubt sie, LF 2.5 nicht; mit der Betreuung klären): $formulas_bare" \
+      "Displayed formula without caption and source (ITM 5.8 allows it, LF 2.5 does not; agree with the supervisor): $formulas_bare"
 else
-  bad "Abgesetzte Formel ohne Beschriftung und Quelle, \\begin{formula}{Titel} … \\source{…} \\end{formula} verwenden (LF 2.5): $formulas_bare"
+  bad "Abgesetzte Formel ohne Beschriftung und Quelle, \\begin{formula}{Titel} … \\source{…} \\end{formula} verwenden (LF 2.5): $formulas_bare" \
+      "Displayed formula without caption and source, use \\begin{formula}{Title} … \\source{…} \\end{formula} (LF 2.5): $formulas_bare"
 fi
 
 # 8. AI tools: used in the text means listed (LF 1.6, 2.9; ITM 6.2.4)
 ai_used=$(grep -cE '\\aicite(cf)?\{' <<<"$src" || true)
 ai_listed=$(grep -cE '^[[:space:]]*\\aitool\{' <<<"$src" || true)
 if (( ai_used > 0 && ai_listed == 0 )); then
-  bad "KI im Text belegt (\\aicite), aber kein Eintrag \\aitool{…} für das KI-Hilfsmittelverzeichnis (LF 2.9)"
+  bad "KI im Text belegt (\\aicite), aber kein Eintrag \\aitool{…} für das KI-Hilfsmittelverzeichnis (LF 2.9)" \
+      "AI cited in the text (\\aicite), but no entry \\aitool{…} for the list of AI tools (LF 2.9)"
 else
-  ok "KI-Hilfsmittel: $ai_used Beleg(e) im Text, $ai_listed Eintrag/Einträge im Verzeichnis"
+  ok "KI-Hilfsmittel: $ai_used Beleg(e) im Text, $ai_listed Eintrag/Einträge im Verzeichnis" \
+      "AI tools: $ai_used citation(s) in the text, $ai_listed entry/entries in the list"
 fi
 
 # 9. Page numbers in citations (LF 3.2; ITM 6.2: page numbers are required in
@@ -231,16 +260,21 @@ fi
 cites=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | grep -oE '\\cite(cf|q|see)(\[[^]]*\])?\{' || true)
 cites_total=$(grep -c . <<<"$cites" || true)
 cites_page=$(grep -c '\[' <<<"$cites" || true)
-info "Zitate mit Seitenangabe: $cites_page von $cites_total (ohne Seite nur bei Internetquellen, LF 3.2)"
+info "Zitate mit Seitenangabe: $cites_page von $cites_total (ohne Seite nur bei Internetquellen, LF 3.2)" \
+    "Citations with a page: $cites_page of $cites_total (without a page only for Internet sources, LF 3.2)"
 
-# 10. Style (LF 1.5): first person and "man" phrases, information only
+# 10. Style (LF 1.5): first person and "man" phrases (in English papers "I think",
+#     "one should" …), information only
 style_hits=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' \
-  | grep -oiwE 'ich finde|meiner Meinung nach|man sagt|man sollte' | sort | uniq -c \
+  | grep -oiwE "$(msg 'ich finde|meiner Meinung nach|man sagt|man sollte' 'I think|in my opinion|I believe|one should')" \
+  | sort | uniq -c \
   | awk '{c=$1; $1=""; printf "%s%s (%d×)", (n++ ? ", " : ""), substr($0,2), c}' || true)
-[[ -n "$style_hits" ]] && info "Formulierungen, die der Leitfaden meidet (LF 1.5): $style_hits"
+[[ -n "$style_hits" ]] && info "Formulierungen, die der Leitfaden meidet (LF 1.5): $style_hits" \
+    "Phrases the guide avoids (LF 1.5): $style_hits"
 
 if [[ $guide == itm ]]; then
-  info "guide=itm: Abbildungsbeschriftung unter die Abbildung schreiben (\\caption nach dem Inhalt, ITM 5.7)"
+  info "guide=itm: Abbildungsbeschriftung unter die Abbildung schreiben (\\caption nach dem Inhalt, ITM 5.7)" \
+      "guide=itm: write the figure caption below the figure (\\caption after the content, ITM 5.7)"
 fi
 
 exit $fail

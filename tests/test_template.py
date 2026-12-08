@@ -702,6 +702,13 @@ with tempfile.TemporaryDirectory() as tmp:
             res.returncode == 0 and p_conf > find_page(gpdf, "Abkürzungsverzeichnis ERP")
             and re.fullmatch(r"[IVX]+", " ".join(w[4] for w in header(gpdf, p_conf))) is not None
             and "Sperrvermerk" in flat(page_text(gpdf, 2)))
+    r.check("general: confidentiality clause in the wording of LF 1.3",
+            p_conf > 0 and "Sperrvermerk Die vorliegende Abschlussarbeit enthält unternehmensinterne Daten des in der "
+            "Arbeit genannten Unternehmens. Aus diesem Grund ist die Veröffentlichung der Arbeit nicht erlaubt. Die "
+            "Arbeit darf außerhalb der Hochschule nur mit der ausdrücklichen Genehmigung des Unternehmens veröffentlicht "
+            "werden." in flat(page_text(gpdf, p_conf))
+            and "(Ort, Datum) (Eigenhändige Unterschrift)" in flat(page_text(gpdf, p_conf)),
+            flat(page_text(gpdf, p_conf))[:400] if p_conf else "")
 
     kw = variant(work, "keywords")
     bib = (kw / "references.bib").read_text(encoding="utf-8")
@@ -832,7 +839,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # ---- English variant (language=english, T-5, ADR-12): the strings of the class in English,
     #      everything else (layout, order, citation rules) as in German
     en = variant(work, "english", **{"citestyle=chicago": "citestyle=chicago, language=english",
-                                     "% \\confidential": "\\confidential"})
+                                     "% \\confidential": "\\confidential", "% \\company{": "\\company{",
+                                     "% \\makedeclaration": "\\makedeclaration"})
     for f in ("seminar.tex", "expose.tex"):
         p = en / f
         p.write_text(p.read_text(encoding="utf-8").replace("citestyle=chicago]", "citestyle=chicago, language=english]"),
@@ -868,7 +876,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("english: logo mark 'LaTeX template unofficial'", "LaTeX template unofficial" in etitle)
     etoc = flat(page_text(ept, 2) + page_text(ept, 3))
     eorder = ["Contents", "List of Figures", "List of Tables", "List of Abbreviations",
-              "List of Formulas and Symbols", "1 Einleitung", "Appendix", "Bibliography", "Table of Cases",
+              "List of Formulas and Symbols", "Confidentiality Clause", "1 Einleitung", "Appendix", "Bibliography", "Table of Cases",
               "List of Sources", "List of AI Tools"]
     epos = [etoc.find(s) for s in eorder]
     r.check("english: contents in the order of LF 1.1 with English names",
@@ -897,18 +905,25 @@ with tempfile.TemporaryDirectory() as tmp:
                       ("<https://example.org/faq> (no date) [accessed 2024-01-15]", "'no date', 'accessed'"),
                       ("Cf. Anon., Handbuch, 2020, S. 3.", "'Anon.' for 'o. V.'"),
                       ("Anon. (Handbuch, 2020): Anonymes Handbuch, n. p.: Beispielverlag, 2020", "'n. p.' for 'o. O.'"),
-                      ("Sperrvermerk Die vorliegende Abschlussarbeit", "confidentiality clause in the wording of "
-                       "the guides (no English one)")):
+                      ("Confidentiality Clause The following assignment contains confidential data relating to "
+                       "internal company matters of the company named in the assignment (Muster GmbH). Therefore, the "
+                       "publication of the thesis is not permitted. Outside the university, the thesis may only be "
+                       "published with the prior written consent of the company.", "confidentiality clause in the "
+                       "English wording of LF 1.3 and ITM 7.2 (T-11, ADR-14)"),
+                      ("(Location, date) (genuine signature)", "signature line of the English clause"),
+                      ("Eigenständigkeitserklärung Hiermit versichere ich", "declaration of authorship stays German "
+                       "(LF 2.10: template in German only; T-11, ADR-14)")):
         r.check(f"english: '{want}' ({why})", want in et, "")
     # The example text is German and names some lists ("im Quellenverzeichnis"): list names are looked for
     # in the contents, the other strings of the class in the whole thesis.
     german_left = [s for s in ("Inhaltsverzeichnis", "Abbildungsverzeichnis", "Tabellenverzeichnis",
                                "Abkürzungsverzeichnis", "Formel- und Symbolverzeichnis", "Anhang",
                                "Literaturverzeichnis", "Rechtsprechungsverzeichnis", "Quellenverzeichnis",
-                               "KI-Hilfsmittelverzeichnis") if s in etoc]
+                               "KI-Hilfsmittelverzeichnis", "Sperrvermerk") if s in etoc]
     german_left += [s for s in ("Quelle:", "Vgl. ", "Abbildung 1:", "Tabelle 1:", "Formel 1:", "Anhang I",
                                 "Internetquellen Beispielverein", "[Zugriff", ", o. J.", "Aufl.", "(Hrsg.)",
-                                "Nr. 4", "Matrikelnummer", "Abgabedatum", "Erstgutachter", "LaTeX-Vorlage")
+                                "Nr. 4", "Matrikelnummer", "Abgabedatum", "Erstgutachter", "LaTeX-Vorlage",
+                                "Sperrvermerk", "(Ort, Datum)", "Eigenhändige Unterschrift")
                     if s in et]
     r.check("english: no German string of the class left in the thesis", not german_left, " | ".join(german_left))
     est = flat(page_text(en / "seminar.pdf", 1))
@@ -929,6 +944,33 @@ with tempfile.TemporaryDirectory() as tmp:
             "'8 List of AI Tools' (ADR-11)",
             re.search(r"6 Bibliography ?\.+ ?\d+ 7 Internet Sources ?\.+ ?\d+ 8 List of AI Tools", extoc) is not None,
             extoc[:400])
+
+    # check-thesis.sh reports in the language of the paper (T-12): the same checks, English messages; the
+    # BusyBox tools give the same report (T-9).
+    for main, wants in (("thesis.tex", ("thesis.tex: type=bachelor, citestyle=chicago, guide=general, ", " text file(s)",
+                                        "❌ Scope: ", "✅ Font: all characters present",
+                                        "✅ All references and citations resolved",
+                                        "✅ Every source has a keyword (field shorttitle, Zotero \"Short Title\")",
+                                        "✅ Every heading is followed by text before the next subheading",
+                                        "✅ No figure or table at the start of a section",
+                                        "✅ Every divided level of the outline has at least two points",
+                                        "✅ Every figure, table and formula has a source line",
+                                        "✅ Every displayed formula is in a formula block with a caption (formula)",
+                                        "✅ AI tools: ", "ℹ️  Citations with a page: ")),
+                        ("seminar.tex", ("Scope: ", "words of text, target 4000")),
+                        ("expose.tex", ("words of text, target 1500 (±15 %: 1275–1725)",))):
+        echk = subprocess.run(["bash", "scripts/check-thesis.sh", main], cwd=en, capture_output=True, text=True)
+        eposix = subprocess.run(["bash", "scripts/check-thesis.sh", main], cwd=en, capture_output=True, text=True,
+                                env=posix_env)
+        missing_en = [w for w in wants if w not in echk.stdout]
+        german_msg = [w for w in ("Umfang", "Wörter", "Schrift:", "Stichwort", "Überschrift", "Quellenzeile",
+                                  "KI-Hilfsmittel:", "Zitate mit", "Textdatei") if w in echk.stdout]
+        r.check(f"check-thesis.sh {main} with language=english: English messages, no German one (T-12)",
+                not missing_en and not german_msg and not echk.stderr,
+                f"missing {missing_en} german {german_msg} {echk.stderr[-200:]} {echk.stdout[:300]}")
+        r.check(f"check-thesis.sh {main} with language=english: same report with BusyBox tools (macOS, T-9, T-12)",
+                eposix.returncode == echk.returncode and eposix.stdout == echk.stdout and not eposix.stderr,
+                (eposix.stderr or eposix.stdout)[-300:])
 
     # The same source in German: "o. V." is one name, not given name "o." and family name "V."
     nav = variant(work, "noauthor")

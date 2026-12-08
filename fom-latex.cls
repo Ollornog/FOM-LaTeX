@@ -627,8 +627,9 @@
 }
 
 % ------------------------------------------------------ confidentiality --
-% Sperrvermerk (LF 1.3, ITM 7.2), wording of both guides.
-% German in an English paper as well: the guides give no English wording (ADR-12).
+% Sperrvermerk (LF 1.3, ITM 7.2), wording of both guides. An English paper
+% gets the "Confidentiality Clause" both guides print for English papers
+% (T-11, ADR-14); the strings are in fom-strings.def.
 % guide=general: after the lists, before the text, Roman page number, listed
 %   in the contents (LF 1.3).
 % guide=itm: directly after the title page, without page number and not in
@@ -642,19 +643,16 @@
     \ifx\fom@signature\@empty\else
       \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
     \fi\par
-    \noindent\makebox[7.5cm][l]{(Ort, Datum)}(Eigenhändige Unterschrift)\par}}
+    \noindent\makebox[7.5cm][l]{\fom@s{confplacedate}}\fom@s{confsignature}\par}}
 \newcommand\fom@printconfidentiality{%
   \clearpage
   \iffom@itm
-    \thispagestyle{empty}\addchap*{Sperrvermerk}%
+    \thispagestyle{empty}\addchap*{\fom@s{confidentiality}}%
   \else
-    \addchap{Sperrvermerk}%
+    \addchap{\fom@s{confidentiality}}%
   \fi
-  Die vorliegende Abschlussarbeit enthält unternehmensinterne Daten des in der
-  Arbeit genannten Unternehmens\ifx\fom@company\@empty\else\ (\fom@company)\fi.
-  Aus diesem Grund ist die Veröffentlichung der Arbeit nicht erlaubt. Die Arbeit
-  darf außerhalb der Hochschule nur mit der ausdrücklichen Genehmigung des
-  Unternehmens veröffentlicht werden.\par
+  \fom@s{confstart}\ifx\fom@company\@empty\else\ (\fom@company)\fi.
+  \fom@s{confend}\par
   \fom@confidentialitysignature
   \clearpage
   % ITM: the confidentiality clause does not count as a page of the work.
@@ -757,8 +755,9 @@
 
 % ---------------------------------------------- declaration of authorship --
 % Eigenständigkeitserklärung (LF 2.10 with LF Anhang 8; ITM 7.2), wording of
-% both guides. German in an English paper as well: it is the wording of FOM,
-% and the guides give no English one (ADR-12). It is confirmed at the
+% both guides. German in an English paper as well: LF 2.10 offers the template
+% "auf Deutsch" only, ITM 7.2 leaves the binding wording to the examination
+% board, and FOM publishes no English one (T-11, ADR-14). It is confirmed at the
 % registration in the Online-Campus and need not be attached (LF 2.10); if it
 % is attached: last sheet, no page
 % number, not in the contents (ITM 7.2). In an exposé it is the last numbered
