@@ -101,18 +101,29 @@ tlmgr install collection-luatex collection-langgerman koma-script biblatex bibla
 Die Jahreszahl im Pfad ist die der aktuellen TeX-Live-Ausgabe; jedes Frühjahr erscheint eine neue.
 
 **Alternative: Pakete der Distribution** (braucht Administratorrechte). Die Klasse braucht LaTeX vom
-Juni 2024 oder neuer (TeX Live 2024); Ubuntu 24.04 und Linux Mint 22 liefern TeX Live 2023, dort also
-das offizielle Installationsprogramm oben nehmen. Bricht der Lauf mit einem undefinierten Befehl
-oder der Warnung „You have requested release … of LaTeX“ ab, ist auch die Distribution zu alt.
+Juni 2024 oder neuer (TeX Live 2024). Ubuntu 24.04, Linux Mint 22 und Fedora 43 liefern TeX Live 2023,
+dort also das offizielle Installationsprogramm oben nehmen; Debian 13 liefert TeX Live 2024, Fedora 44
+und Arch TeX Live 2026. Bricht der Lauf mit einem undefinierten Befehl oder der Warnung „You have
+requested release … of LaTeX“ ab, ist auch die Distribution zu alt.
 
 | Distribution | Befehl |
 |---|---|
-| Debian 13 | `sudo apt install texlive-luatex texlive-latex-extra texlive-lang-german texlive-lang-english texlive-bibtex-extra texlive-fonts-recommended texlive-fonts-extra texlive-fonts-extra-links biber latexmk` |
-| Fedora | `sudo dnf install texlive-collection-luatex texlive-collection-latexrecommended texlive-collection-latexextra texlive-collection-langgerman texlive-collection-langenglish texlive-collection-binextra texlive-biblatex texlive-biblatex-ext texlive-biblatex-ieee texlive-tinos texlive-tex-gyre-math biber` |
+| Debian 13 | `sudo apt install texlive-luatex texlive-latex-extra texlive-lang-german texlive-lang-english texlive-bibtex-extra texlive-fonts-recommended texlive-fonts-extra texlive-fonts-extra-links fonts-texgyre-math biber latexmk` |
+| Fedora 44 | `sudo dnf install texlive-collection-luatex texlive-collection-latexrecommended texlive-collection-latexextra texlive-collection-langgerman texlive-collection-langenglish texlive-collection-binextra texlive-biblatex texlive-biblatex-ext texlive-biblatex-ieee texlive-tinos texlive-tex-gyre-math biber latexmk` |
 | Arch | `sudo pacman -S texlive-luatex texlive-latexextra texlive-langgerman texlive-langenglish texlive-bibtexextra texlive-fontsrecommended texlive-fontsextra texlive-binextra biber` |
 
 `texlive-fonts-extra` (Debian) und `texlive-fontsextra` (Arch) sind groß; sie werden für die Schrift
-Tinos gebraucht (siehe [Schrift](#3-schrift)).
+Tinos gebraucht (siehe [Schrift](#3-schrift)). Unter Debian liegen die Schriftdateien von Tinos in
+`texlive-fonts-extra-links` und die Formelschrift TeX Gyre Termes Math in `fonts-texgyre-math`.
+
+Die Paketnamen sind im Dezember 2026 gegen die Paketverzeichnisse geprüft
+([packages.debian.org](https://packages.debian.org/trixie/), Dateisuche nach biblatex.sty,
+ext-authoryear.bbx, ieee.bbx, tinos.sty, texgyretermes-math.otf, acro.sty;
+[packages.fedoraproject.org](https://packages.fedoraproject.org/); [archlinux.org/packages](https://archlinux.org/packages/),
+Dateiliste von `texlive-bibtexextra`, „Provides“ von `texlive-binextra` und `texlive-fontsextra`).
+Fedora: Namen für Fedora 43 geprüft, für Fedora 44 nur `texlive-biblatex-ext`; `latexmk` ist
+ein eigenes Paket, das `texlive-collection-binextra` mitzieht. Auf keiner der drei getestet: ein Bau
+nur mit den Paketen der Distribution.
 
 ## 2. Editor
 

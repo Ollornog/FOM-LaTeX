@@ -33,6 +33,9 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- Installation guide: package names checked against the package indexes (T-21). Debian needs
+  `fonts-texgyre-math` for the formula font; Fedora 43 ships TeX Live 2023 like Ubuntu 24.04, so the
+  table names Fedora 44; `latexmk` is listed on Fedora.
 - The caption of a formula is 32.7 bp below the text line before it, as Word sets the guide's
   example (LF p. 15), instead of 25.2 bp (T-17, ADR-9).
 - A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now
