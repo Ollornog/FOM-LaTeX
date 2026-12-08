@@ -22,6 +22,11 @@ All notable changes are listed here. The format follows
   ADR-13), sorted with the literature by court or title; no Rechtsprechungsverzeichnis then, the
   other sources stay in the Quellenverzeichnis. The separate lists stay the default (ADR-7).
 
+- `scripts/check-thesis.sh` reports a displayed formula outside the `formula` environment
+  (`equation`, `align`, `gather`, `multline`, `\[`, `$$` …), which has neither caption nor source
+  (LF 2.5, T-15); with `guide=itm` as information only, because ITM 5.8 shows numbered equations
+  without a caption. The example thesis sets its single equation in a `formula` block.
+
 ### Fixed
 
 - A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now

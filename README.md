@@ -186,7 +186,8 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
 subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),
-a figure, table or captioned formula without a source line, AI citations without an entry in the list of AI tools.
+a figure, table or captioned formula without a source line, a displayed formula outside the `formula`
+environment (no caption, no source), AI citations without an entry in the list of AI tools.
 
 ## Open points
 

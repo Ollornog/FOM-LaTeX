@@ -187,6 +187,35 @@ else
   bad "Ohne Quellenzeile \\source{…} bzw. \\sourcecite{…} (LF 2.3, 2.5): $floats_nosource"
 fi
 
+# 7a. Every displayed formula has a caption and a source (LF 2.5: formulas are
+#     numbered and sourced "wie bei den Abbildungen und Tabellen"; LF 1.2 (8)
+#     caption "Formel 1: …"; T-15): a display outside \begin{formula}, i.e.
+#     equation, align, gather, multline, flalign, alignat, eqnarray,
+#     displaymath (also starred), \[ or $$, is reported. \\[2pt] is a line
+#     break, not a display. guide=itm: information only, ITM 5.8 shows numbered
+#     equations without caption ("Gleichung 1") and lets intermediate steps go
+#     without a number.
+formulas_bare=$(awk '
+  FNR == 1 { depth = 0; dollars = 0 }
+  { line = $0; sub(/(^|[^\\])%.*/, "", line) }
+  { while (match(line, /\\begin\{formula\}|\\end\{formula\}|\\begin\{(equation|align|alignat|gather|multline|flalign|eqnarray|displaymath)\*?\}|\\\[|\$\$/)) {
+      tok = substr(line, RSTART, RLENGTH)
+      esc = RSTART > 1 && substr(line, RSTART - 1, 1) == "\\"
+      line = substr(line, RSTART + RLENGTH)
+      if (tok == "\\begin{formula}") depth++
+      else if (tok == "\\end{formula}") { if (depth > 0) depth-- }
+      else if (tok == "$$") { if (dollars++ % 2 == 0 && depth == 0) print FILENAME ":" FNR }
+      else if (!esc && depth == 0) print FILENAME ":" FNR
+    } }
+' "${text[@]}" | paste -sd' ' - || true)
+if [[ -z "$formulas_bare" ]]; then
+  ok "Jede abgesetzte Formel steht im Formelblock mit Beschriftung (formula)"
+elif [[ $guide == itm ]]; then
+  info "Abgesetzte Formel ohne Beschriftung und Quelle (ITM 5.8 erlaubt sie, LF 2.5 nicht; mit der Betreuung klären): $formulas_bare"
+else
+  bad "Abgesetzte Formel ohne Beschriftung und Quelle, \\begin{formula}{Titel} … \\source{…} \\end{formula} verwenden (LF 2.5): $formulas_bare"
+fi
+
 # 8. AI tools: used in the text means listed (LF 1.6, 2.9; ITM 6.2.4)
 ai_used=$(grep -cE '\\aicite(cf)?\{' <<<"$src" || true)
 ai_listed=$(grep -cE '^[[:space:]]*\\aitool\{' <<<"$src" || true)

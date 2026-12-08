@@ -37,7 +37,8 @@ scripts/check-thesis.sh thesis.tex    # rules of the guide; exit code 1 while a 
 - `scripts/check-thesis.sh` reads the last build. Report its ❌ lines to the student instead of
   working around them: scope, missing glyphs, unresolved references, sources without keyword,
   a heading directly followed by a subheading, a single subpoint, a figure, table or formula
-  without a source line, AI citations without an entry in the list of AI tools.
+  without a source line, a displayed formula outside the `formula` environment, AI citations
+  without an entry in the list of AI tools.
 - Nothing installed? Follow `docs/local-install.md` and ask before every installation step.
 
 ## Class options
@@ -97,8 +98,8 @@ clause), `\wordtarget{4000}` (scope for the check), `\wordsontitle` (word count 
   `\source{Eigene Darstellung}` or `\sourcecite[In Anlehnung an][S.~8]{key}`. Referred to in the
   text with `\ref`, never at the start of a section. With `guide=itm` the `\caption` of a figure
   goes below it.
-- Formulas: the `formula` environment with a caption and a source line; symbols in `symbols.tex`
-  with `\addsymbol`.
+- Formulas: the `formula` environment with a caption and a source line, also for a single
+  equation (no bare `equation`, `align` or `\[`); symbols in `symbols.tex` with `\addsymbol`.
 - `guide=itm`: algorithms in the `algorithm` environment, source code with `lstlisting`, glossary
   terms with `\addglossaryterm`.
 - Abbreviations: declare once in `abbreviations.tex` with `\DeclareAcronym{ID}{short = …, long = …}`,
