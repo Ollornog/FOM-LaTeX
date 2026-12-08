@@ -57,7 +57,13 @@
 % "o. J." for online sources without a date; "Ebd." with the option ibid.
 \DeclareDelimFormat{nameyeardelim}{\addcomma\space}
 \DeclareDelimFormat{nonameyeardelim}{\addcomma\space}
+% Court decisions in full (LF 2.7), laws by their abbreviation.
 \renewbibmacro*{cite}{%
+  \ifboolexpr{test {\ifentrytype{jurisdiction}} or test {\ifentrytype{legislation}}}
+    {\printtext[bibhyperref]{%
+       \ifentrytype{jurisdiction}{\usebibmacro{fom:jurisdiction}}{\usebibmacro{fom:law}}}}
+    {\usebibmacro{fom:cite}}}
+\newbibmacro*{fom:cite}{%
   \iffieldundef{shorthand}
     {\ifthenelse{\ifciteibid\AND\NOT\iffirstonpage}
        {\usebibmacro{cite:ibid}}

@@ -341,6 +341,18 @@
 % The citation style module: fom-cite-chicago.def (default), -harvard, -ieee.
 % It loads biblatex and defines \citecf, \citeq, \citesee and \sourcecite.
 \input{fom-cite-\fom@citestyle.def}
+% Laws are cited in the text, not in a footnote (LF 2.7): \citelaw[§~433
+% Abs.~2]{bgb} gives "§ 433 Abs. 2 BGB" (the abbreviation from shorttitle,
+% else the title) and lists the law in the Quellenverzeichnis. Same in
+% every citation style.
+\newbibmacro*{fom:law}{%
+  \iffieldundef{shorttitle}{\printfield[citetitle]{title}}{\printfield{shorttitle}}}
+\DeclareCiteCommand{\fom@citelaw}
+  {\usebibmacro{prenote}}
+  {\printtext[bibhyperref]{\usebibmacro{fom:law}}}
+  {\multicitedelim}
+  {\usebibmacro{postnote}}
+\NewDocumentCommand\citelaw{o m}{\IfValueTF{#1}{\fom@citelaw[#1][]{#2}}{\fom@citelaw{#2}}}
 
 % hyperref last: it patches commands of the packages above.
 \RequirePackage{hyperref}

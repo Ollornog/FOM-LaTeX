@@ -84,6 +84,30 @@ Im Text darauf verweisen: `Abbildung~\ref{fig:prozess} zeigt …`. Nie am Anfang
 \end{table}
 ```
 
+## Urteile, Gesetze und sonstige Quellen
+
+LF 2.7: Urteile kommen ins Rechtsprechungsverzeichnis, Gesetze, Normen, Interviews und Archivalien
+ins Quellenverzeichnis. Ein Gesetz wird im Text zitiert, nicht in der Fußnote.
+
+```latex
+Urteil.\citecf{bverfg_1979}            % Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, ...
+Das regelt \citelaw[§~16]{urhg}.       % § 16 UrhG
+Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
+```
+
+```bibtex
+@jurisdiction{bverfg_1979, institution = {BVerfG}, type = {Beschl.}, date = {1979-03-01},
+  number = {1 BvR 532/77}, journaltitle = {BVerfGE}, volume = {50}, pages = {290--381},
+  addendum = {DB 32 (1979), S.~593--605}}
+@legislation{urhg, title = {Gesetz über Urheberrechte ... -- Urheberrechtsgesetz},
+  shorttitle = {UrhG}, date = {1965-09-09}, journaltitle = {BGBl I}, pages = {1273}}
+@standard{din_16511, number = {DIN 16511}, title = {Korrekturzeichen},
+  shorttitle = {Korrekturzeichen}, howpublished = {Ausgabe 1966-01}, date = {1966}}
+```
+
+`keywords = {source}` verschiebt einen Eintrag ins Quellenverzeichnis, `keywords = {literature}`
+hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis.
+
 ## Formeln
 
 LF 2.5: vom Text abgesetzt, 1 cm eingerückt, nummeriert, beschriftet „Formel 1: …“ mit Quelle.

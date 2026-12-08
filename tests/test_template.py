@@ -23,7 +23,8 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 r = Report("Template — build, layout and citations")
 
 TEMPLATE_FILES = ["fom-latex.cls", "fom-cite-common.def", "fom-cite-chicago.def",
-                  "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-formulas.def", "thesis.tex",
+                  "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def",
+                  "thesis.tex",
                   "seminar.tex", "metadata.tex", "abbreviations.tex", "symbols.tex", "references.bib",
                   "latexmkrc"]
 TEMPLATE_DIRS = ["chapters", "seminar", "appendix", "assets", "scripts"]
@@ -153,7 +154,9 @@ with tempfile.TemporaryDirectory() as tmp:
             near(first[1] + ASCENT_BOX_12, TOP + 12.38, 1.0), f"{first[1]:.2f}")
     # line pitch: 1.5 lines of Times New Roman 12 pt in Word = 20.7 bp
     pg = find_page(thesis, "Platzhaltertext. Ein längeres wörtliches Zitat")
-    ys = sorted({round(w[1], 2) for w in words(thesis, pg) if 140 < w[1] < 180})
+    pgw = words(thesis, pg)
+    y0 = next((w[1] for w in pgw if w[4] == "längeres"), 0)  # first line of a two-line paragraph
+    ys = sorted({round(w[1], 2) for w in pgw if y0 - 1 < w[1] < y0 + 30})
     r.check("body line pitch 20.7 bp = 1.5 lines at 12 pt (LF 1.2 (2a), Word)",
             len(ys) >= 2 and near(ys[1] - ys[0], 20.7, 0.05), f"{ys[:3]}")
 
@@ -183,10 +186,10 @@ with tempfile.TemporaryDirectory() as tmp:
     toc = flat(page_text(thesis, 2) + page_text(thesis, 3))
     order = ["Abbildungsverzeichnis", "Tabellenverzeichnis", "Abkürzungsverzeichnis",
              "Formel- und Symbolverzeichnis", "1 Einleitung", "Anhang", "Literaturverzeichnis",
-             "KI-Hilfsmittelverzeichnis"]
+             "Rechtsprechungsverzeichnis", "Quellenverzeichnis", "KI-Hilfsmittelverzeichnis"]
     pos = [toc.find(s) for s in order]
     r.check("order: lists (formulas and symbols after abbreviations), text, appendix, bibliography, "
-            "AI tools list (LF 1.1)",
+            "court decisions, other sources, AI tools list (LF 1.1)",
             all(p >= 0 for p in pos) and pos == sorted(pos), f"{list(zip(order, pos))}")
     r.check("contents list the appendix parts 'Anhang I: …' (LF 2.8)",
             "Anhang I: Fragebogen" in toc and "Anhang II: Interviewleitfaden" in toc)
@@ -215,6 +218,42 @@ with tempfile.TemporaryDirectory() as tmp:
             "Quelle: In Anlehnung an Probe, C., Prozessmodelle, 2018, S. 105" in allt)
     r.check("AI tool in a footnote 'ChatGPT, Version 3.5, Zugriff am 01.11.2023.' (LF 1.6)",
             "ChatGPT, Version 3.5, Zugriff am 01.11.2023." in allt)
+    # Court decisions, laws and other sources (LF 2.7)
+    r.check("court decision in the footnote 'Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, "
+            "290–381 = DB 32 (1979), S. 593–605.' (LF 2.7)",
+            "Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290–381 = DB 32 (1979), S. 593–605."
+            in allt)
+    r.check("law cited in the text, not in a footnote: 'regelt § 16 UrhG.' (LF 2.7)",
+            "Das Vervielfältigungsrecht regelt § 16 UrhG. Normen" in allt and "Vgl. UrhG" not in allt)
+    r.check("standard in the footnote 'Vgl. DIN 16511, Korrekturzeichen, 1966.' (LF 2.7)",
+            "Vgl. DIN 16511, Korrekturzeichen, 1966." in allt)
+    r.check("interview 'Vgl. Zünd, A., Konzern, 2012, im Anhang Nr. 2, S. 67.' (LF 2.6)",
+            "Vgl. Zünd, A., Konzern, 2012, im Anhang Nr. 2, S. 67." in allt)
+    p_jur = find_page(thesis, "Rechtsprechungsverzeichnis BVerfG", p_intro)
+    jur = flat(page_text(thesis, p_jur)) if p_jur else ""
+    r.check("register of court decisions, entry without full stop (LF 2.7)",
+            "Rechtsprechungsverzeichnis BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290–381 = DB 32 "
+            "(1979), S. 593–605 " in jur + " ", jur[:200])
+    p_src = find_page(thesis, "Quellenverzeichnis DIN", p_intro)
+    srcs = flat(page_text(thesis, p_src)) if p_src else ""
+    expected_sources = [
+        "DIN 16511 (Korrekturzeichen, 1966): Korrekturzeichen, Ausgabe 1966-01",
+        "Gesetz über Urheberrechte und verwandte Schutzrechte – Urheberrechtsgesetz (UrhG) vom 09.09.1965 "
+        "(BGBl I, 1273) zuletzt geändert durch Gesetz vom 22.12.2011 (BGBl I, S. 3044)",
+        "Zentralarchiv Köln (Bergbau, 1700): Bergbausachen, Grossheim, Nr. 20, 1700–1750",
+        "Zünd, André (Konzern, 2012): Konzerne heute, Interview vom 03. März 2012 in Zürich [Manuskript, 55 S.]"]
+    r.check("Quellenverzeichnis: standard, law, archive, interview in the wording of LF 2.7, alphabetical, "
+            "without full stop, place or year at the end",
+            srcs.strip().endswith("Quellenverzeichnis " + " ".join(expected_sources)), srcs[:500])
+    jfonts = subprocess.run(["pdffonts", "-f", str(p_jur), "-l", str(p_jur), str(thesis)],
+                            capture_output=True, text=True).stdout if p_jur else ""
+    r.check("court and law names in italics, like authors (LF 2.7 examples)",
+            re.search(r"(TimesNewRomanPS-ItalicMT|Tinos-Italic)", jfonts) is not None)
+    litpages = flat(" ".join(page_text(thesis, p) for p in range(p_lit, p_jur))) if p_jur else ""
+    r.check("court decisions and other sources are not in the bibliography (LF 2.6, 2.7)",
+            bool(litpages) and not any(s in litpages for s in ("BVerfG", "Korrekturzeichen", "Zünd", "UrhG")),
+            litpages[-200:])
+
     lit = flat(page_text(thesis, p_lit) + page_text(thesis, p_lit + 1))
     r.check("book: 'Theisen, Manuel René (Wissenschaftliches Arbeiten, 2021): …, 18. Aufl., München: "
             "Vahlen, 2021' without full stop (LF 2.6)",
@@ -361,6 +400,13 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("harvard: bibliography without keyword 'Theisen, Manuel René (2021): …' (LF 2.6, footnote 55)",
             "Theisen, Manuel René (2021): Wissenschaftliches Arbeiten" in ht)
     r.check("harvard: AI tool in brackets (LF 1.6)", "(ChatGPT, Version 3.5, Zugriff am 01.11.2023)" in ht)
+    r.check("harvard: court decision '(vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77)' (LF 2.7)",
+            "(vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77)" in ht)
+    r.check("harvard: interview '(vgl. Zünd, 2012, im Anhang Nr. 2, S. 67)' (LF 2.6)",
+            "(vgl. Zünd, 2012, im Anhang Nr. 2, S. 67)" in ht)
+    r.check("harvard: separate lists, 'Zünd, André (2012): Konzerne heute, …' in the Quellenverzeichnis (LF 2.7)",
+            re.search(r"Rechtsprechungsverzeichnis BVerfG, Beschl\. v\. 01\.03\.1979.*Quellenverzeichnis DIN 16511 "
+                      r"\(1966\): Korrekturzeichen.*Zünd, André \(2012\): Konzerne heute, Interview", ht) is not None)
 
     ie = variant(work, "ieee", **{"citestyle=chicago": "citestyle=ieee"})
     res = build(ie, "thesis.tex")
@@ -368,6 +414,15 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("ieee builds", res.returncode == 0, res.stdout[-300:])
     r.check("ieee: numbered citation with page '[2, S. 187]' (ITM 6.2)", "[2, S. 187]" in it)
     r.check("ieee: numbered bibliography '[1] A. Beispiel' (ITM 6.2)", "[1] A. Beispiel" in it)
+    ietoc = flat(page_text(ie / "thesis.pdf", 2) + page_text(ie / "thesis.pdf", 3))
+    r.check("ieee: court decision and law in the one numbered list, no separate registers (ADR in README)",
+            re.search(r"\[\d+\] BVerfG, Beschl\. v\. 01\.03\.1979, 1 BvR 532/77, BVerfGE 50, 290–381", it) is not None
+            and re.search(r"\[\d+\] Gesetz über Urheberrechte", it) is not None
+            and "Rechtsprechungsverzeichnis" not in ietoc and "Quellenverzeichnis" not in ietoc
+            and "regelt § 16 UrhG." in it, ietoc[:300])
+    ielog = (ie / "thesis.log").read_text(encoding="utf-8", errors="replace")
+    r.check("ieee: no warnings (drivers for court decisions and laws)", not warnings_of(ielog),
+            " | ".join(warnings_of(ielog)[:3]))
 
     im = variant(work, "itm", **{"citestyle=chicago": "citestyle=chicago, guide=itm",
                                  "% \\confidential": "\\confidential",
@@ -383,6 +438,10 @@ with tempfile.TemporaryDirectory() as tmp:
     itoc = flat(page_text(ipdf, 3))
     r.check("itm: clause and declaration not in the contents (ITM 7.2)",
             "Sperrvermerk" not in itoc and "Eigenständigkeitserklärung" not in itoc)
+    r.check("itm: one list of sources (ITM 6.3), court decisions in it",
+            "Rechtsprechungsverzeichnis" not in itoc and "Quellenverzeichnis" not in itoc
+            and "BVerfG, Beschl. v. 01.03.1979" in flat(subprocess.run(["pdftotext", str(ipdf), "-"],
+                                                                     capture_output=True, text=True).stdout))
     order = ["Literaturverzeichnis", "KI-Verzeichnis", "Anhang"]
     pos = [itoc.find(s + " ") for s in order]
     r.check("itm: bibliography, AI list, appendix (ITM 2.1)", all(p >= 0 for p in pos) and pos == sorted(pos),
@@ -408,6 +467,22 @@ with tempfile.TemporaryDirectory() as tmp:
             res.returncode == 0 and p_conf > find_page(gpdf, "Abkürzungsverzeichnis ERP")
             and re.fullmatch(r"[IVX]+", " ".join(w[4] for w in header(gpdf, p_conf))) is not None
             and "Sperrvermerk" in flat(page_text(gpdf, 2)))
+
+    kw = variant(work, "keywords")
+    bib = (kw / "references.bib").read_text(encoding="utf-8")
+    bib = bib.replace("  shorttitle   = {Bergbau},", "  shorttitle   = {Bergbau},\n  keywords     = {literature},")
+    bib = bib.replace("  shorttitle = {Geschäftsprozesse},", "  shorttitle = {Geschäftsprozesse},\n  keywords = {source},")
+    (kw / "references.bib").write_text(bib, encoding="utf-8")
+    res = build(kw, "thesis.tex")
+    kpdf = kw / "thesis.pdf"
+    kq = find_page(kpdf, "Quellenverzeichnis Beispiel, Anna") if res.returncode == 0 else 0
+    kl = find_page(kpdf, "Literaturverzeichnis Autor") if res.returncode == 0 else 0
+    kqt = flat(page_text(kpdf, kq)) if kq else ""
+    klt = flat(" ".join(page_text(kpdf, p) for p in range(kl, kq))) if kl and kq else ""
+    r.check("keywords = {literature} keeps a source in the bibliography, {source} moves literature to the "
+            "Quellenverzeichnis", res.returncode == 0 and "Zentralarchiv Köln (Bergbau" in klt
+            and "Zentralarchiv" not in kqt and "Beispiel, Anna" in kqt and "Beispiel, Anna" not in klt,
+            f"{kqt[:200]} || {klt[:200]}")
 
     nl = variant(work, "nologo", **{"% \\logo{}": "\\logo{}"})
     res = build(nl, "thesis.tex")

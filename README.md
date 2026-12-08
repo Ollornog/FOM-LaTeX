@@ -68,10 +68,18 @@ The commands are the same in every style:
 | `\citecfs[S.~1]{a}[S.~2]{b}` | ¹ Vgl. A, …; B, …. | (vgl. A, …; B, …) | vgl. [1, S. 1], [2, S. 2] |
 | `\sourcecite[In Anlehnung an][S.~8]{key}` | Quelle: In Anlehnung an Mayer, D., …, S. 8 | … | … |
 | `\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}` | footnote | in brackets | in brackets |
+| `\citecf{bverfg_1979}` (court decision) | ¹ Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290–381. | (vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77) | [vgl. 1] |
+| `\citelaw[§~16]{urhg}` (law, in the text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 In the Chicago style the citation follows the full stop (`Text.\citecf{key}`), in Harvard and
 IEEE it precedes it (`Text \citecf{key}.`). Page numbers: `S.~45\psq` gives "S. 45 f.",
 `S.~45\psqq` "S. 45 ff.". More in the [cheat sheet](CHEATSHEET.md).
+
+**Court decisions, laws and other sources (LF 2.7):** entries of the type `@jurisdiction` go to a
+Rechtsprechungsverzeichnis, laws (`@legislation`), standards (`@standard`), patents, interviews,
+archives and company documents (`@misc`) to a Quellenverzeichnis, both after the bibliography.
+`keywords = {source}` or `keywords = {literature}` moves an entry. IEEE and `guide=itm` keep one
+list ([ADR-7](backlog/ADR-7-legal-and-other-sources.md)). Examples in `references.bib`.
 
 **Keyword ("Stichwort"):** the Chicago style of FOM names a keyword of one or two words for every
 source. The template takes it from the field `shorttitle`, in Zotero the field **Kurztitel**
@@ -93,10 +101,11 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Headings 12 pt bold, numbered "1", "1.1", number hanging 1.5 cm, 12 pt before, 6 pt after | LF 1.2 (2b), (8), Word | class |
 | Footnotes 10 pt, single, separated by a rule, left-aligned, numbered through | LF 1.2 (2c), (6), (7) | class |
 | Page number top centre; title page I without number, front matter Roman, text Arabic from 1 | LF 1.2 (10), Word | class |
-| Order: title page, contents, lists of figures, tables, abbreviations, (formulas and symbols), (confidentiality), text, appendix, bibliography, AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Order: title page, contents, lists of figures, tables, abbreviations, (formulas and symbols), (confidentiality), text, appendix, bibliography, (court decisions), (other sources), AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Captions bold above figures and tables, "Abbildung 1: …", source line below | LF 2.3, Word | `\source`, `\sourcecite` |
 | Formulas set off by a double line, indented 1 cm, numbered "(1)", "(1a)", caption "Formel 1: …" with source; list of formulas and symbols | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
 | Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately | LF 2.6 | `fom-cite-*.def` |
+| Court decisions in a Rechtsprechungsverzeichnis, laws, standards, interviews, archives in a Quellenverzeichnis; laws cited in the text | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Appendix parts "Anhang I: …" | LF 2.8 | `\addappendix` |
 | List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Declaration of authorship (optional, confirmed in the Online-Campus) | LF 2.10, Anhang 8 | `\makedeclaration` |

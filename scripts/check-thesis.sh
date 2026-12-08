@@ -87,11 +87,14 @@ fi
 
 # 4. Keyword of every source (LF 2.6, footnote 54: one keyword of one or two
 #    words per source; Chicago style only, Harvard and IEEE do without).
+#    Court decisions are cited by court, date and file number (LF 2.7).
 if [[ $style == chicago && -f "$BUILD/$NAME.bbl" ]]; then
   report=$(awk '
-    /^[[:space:]]*\\entry\{/ { key = $0; sub(/^[[:space:]]*\\entry\{/, "", key); sub(/\}.*/, "", key); kw = "" }
+    /^[[:space:]]*\\entry\{/ { key = $0; sub(/^[[:space:]]*\\entry\{/, "", key); type = key
+      sub(/\}.*/, "", key); sub(/^[^}]*\}\{/, "", type); sub(/\}.*/, "", type); kw = "" }
     /\\field\{shorttitle\}/ { kw = $0; sub(/.*\\field\{shorttitle\}\{/, "", kw); sub(/\}[[:space:]]*$/, "", kw) }
     /^[[:space:]]*\\endentry/ {
+      if (type == "jurisdiction") next
       if (kw == "") print "missing " key
       else if (split(kw, w, /[[:space:]]+/) > 2) print "long " key " (" kw ")"
     }' "$BUILD/$NAME.bbl")

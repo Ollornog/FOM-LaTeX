@@ -1,0 +1,73 @@
+% fom-cite-legal.def
+% Court decisions and laws (LF 2.7) in every citation style: bibliography
+% drivers for the biblatex types jurisdiction and legislation, the sorting of
+% the register of court decisions. Loaded by fom-cite-common.def (chicago,
+% harvard) and fom-cite-ieee.def after biblatex.
+
+% Court decisions (LF 2.7, biblatex type jurisdiction; Zotero "Case" exported
+% by Better BibTeX): court (institution), kind (type), date, file number
+% (number), reporter (journaltitle, volume, pages), a parallel reporter after
+% "=" (addendum):
+%   BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290-381
+%   = DB 32 (1979), S. 593-605
+\DeclareListFormat{fom:court}{%
+  \mkbibemph{#1}\ifnumless{\value{listcount}}{\value{liststop}}{\addcomma\space}{}}
+\DeclareFieldFormat[jurisdiction,legislation]{pages}{#1}
+\DeclareFieldFormat[jurisdiction,legislation]{number}{#1}
+\DeclareFieldFormat[jurisdiction]{type}{#1}
+\DeclareFieldFormat[jurisdiction]{volume}{#1}
+\DeclareFieldFormat[jurisdiction,legislation]{addendum}{#1}
+\newbibmacro*{fom:germandate}{%
+  \iffieldundef{day}
+    {\printfield{year}}
+    {\printtext{\mkdayzeros{\thefield{day}}.\mkmonthzeros{\thefield{month}}.\thefield{year}}}}
+\newbibmacro*{fom:jurisdiction:short}{%
+  \printlist[fom:court]{institution}%
+  \setunit{\addcomma\space}%
+  \printfield{type}%
+  \setunit{\addspace v\adddot\addspace}%
+  \usebibmacro{fom:germandate}%
+  \setunit{\addcomma\space}%
+  \printfield{number}}
+\newbibmacro*{fom:jurisdiction}{%
+  \usebibmacro{fom:jurisdiction:short}%
+  \setunit{\addcomma\space}%
+  \printfield{journaltitle}%
+  \setunit{\addspace}%
+  \printfield{volume}%
+  \setunit{\addcomma\space}%
+  \printfield{pages}%
+  \setunit{\addspace=\addspace}%
+  \printfield{addendum}}
+\DeclareBibliographyDriver{jurisdiction}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{fom:jurisdiction}%
+  \usebibmacro{finentry}}
+% Laws (LF 2.7, type legislation; Zotero "Statute"): title with the
+% abbreviation (shorttitle), date, gazette (journaltitle, pages), amendments
+% (addendum):
+%   Gesetz über ... - Urheberrechtsgesetz (UrhG) vom 09.09.1965 (BGBl I,
+%   1273) zuletzt geändert durch ...
+\newbibmacro*{fom:legislation}{%
+  \printtext{\mkbibemph{\printfield{title}%
+    \iffieldundef{shorttitle}{}{\addspace\printtext[parens]{\printfield{shorttitle}}}}}%
+  \iffieldundef{year}{}{\setunit{\addspace vom\addspace}\usebibmacro{fom:germandate}}%
+  \iffieldundef{journaltitle}
+    {}
+    {\setunit{\addspace}%
+     \printtext[parens]{\printfield{journaltitle}\setunit{\addcomma\space}\printfield{pages}}}%
+  \setunit{\addspace}%
+  \printfield{addendum}}
+\DeclareBibliographyDriver{legislation}{%
+  \usebibmacro{bibindex}%
+  \usebibmacro{begentry}%
+  \usebibmacro{fom:legislation}%
+  \usebibmacro{finentry}}
+% The register of court decisions by court and date (LF 2.7).
+\DeclareSortingTemplate{fomcourt}{
+  \sort{\field{institution}}
+  \sort{\field{year}}
+  \sort{\field{month}}
+  \sort{\field{day}}
+}

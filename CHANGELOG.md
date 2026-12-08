@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `@misc` entries are listed in the Quellenverzeichnis, no longer in the bibliography
+  (`keywords = {literature}` keeps them there).
+
 ### Added
 
 - Formulas (LF 2.5, ADR-6): environment `formula` with the caption "Formel 1: …" above and a source
@@ -15,6 +20,11 @@ All notable changes are listed here. The format follows
   and the symbols declared with `\addsymbol` in the new file `symbols.tex`.
 - `scripts/check-thesis.sh` also reports a captioned formula without a source line and a formula
   at the start of a section.
+- Court decisions and other sources (LF 2.7, ADR-7): Rechtsprechungsverzeichnis (`@jurisdiction`,
+  sorted by court and date) and Quellenverzeichnis (laws, standards, patents, interviews, archives,
+  `@misc`) after the bibliography; `\citelaw[§~16]{urhg}` cites a law in the text. Chicago cites a
+  court decision in full in the footnote, Harvard by court, date and file number. IEEE and
+  `guide=itm` keep one list. New module `fom-cite-legal.def`.
 - `nightly-repeat` workflow: the full suite twice a night on main (only after new commits), a flaky
   test turns it red; `ci.yml` can be called by it (`workflow_call`).
 
