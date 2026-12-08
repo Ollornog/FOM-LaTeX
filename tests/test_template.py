@@ -756,16 +756,21 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # Zotero export (T-13): a court decision, a law and an interview in the form Better BibTeX writes them
     # (tests/fixtures/bbt-export.bib names the source); every field LF 2.7 asks for is printed.
+    # A book with a URL (T-24: literature prints none) and the court decision with other pages (T-23).
     bbt_dirs = {}
-    for n in ("chicago", "harvard"):
+    for n in ("chicago", "harvard", "chicago-short"):
         d = variant(work, f"bbt-{n}", **{"citestyle=chicago": f"citestyle={n}"})
         with (d / "references.bib").open("a", encoding="utf-8") as f:
             f.write("\n" + (FIXTURES / "bbt-export.bib").read_text(encoding="utf-8"))
+            f.write("\n@book{buch_url,\n  author = {Netz, Nora},\n  title = {Ein Buch mit Adresse},\n"
+                    "  shorttitle = {Adresse},\n  location = {Essen},\n  publisher = {Beispielverlag},\n"
+                    "  date = {2024},\n  url = {https://example.org/buch-mit-adresse},\n  urldate = {2026-05-11},\n}\n")
         with (d / "chapters" / "02-grundlagen.tex").open("a", encoding="utf-8") as f:
             f.write("\n\\section{Zotero}\nUrteil.\\citecf[S.~43]{bverfg_1983} Das regelt \\citelaw[§~26 Abs.~1]{bdsg_2017}. "
-                    "Interview.\\citecf{experte_2026}\n")
+                    "Interview.\\citecf{experte_2026} Erneut.\\citecf[p.~45\\psq]{bverfg_1983} "
+                    "Ohne Seite.\\citecf{bverfg_1983} Buch.\\citecf[S.~3]{buch_url}\n")
         bbt_dirs[n] = d
-    with ThreadPoolExecutor(max_workers=2) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         bbt_res = dict(zip(bbt_dirs, pool.map(lambda d: build(d, "thesis.tex"), bbt_dirs.values())))
     bbt_text = {n: pdf_flat(d / "thesis.pdf") if bbt_res[n].returncode == 0 else "" for n, d in bbt_dirs.items()}
     bbt_log = {n: (d / "thesis.log").read_text(encoding="utf-8", errors="replace") if bbt_res[n].returncode == 0
@@ -780,8 +785,14 @@ with tempfile.TemporaryDirectory() as tmp:
            "23.06.2021 (BGBl. I, S. 1858)")
     interview = ("Experte, Erik (Digitalisierung, 2026): Digitalisierung im Mittelstand, Interview vom 04. Mai 2026 in "
                  "Essen [Transkript im Anhang]")
-    for want, why in ((f"Vgl. {court}, S. 43.", "Case: court, Extra type, date, docket number, reporter, volume, "
-                                                "first page, Extra addendum in the footnote"),
+    pinned = "Vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, BVerfGE 65, 1 (43) = NJW 1984, 419."
+    for want, why in ((pinned, "Case: court, Extra type, date, docket number, reporter, volume, first page, the page "
+                               "in brackets (T-23), Extra addendum in the footnote"),
+                      ("Vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, BVerfGE 65, 1 (45 f.) = NJW 1984, 419.",
+                       "Case: 'p.' dropped, 'f.' kept (T-23)"),
+                      (f"Vgl. {court}.", "Case without a page: the pages of the decision"),
+                      ("<https://example.org/interview2026> [Zugriff 2026-05-10]", "Interview: URL and access date "
+                       "of a source that is only online (T-24)"),
                       ("Das regelt § 26 Abs. 1 BDSG.", "Statute: \\citelaw prints the short title"),
                       ("Vgl. Experte, E., Digitalisierung, 2026.", "Interview: interviewee, short title, year"),
                       (f"{court} ", "Case in the Rechtsprechungsverzeichnis"),
@@ -790,10 +801,17 @@ with tempfile.TemporaryDirectory() as tmp:
                       (interview, "Interview: Extra howpublished in the Quellenverzeichnis")):
         r.check(f"Better BibTeX export, chicago: '{want.strip()}' ({why}, LF 2.6, 2.7)", want in bt + " ",
                 " | ".join(re.findall(r".{30}(?:1983|BDSG|Experte).{60}", bt)[:4]))
+    r.check("Better BibTeX export: a book prints no URL (LF 2.6, T-24)",
+            all(bbt_text[n] and "Netz, Nora" in bbt_text[n] and "buch-mit-adresse" not in bbt_text[n]
+                for n in bbt_dirs), " | ".join(re.findall(r"Netz, Nora.{80}", bt)))
+    r.check("Better BibTeX export, chicago-short: the page of a court decision in brackets (T-23)",
+            pinned in bbt_text["chicago-short"] and "Vgl. Experte, 2026." in bbt_text["chicago-short"],
+            " | ".join(re.findall(r".{30}(?:1983|Experte).{60}", bbt_text["chicago-short"])[:4]))
     r.check("Better BibTeX export, harvard: '(vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, S. 43)', '§ 26 Abs. 1 "
             "BDSG', '(vgl. Experte, 2026)', the law and the interview in the Quellenverzeichnis",
             all(s in bh for s in ("(vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, S. 43)", "§ 26 Abs. 1 BDSG",
-                                  "(vgl. Experte, 2026)", law,
+                                  "(vgl. Experte, 2026)", law, "(vgl. Netz, 2024, S. 3)",
+                                  "(vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, p. 45 f.)",
                                   "Experte, Erik (2026): Digitalisierung im Mittelstand, Interview vom 04. Mai 2026")),
             " | ".join(re.findall(r".{30}(?:1983|BDSG|Experte).{60}", bh)[:4]))
 

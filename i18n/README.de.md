@@ -127,6 +127,7 @@ Die Befehle sind in jeder Zitierweise gleich:
 | `\sourcecite[In Anlehnung an][S.~8]{key}` | Quelle: In Anlehnung an Mayer, D., …, S. 8 | … | … |
 | `\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}` | Fußnote | in Klammern | in Klammern |
 | `\citecf{bverfg_1979}` (Urteil) | ¹ Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290–381. | (vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77) | [vgl. 1] |
+| `\citecf[S.~300]{bverfg_1979}` (Urteil, Seite) | ¹ Vgl. BVerfG, …, BVerfGE 50, 290 (300) = DB 32 (1979), S. 593–605. | (vgl. BVerfG, …, S. 300) | [vgl. 1, S. 300] |
 | `\citelaw[§~16]{urhg}` (Gesetz, im Text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 Bei Chicago steht der Beleg nach dem Satzpunkt (`Text.\citecf{key}`), bei Harvard und IEEE davor

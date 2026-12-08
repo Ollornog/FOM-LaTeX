@@ -108,6 +108,7 @@ ins Quellenverzeichnis. Ein Gesetz wird im Text zitiert, nicht in der Fußnote.
 
 ```latex
 Urteil.\citecf{bverfg_1979}            % Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, ...
+Urteil.\citecf[S.~300]{bverfg_1979}    % ..., BVerfGE 50, 290 (300) = ... (page in brackets, T-23)
 Das regelt \citelaw[§~16]{urhg}.       % § 16 UrhG
 Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
 ```

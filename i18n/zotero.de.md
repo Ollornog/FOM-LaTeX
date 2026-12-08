@@ -43,7 +43,7 @@ hochladen (bezahlte Overleaf-Tarife können Zotero direkt verbinden).
 | Datum | `date` | ohne Datum „o. J.“ |
 | Ort | `location` | ohne Ort „o. O.“ |
 | Auflage | `edition` | „3. Aufl.“ (erst ab der zweiten Auflage) |
-| Zugriff | `urldate` | Internetquellen: „[Zugriff 2021-03-17]“; mit `onlinestyle=url` „Zugriff am 17.03.2021“ |
+| URL, Zugriff | `url`, `urldate` | Internetquellen: „<https://…> [Zugriff 2021-03-17]“; mit `onlinestyle=url` „https://…, Zugriff am 17.03.2021“. Interviews, Archivalien, Videos und andere Quellen ohne Verlag behalten sie ebenfalls; Bücher und Aufsätze zeigen keine URL (LF 2.6) |
 
 - Bücher: Eintragsart **Buch**; Beiträge in Sammelwerken: **Buchteil** mit den Herausgebenden und
   dem Titel des Sammelwerks. Das Sammelwerk steht als eigener Eintrag im Verzeichnis (LF 2.6).
@@ -69,7 +69,7 @@ den Eintrag.
 | Gericht | `institution` | „BVerfG“ |
 | Entscheidungsdatum | `date` | „15.12.1983“ |
 | Aktenzeichen | `number` | „1 BvR 209/83“ |
-| Entscheidungssammlung, Band, Erste Seite | `journaltitle`, `volume`, `pages` | „BVerfGE 65, 1–71“ |
+| Entscheidungssammlung, Band, Erste Seite | `journaltitle`, `volume`, `pages` | „BVerfGE 65, 1–71“; in der Fußnote mit Seite „BVerfGE 65, 1 (43)“ (T-23) |
 | Extra `tex.type: Urt.` | `type` | „Urt.“ oder „Beschl.“ |
 | Extra `tex.addendum: NJW 1984, 419` | `addendum` | „= NJW 1984, 419“ (Parallelfundstelle) |
 | Titel, Kurztitel | `title`, `shorttitle` | nicht gedruckt: LF 2.7 nennt eine Entscheidung nach Gericht, Datum und Aktenzeichen |
@@ -85,6 +85,7 @@ den Eintrag.
 | Extra `tex.howpublished: Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]` | `howpublished` | die Beschreibung (LF 2.6) |
 | Interviewer | ebenfalls `author` | nur „Interview mit“ als Beitragende eintragen; den Interviewer bei Bedarf in der Beschreibung nennen |
 | Medium | nicht exportiert | in die Beschreibung schreiben |
+| URL, Zugriff | `url`, `urldate` | ein Interview, das nur online vorliegt: „…, <https://…> [Zugriff 2026-05-10]“ nach der Beschreibung (T-24) |
 
 Beispiel für das Feld Extra einer Gerichtsentscheidung:
 
