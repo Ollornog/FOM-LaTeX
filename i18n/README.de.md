@@ -71,10 +71,19 @@ Die Befehle sind in jeder Zitierweise gleich:
 | `\citecfs[S.~1]{a}[S.~2]{b}` | ¹ Vgl. A, …; B, …. | (vgl. A, …; B, …) | vgl. [1, S. 1], [2, S. 2] |
 | `\sourcecite[In Anlehnung an][S.~8]{key}` | Quelle: In Anlehnung an Mayer, D., …, S. 8 | … | … |
 | `\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}` | Fußnote | in Klammern | in Klammern |
+| `\citecf{bverfg_1979}` (Urteil) | ¹ Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, BVerfGE 50, 290–381. | (vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77) | [vgl. 1] |
+| `\citelaw[§~16]{urhg}` (Gesetz, im Text) | § 16 UrhG | § 16 UrhG | § 16 UrhG |
 
 Bei Chicago steht der Beleg nach dem Satzpunkt (`Text.\citecf{key}`), bei Harvard und IEEE davor
 (`Text \citecf{key}.`). Seitenangaben: `S.~45\psq` ergibt „S. 45 f.“, `S.~45\psqq` „S. 45 ff.“.
 Mehr im [Spickzettel](CHEATSHEET.de.md).
+
+**Urteile, Gesetze und sonstige Quellen (LF 2.7):** Einträge vom Typ `@jurisdiction` kommen in
+ein Rechtsprechungsverzeichnis, Gesetze (`@legislation`), Normen (`@standard`), Patente,
+Interviews, Archivalien und Unternehmensunterlagen (`@misc`) in ein Quellenverzeichnis, beide nach
+dem Literaturverzeichnis. `keywords = {source}` oder `keywords = {literature}` verschiebt einen
+Eintrag. IEEE und `guide=itm` behalten ein Verzeichnis
+([ADR-7](../backlog/ADR-7-legal-and-other-sources.md)). Beispiele in `references.bib`.
 
 **Stichwort:** Die Chicago-Zitierweise der FOM nennt je Quelle ein Stichwort aus ein bis zwei
 Wörtern. Die Vorlage nimmt es aus dem Feld `shorttitle`, in Zotero das Feld **Kurztitel**. Fehlt
@@ -96,10 +105,11 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Überschriften 12 pt fett, nummeriert „1“, „1.1“, Nummer hängend 1,5 cm, 12 pt davor, 6 pt danach | LF 1.2 (2b), (8), Word | Klasse |
 | Fußnoten 10 pt, einzeilig, durch Strich getrennt, linksbündig, fortlaufend nummeriert | LF 1.2 (2c), (6), (7) | Klasse |
 | Seitenzahl oben mittig; Titelblatt I ohne Zahl, Vorspann römisch, Text arabisch ab 1 | LF 1.2 (10), Word | Klasse |
-| Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Formel- und Symbolverzeichnis), (Sperrvermerk), Text, Anhang, Literaturverzeichnis, KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Formel- und Symbolverzeichnis), (Sperrvermerk), Text, Anhang, Literaturverzeichnis, (Rechtsprechungsverzeichnis), (Quellenverzeichnis), KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Beschriftung fett über Abbildungen und Tabellen, „Abbildung 1: …“, Quellenzeile darunter | LF 2.3, Word | `\source`, `\sourcecite` |
 | Formeln mit doppeltem Zeilenabstand abgesetzt, 1 cm eingerückt, nummeriert „(1)“, „(1a)“, Beschriftung „Formel 1: …“ mit Quelle; Formel- und Symbolverzeichnis | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
 | Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert | LF 2.6 | `fom-cite-*.def` |
+| Urteile im Rechtsprechungsverzeichnis, Gesetze, Normen, Interviews, Archivalien im Quellenverzeichnis; Gesetze im Text zitiert | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Anhangteile „Anhang I: …“ | LF 2.8 | `\addappendix` |
 | KI-Hilfsmittelverzeichnis, KI-Belege | LF 1.6, 2.9 | `\aitool`, `\aicite` |
 | Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |

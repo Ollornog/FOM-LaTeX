@@ -37,7 +37,14 @@
 
 % In the text: "(vgl. Mayer, 2019, S. 438)", family names only.
 \DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+% Court decisions by court, date and file number (the register has the
+% reporter), laws by their abbreviation (LF 2.7).
 \renewbibmacro*{cite}{%
+  \ifboolexpr{test {\ifentrytype{jurisdiction}} or test {\ifentrytype{legislation}}}
+    {\printtext[bibhyperref]{%
+       \ifentrytype{jurisdiction}{\usebibmacro{fom:jurisdiction:short}}{\usebibmacro{fom:law}}}}
+    {\usebibmacro{fom:cite}}}
+\newbibmacro*{fom:cite}{%
   \iffieldundef{shorthand}
     {\printtext[bibhyperref]{%
        \ifnameundef{labelname}

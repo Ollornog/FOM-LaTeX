@@ -115,14 +115,30 @@
       \step[fieldsource=usera, final]
       \step[fieldset=shorttitle, origfieldval]
     }
+    % a standard is named by its number, "DIN 16511 (Korrekturzeichen, 1966)" (LF 2.7)
+    \map[overwrite=false]{
+      \pertype{standard}
+      \step[fieldsource=number, final]
+      \step[fieldset=author, origfieldval]
+      \step[fieldsource=author, match=\regexp{\A(.+)\Z}, replace=\regexp{\{$1\}}]
+    }
+    % court decisions and laws have no author (LF 2.7)
     \map{
+      \pernottype{jurisdiction}
+      \pernottype{legislation}
       \step[notfield=translator, final]
       \step[notfield=editor, final]
       \step[fieldset=author, fieldvalue={{o\noexpand\adddot\addspace V\noexpand\adddot}}]
     }
+    % no "o. O." for sources that have no place (LF 2.7 examples)
     \map{
       \pernottype{online}
       \pernottype{article}
+      \pernottype{jurisdiction}
+      \pernottype{legislation}
+      \pernottype{standard}
+      \pernottype{misc}
+      \pernottype{patent}
       \step[notfield=crossref, final]
       \step[fieldset=location, fieldvalue={o\noexpand\adddot\addspace O\noexpand\adddot}]
     }
@@ -144,26 +160,75 @@
     {\printfield[citetitle]{title}}
     {\printfield{shorttitle}}}
 
-% Internet sources at the end, under their own heading that is not in the
-% contents (LF 2.6 and footnote 45); with guide=itm one list (ITM 6.3).
+\input{fom-cite-legal.def}
+
+% Other sources (misc: interviews, archives, company documents; standard):
+% "Zünd, André (Konzern, 2012): Konzerne heute, Interview vom 03. März 2012
+% in Zürich [Manuskript, 55 S.]" - without place and year at the end.
+\xpatchbibdriver{misc}
+  {\usebibmacro{organization+location+date}}
+  {}
+  {}{\ClassError{fom-latex}{Cannot patch the biblatex driver misc}{fom-cite-common.def}}
+\DeclareFieldFormat[standard]{number}{}
+% Types without a driver of their own are printed like misc (without the
+% "No driver" warning of the fallback).
+\@for\fom@tmp:=standard,legal,letter,audio,video,music,movie,performance,image,dataset\do{%
+  \ifcsundef{blx@bbx@\fom@tmp}{\DeclareBibliographyAlias{\fom@tmp}{misc}}{}}
+
+% ------------------------------------------------------------- the lists --
+% LF 1.1, 2.6, 2.7: Literaturverzeichnis (Internet sources at its end, under
+% a heading that is not in the contents), Rechtsprechungsverzeichnis (court
+% decisions), Quellenverzeichnis (laws, standards, patents, interviews,
+% archives, company documents: the types below; keywords = {source} adds an
+% entry, keywords = {literature} keeps it in the bibliography). With
+% guide=itm one list (ITM 6.3).
+\newcommand*\fom@sourcetypes{,standard,patent,legislation,legal,misc,letter,audio,video,music,movie,%
+  performance,image,dataset,software,}
+\newcommand*\fom@ifsource[2]{%
+  \ifkeyword{literature}{#2}{\ifkeyword{source}{#1}{%
+    \edef\fom@tmp{\noexpand\in@{,\thefield{entrytype},}{\fom@sourcetypes}}\fom@tmp
+    \ifin@#1\else#2\fi}}}
+\defbibcheck{fom:source}{\fom@ifsource{}{\skipentry}}
+\defbibcheck{fom:literature}{%
+  \ifboolexpr{test {\ifentrytype{online}} or test {\ifentrytype{jurisdiction}}}
+    {\skipentry}
+    {\fom@ifsource{\skipentry}{}}}
+\defbibcheck{fom:online}{%
+  \ifentrytype{online}{\fom@ifsource{\skipentry}{}}{\skipentry}}
 \newif\iffom@hasprint
 \newif\iffom@hasonline
+\newif\iffom@hascourt
+\newif\iffom@hassource
 \AtEveryCitekey{%
-  \ifentrytype{online}{\global\fom@hasonlinetrue}{\global\fom@hasprinttrue}}
+  \ifentrytype{jurisdiction}
+    {\global\fom@hascourttrue}
+    {\fom@ifsource
+       {\global\fom@hassourcetrue}
+       {\ifentrytype{online}{\global\fom@hasonlinetrue}{\global\fom@hasprinttrue}}}}
 \newcommand\fom@printbibliography{%
   \iffom@itm
-    \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi>0
+    \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi\iffom@hascourt1\fi\iffom@hassource1\fi>0
       \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]%
     \fi
   \else
     \iffom@hasprint
-      \printbibliography[nottype=online, heading=bibintoc, title={Literaturverzeichnis}]%
+      \printbibliography[check=fom:literature, heading=bibintoc, title={Literaturverzeichnis}]%
       \iffom@hasonline
-        \printbibliography[type=online, heading=subbibliography, title={Internetquellen}]%
+        \printbibliography[check=fom:online, heading=subbibliography, title={Internetquellen}]%
       \fi
     \else
       \iffom@hasonline
-        \printbibliography[type=online, heading=bibintoc, title={Literaturverzeichnis}]%
+        \printbibliography[check=fom:online, heading=bibintoc, title={Literaturverzeichnis}]%
       \fi
+    \fi
+    \iffom@hascourt
+      \clearpage
+      \begin{refcontext}[sorting=fomcourt]
+        \printbibliography[type=jurisdiction, heading=bibintoc, title={Rechtsprechungsverzeichnis}]%
+      \end{refcontext}%
+    \fi
+    \iffom@hassource
+      \clearpage
+      \printbibliography[check=fom:source, heading=bibintoc, title={Quellenverzeichnis}]%
     \fi
   \fi}

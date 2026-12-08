@@ -47,6 +47,12 @@ hochladen (bezahlte Overleaf-Tarife können Zotero direkt verbinden).
 
 - Bücher: Eintragsart **Buch**; Beiträge in Sammelwerken: **Buchteil** mit den Herausgebenden und
   dem Titel des Sammelwerks. Das Sammelwerk steht als eigener Eintrag im Verzeichnis (LF 2.6).
+- Urteile, Gesetze, Normen, Interviews (LF 2.7): Die Vorlage ordnet sie nach dem biblatex-Typ in
+  `references.bib`: `@jurisdiction` ins Rechtsprechungsverzeichnis (Felder `institution` Gericht,
+  `type` „Urt.“/„Beschl.“, `date`, `number` Aktenzeichen, `journaltitle`, `volume`, `pages`,
+  `addendum` Parallelfundstelle), `@legislation`, `@standard`, `@misc` und ähnliche ins
+  Quellenverzeichnis. Den Typ des exportierten Eintrags einmal prüfen; `keywords = {source}` oder
+  `keywords = {literature}` (Zotero-Tag, exportiert als `keywords`) verschiebt einen Eintrag.
 - Internetquellen: Eintragsart **Webseite**; sie stehen im eigenen Verzeichnis „Internetquellen“.
 - `scripts/check-thesis.sh` listet jede zitierte Quelle ohne Stichwort.
 

@@ -16,6 +16,12 @@
   dashed=false,
 ]{biblatex}
 
+% Court decisions and laws (LF 2.7) as in the other styles, but in the one
+% numbered list: IEEE numbers the sources in the order of first citation, and
+% the guide that offers IEEE (ITM 6.3) asks for one list.
+\input{fom-cite-legal.def}
+\DefineBibliographyStrings{german}{standard = {Norm}}
+
 \AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
   \interlinepenalty=10000\relax}
 \setlength{\bibitemsep}{6bp}

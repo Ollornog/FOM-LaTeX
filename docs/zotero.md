@@ -46,6 +46,13 @@ changes (paid Overleaf plans can link Zotero directly).
 - Books: item type **Book**; contributions in edited volumes: **Book Section** with the editors and
   the title of the volume. The edited volume is listed as an entry of its own (LF 2.6).
 - Internet sources: item type **Web Page**; they appear in the separate list "Internetquellen".
+- Court decisions, laws, standards, interviews (LF 2.7): the template sorts them by the biblatex
+  entry type in `references.bib`: `@jurisdiction` to the Rechtsprechungsverzeichnis (fields
+  `institution` court, `type` "Urt."/"Beschl.", `date`, `number` file number, `journaltitle`,
+  `volume`, `pages`, `addendum` parallel reporter), `@legislation`, `@standard`, `@misc` and the
+  like to the Quellenverzeichnis. Check the type of the exported entry once; add
+  `keywords = {source}` or `keywords = {literature}` (Zotero tag, exported as `keywords`) to move
+  an entry.
 - `scripts/check-thesis.sh` lists every cited source without a keyword.
 
 ## Word documents

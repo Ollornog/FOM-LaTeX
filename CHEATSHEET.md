@@ -83,6 +83,30 @@ Refer to it in the text: `Abbildung~\ref{fig:prozess} zeigt …`. Never at the s
 \end{table}
 ```
 
+## Court decisions, laws and other sources
+
+LF 2.7: court decisions go to the Rechtsprechungsverzeichnis, laws, standards, interviews and
+archives to the Quellenverzeichnis. A law is cited in the text, not in a footnote.
+
+```latex
+Urteil.\citecf{bverfg_1979}            % Vgl. BVerfG, Beschl. v. 01.03.1979, 1 BvR 532/77, ...
+Das regelt \citelaw[§~16]{urhg}.       % § 16 UrhG
+Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
+```
+
+```bibtex
+@jurisdiction{bverfg_1979, institution = {BVerfG}, type = {Beschl.}, date = {1979-03-01},
+  number = {1 BvR 532/77}, journaltitle = {BVerfGE}, volume = {50}, pages = {290--381},
+  addendum = {DB 32 (1979), S.~593--605}}
+@legislation{urhg, title = {Gesetz über Urheberrechte ... -- Urheberrechtsgesetz},
+  shorttitle = {UrhG}, date = {1965-09-09}, journaltitle = {BGBl I}, pages = {1273}}
+@standard{din_16511, number = {DIN 16511}, title = {Korrekturzeichen},
+  shorttitle = {Korrekturzeichen}, howpublished = {Ausgabe 1966-01}, date = {1966}}
+```
+
+`keywords = {source}` moves any entry to the Quellenverzeichnis, `keywords = {literature}` keeps
+one in the bibliography. IEEE and `guide=itm`: one list.
+
 ## Formulas
 
 LF 2.5: set off from the text, indented 1 cm, numbered, captioned "Formel 1: …" with a source. A
