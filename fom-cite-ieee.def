@@ -1,0 +1,43 @@
+% fom-cite-ieee.def
+% Citation style IEEE (ITM 6.2: the faculties IT Management and Engineering
+% accept IEEE, Harvard, APA or footnotes; page numbers are required in every
+% style). Numbered citations in square brackets "[1, S. 438]", the
+% bibliography numbered in the order of first citation (biblatex-ieee).
+
+\RequirePackage[
+  backend=biber,
+  style=ieee,
+  maxcitenames=2,          % from 3 authors "et al." (ITM 6.2)
+  mincitenames=1,
+  maxbibnames=999,
+  date=iso,
+  urldate=iso,
+  seconds=true,
+  dashed=false,
+]{biblatex}
+
+\AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
+  \interlinepenalty=10000\relax}
+\setlength{\bibitemsep}{6bp}
+
+% One list; the separate list of Internet sources is a rule of the
+% footnote style (LF 2.6).
+\newcommand\fom@printbibliography{%
+  \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]}
+
+% Citation commands (same names in every style, see fom-cite-chicago.def).
+% In the text the citation stands before the full stop, after a space:
+% "Text \citecf[S. 4]{key}." -> "Text [vgl. 1, S. 4]."; a space
+% missing in the source is added.
+\newcommand*\fom@citespace{\ifhmode\unskip\nobreakspace\fi}
+\NewDocumentCommand\citecf{o m}{\fom@citespace\IfValueTF{#1}{\cite[vgl.][#1]{#2}}{\cite[vgl.][]{#2}}}
+\NewDocumentCommand\citeq{o m}{\fom@citespace\IfValueTF{#1}{\cite[][#1]{#2}}{\cite[][]{#2}}}
+\NewDocumentCommand\citesee{o m}{\fom@citespace\IfValueTF{#1}{\cite[s.~dazu][#1]{#2}}{\cite[s.~dazu][]{#2}}}
+\NewDocumentCommand\citecfs{}{\fom@citespace\cites(vgl.)()}
+
+\NewDocumentCommand\sourcecite{o o m}{%
+  \source{\IfValueTF{#2}{\cite[#1][#2]{#3}}{\IfValueTF{#1}{\cite[#1][]{#3}}{\cite{#3}}}}}
+
+% AI tools in the text (ITM 6.2.4): "(OpenAI, 2023)"
+\newcommand\aicite[1]{\fom@citespace(#1)}
+\newcommand\aicitecf[1]{\fom@citespace(vgl. #1)}

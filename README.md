@@ -1,0 +1,136 @@
+<p align="center"><img src="docs/logo.png" alt="FOM-LaTeX" width="250" height="250"></p>
+
+<h1 align="center">FOM-LaTeX</h1>
+
+<p align="center"><b>English</b> · <a href="i18n/README.de.md">Deutsch</a></p>
+
+<p align="right"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a></p>
+
+Unofficial LaTeX template for seminar papers and bachelor or master theses at FOM Hochschule für
+Oekonomie & Management. **This is not an official template of FOM Hochschule**; it is not endorsed
+by it, and the FOM logo on the title page is a trademark of FOM Hochschule ([notices](NOTICE.md)).
+
+It implements the *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbeiten* (January
+2024, "LF") and the styles of the Word template *Formatvorlage Seminararbeiten* of the module
+"Wissenschaftliches Arbeiten". With `guide=itm` it follows the *Leitfaden zur Gestaltung
+wissenschaftlicher Arbeiten* of the faculties IT Management (Wirtschaftsinformatik) and Engineering
+(version 1.4, March 2024, "ITM"). **Ask your supervisor whether a LaTeX version is accepted**; the
+title page of a thesis is provided by FOM in the Online-Campus (LF 2.1).
+
+## Quick start without installing anything (Overleaf)
+
+1. **[Download the template (ZIP)](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip)**; do not unpack it.
+2. **[Open Overleaf](https://www.overleaf.com/project)** and sign in (a free account is enough).
+3. **New Project** → **Upload Project** → choose `fom-latex.zip`.
+4. **Menu** → **Compiler**: **LuaLaTeX**. Main document: `thesis.tex` (thesis) or `seminar.tex`
+   (seminar paper).
+5. **Recompile**. Enter your details in `metadata.tex` (seminar paper: at the top of
+   `seminar.tex`) and write in `chapters/`.
+6. References: export your Zotero library as `references.bib` ([Zotero guide](docs/zotero.md)).
+
+The free Overleaf account stops compiling after a time limit; a long thesis may need a licence or
+your own computer.
+
+## On your own computer
+
+1. Install TeX Live (Linux), MacTeX (macOS) or MiKTeX (Windows) and an editor such as TeXstudio.
+2. [Download the ZIP](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip) and unpack it.
+3. In TeXstudio: **Options** → **Configure TeXstudio** → **Build**: compiler **LuaLaTeX**,
+   bibliography tool **Biber**. Or on the command line: `latexmk thesis.tex`.
+4. `scripts/check-thesis.sh thesis.tex` checks the rules of the guide (Linux, macOS, Git Bash).
+
+## Options
+
+```latex
+\documentclass[type=bachelor, citestyle=chicago, guide=general]{fom-latex}
+```
+
+| Option | Values | Effect |
+|---|---|---|
+| `type` | `seminar`, `bachelor` (default), `master` | title page (LF Anhang 3 or 4), degree, scope check |
+| `citestyle` | `chicago` (default), `harvard`, `ieee` | citation style (LF 3.2; IEEE: ITM 6.2) |
+| `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
+| `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
+
+`guide=itm` changes: figure captions centred (write `\caption` below the figure), confidentiality
+clause right after the title page without page number, back matter in the order bibliography, AI
+tools, appendix, declaration last without page number.
+
+## Citing
+
+The commands are the same in every style:
+
+| Command | Chicago (footnote) | Harvard | IEEE |
+|---|---|---|---|
+| `\citecf[S.~438]{key}` | ¹ Vgl. Mayer, D., Finanzinvestitionen, 2019, S. 438. | (vgl. Mayer, 2019, S. 438) | [vgl. 1, S. 438] |
+| `\citeq[S.~438]{key}` | ¹ Mayer, D., Finanzinvestitionen, 2019, S. 438. | (Mayer, 2019, S. 438) | [1, S. 438] |
+| `\citesee[S.~438]{key}` | ¹ S. dazu Mayer, D., … | (s. dazu Mayer, …) | [s. dazu 1, S. 438] |
+| `\citecfs[S.~1]{a}[S.~2]{b}` | ¹ Vgl. A, …; B, …. | (vgl. A, …; B, …) | vgl. [1, S. 1], [2, S. 2] |
+| `\sourcecite[In Anlehnung an][S.~8]{key}` | Quelle: In Anlehnung an Mayer, D., …, S. 8 | … | … |
+| `\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}` | footnote | in brackets | in brackets |
+
+In the Chicago style the citation follows the full stop (`Text.\citecf{key}`), in Harvard and
+IEEE it precedes it (`Text \citecf{key}.`). Page numbers: `S.~45\psq` gives "S. 45 f.",
+`S.~45\psqq` "S. 45 ff.". More in the [cheat sheet](CHEATSHEET.md).
+
+**Keyword ("Stichwort"):** the Chicago style of FOM names a keyword of one or two words for every
+source. The template takes it from the field `shorttitle`, in Zotero the field **Kurztitel**
+(*Short Title*). Without one the full title is used and `scripts/check-thesis.sh` reports it.
+
+## Zotero
+
+Use the Zotero add-on Better BibTeX with an automatic export to `references.bib`:
+[Zotero guide](docs/zotero.md). For Word documents there is a CSL style of the FOM citation style
+by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiedel/fom-chigaco-citation)
+(GPL-3.0, not part of this template).
+
+## What is implemented
+
+| Requirement | Source | Implementation |
+|---|---|---|
+| A4, margins top 4, bottom 2, left 4, right 2 cm | LF 1.2 (9), Word | `geometry` |
+| Times New Roman 12 pt, 1.5 lines, justified, 6 pt after paragraphs, hyphenation | LF 1.2 (2a), (3), (5), Word | Tinos if Times New Roman is missing |
+| Headings 12 pt bold, numbered "1", "1.1", number hanging 1.5 cm, 12 pt before, 6 pt after | LF 1.2 (2b), (8), Word | class |
+| Footnotes 10 pt, single, separated by a rule, left-aligned, numbered through | LF 1.2 (2c), (6), (7) | class |
+| Page number top centre; title page I without number, front matter Roman, text Arabic from 1 | LF 1.2 (10), Word | class |
+| Order: title page, contents, lists of figures, tables, abbreviations, (confidentiality), text, appendix, bibliography, AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
+| Captions bold above figures and tables, "Abbildung 1: …", source line below | LF 2.3, Word | `\source`, `\sourcecite` |
+| Formulas indented 1 cm, numbered | LF 2.5 | `amsmath` with `fleqn` |
+| Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately | LF 2.6 | `fom-cite-*.def` |
+| Appendix parts "Anhang I: …" | LF 2.8 | `\addappendix` |
+| List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |
+| Declaration of authorship (optional, confirmed in the Online-Campus) | LF 2.10, Anhang 8 | `\makedeclaration` |
+| Confidentiality clause | LF 1.3, ITM 7.2 | `\confidential` |
+| Seminar: number of words on the title page | Muster Seminararbeit | `\wordsontitle` |
+| Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
+
+`scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
+subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),
+a figure or table without a source line, AI citations without an entry in the list of AI tools.
+
+## Open points
+
+Where the guides leave a value open or contradict each other, the template chooses and says so:
+
+- Bibliography: 6 pt between entries and one empty line more where the initial letter changes
+  (LF 2.6 says single spacing and shows wider gaps at a new letter).
+- Bibliography ragged right (long URLs); the text is justified.
+- ITM 5.2.2 mentions "Arial 11 pt" as an example; the template uses Times New Roman 12 pt like LF.
+- Math in TeX Gyre Termes Math, a Times-like font.
+
+## Development
+
+```bash
+git config core.hooksPath .githooks
+./scripts/check.sh        # build, layout, citations, check script, hygiene
+```
+
+Requirements: TeX Live 2026 (LuaLaTeX, biber, latexmk), Python 3, poppler-utils. See
+[CONTRIBUTING.md](CONTRIBUTING.md); every layout value names its source in the class comments.
+Planned work: [backlog](backlog/README.md).
+
+## License
+
+[MIT](LICENSE). The biblatex settings are adapted from andygrunwald/FOM-LaTeX-Template (MIT); the
+FOM logo is a trademark of FOM Hochschule and not covered by the MIT License. Details:
+[NOTICE.md](NOTICE.md).

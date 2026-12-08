@@ -1,0 +1,111 @@
+# Spickzettel: Bausteine zum Kopieren
+
+<a href="../CHEATSHEET.md">English</a> · <b>Deutsch</b>
+<br /><br />
+
+Alles hier lässt sich in die Kapiteldateien (`chapters/01-einleitung.tex` usw.) kopieren.
+
+## Grundregeln
+
+- **Neuer Absatz:** eine Leerzeile. Ein einzelner Zeilenumbruch im Quelltext ändert nichts.
+- **Kommentar:** alles nach `%` wird nicht gedruckt.
+- **Sonderzeichen:** `%`, `&`, `_`, `#` und `$` als `\%`, `\&`, `\_`, `\#` und `\$` schreiben.
+- **Anführungszeichen:** `\enquote{Text}` ergibt „Text“.
+- **Gedankenstrich:** `--` ergibt –, z. B. `S.~12--14`.
+
+## Überschriften
+
+```latex
+\chapter{Grundlagen}          % 1
+\section{Begriffe}            % 1.1
+\subsection{Prozess}          % 1.1.1
+\subsubsection{Modell}        % 1.1.1.1
+```
+
+Zwischen einer Überschrift und ihrer ersten Unterüberschrift steht eine kurze Einführung (LF 2.2),
+und jede unterteilte Ebene hat mindestens zwei Punkte: Zu 3.2.1 gehört ein 3.2.2.
+`scripts/check-thesis.sh` prüft beides.
+
+## Zitieren
+
+Der Schlüssel (`theisen_2021`) ist die erste Zeile eines Eintrags in `references.bib`.
+
+```latex
+Sinngemäß übernommen.\citecf[S.~187]{theisen_2021}         % ¹ Vgl. Theisen, M. R., …, S. 187.
+\enquote{Wörtlich übernommen.}\citeq[S.~187]{theisen_2021}  % ¹ Theisen, M. R., …, S. 187.
+Nur lose angelehnt.\citesee[S.~187\psqq]{theisen_2021}      % ¹ S. dazu Theisen, …, S. 187 ff.
+Zwei Quellen.\citecfs[S.~1]{autor_2012}[S.~2]{zeitschrift_2018}   % ¹ Vgl. Autor, …; Probe, ….
+```
+
+Chicago: Der Beleg steht nach dem Satzpunkt. Harvard und IEEE: vor dem Satzpunkt, nach einem
+Leerzeichen: `Text \citecf[S.~187]{theisen_2021}.`
+
+## Längere Zitate
+
+```latex
+\begin{longquote}
+\enquote{Langes wörtliches Zitat …}\citeq[S.~190]{theisen_2021}
+\end{longquote}
+```
+
+## Abkürzungen
+
+In `abbreviations.tex`: `\DeclareAcronym{ERP}{short = ERP, long = Enterprise Resource Planning}`.
+Im Text `\ac{ERP}`: Beim ersten Mal steht „Enterprise Resource Planning (ERP)“, danach „ERP“.
+Allgemein gebräuchliche Abkürzungen aus dem Duden (z. B., usw.) gehören nicht ins Verzeichnis
+(LF 2.4).
+
+## Abbildungen
+
+```latex
+\begin{figure}
+  \caption{Titel der Abbildung}\label{fig:prozess}
+  \includegraphics[width=\linewidth]{figures/prozess}
+  \sourcecite[In Anlehnung an][S.~8]{zeitschrift_2018}   % oder: \source{Eigene Darstellung}
+\end{figure}
+```
+
+Im Text darauf verweisen: `Abbildung~\ref{fig:prozess} zeigt …`. Nie am Anfang eines Abschnitts
+(LF 2.3). Mit `guide=itm` steht `\caption` unter der Abbildung.
+
+## Tabellen
+
+```latex
+\begin{table}
+  \caption{Titel der Tabelle}\label{tab:vergleich}
+  \begin{tabular}{L{4cm}L{4cm}L{4cm}}
+    \toprule
+    Merkmal & Variante A & Variante B \\
+    \midrule
+    Kosten  & gering     & hoch \\
+    \bottomrule
+  \end{tabular}
+  \source{Eigene Darstellung}
+\end{table}
+```
+
+## Formeln
+
+```latex
+\begin{equation}
+  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
+\end{equation}
+```
+
+Verweis mit `Formel~\eqref{eq:kapitalwert}`.
+
+## KI-Hilfsmittel
+
+```latex
+Unverändert übernommen.\aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}
+Überarbeitet.\aicitecf{DeepL Write, Zugriff am 01.11.2023}
+```
+
+In der Präambel (`thesis.tex`) für das KI-Hilfsmittelverzeichnis: `\aitool{ChatGPT, Version 3.5}`.
+
+## Anhang
+
+In der Präambel: `\addappendix{Fragebogen}{appendix/fragebogen}` ergibt „Anhang I: Fragebogen“.
+
+<br /><br />
+<p align="right"><img src="../docs/logo.png" alt="FOM-LaTeX" width="60" height="60"></p>

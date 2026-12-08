@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-08
+
+### Added
+
+- Class `fom-latex.cls` (LuaLaTeX, KOMA-Script) with the layout of the FOM guide of January 2024
+  and the Word template "Formatvorlage Seminararbeiten": A4, margins 4/2/4/2 cm, Times New Roman
+  12 pt (Tinos if not installed), 1.5 lines, page number centred in the header, headings 12 pt bold
+  with the number hanging at 1.5 cm, captions bold above figures and tables, footnotes 10 pt.
+- Options `type=seminar|bachelor|master`, `citestyle=chicago|harvard|ieee` and `guide=general|itm`
+  (guide of the faculties IT Management and Engineering, version 1.4: figure captions centred,
+  confidentiality clause after the title page, declaration last, other order of the back matter).
+- Citation styles: Chicago in footnotes (default), Harvard, IEEE; the same commands `\citecf`,
+  `\citeq`, `\citesee`, `\citecfs` and `\sourcecite` in every style. Keyword from the field
+  `shorttitle` (Zotero "Kurztitel"); Internet sources listed separately. Adapted from the biblatex
+  settings of andygrunwald/FOM-LaTeX-Template (MIT, see `NOTICE.md`).
+- Title pages for seminar papers (word count on request) and theses, with the FOM logo marked
+  "LaTeX-Vorlage, inoffiziell"; confidentiality clause, declaration of authorship, list of AI tools,
+  appendix parts "Anhang I, II, …".
+- Word count of the text while typesetting; `scripts/check-thesis.sh` checks scope, keywords,
+  outline, figures and tables, AI tools and citations against the guide.
+- Zotero guide (Better BibTeX, keys, automatic export), cheat sheet, German translations.
+- Test suite: build, layout measured in the PDF, citation examples in the wording of the guide,
+  variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
+  publishes the template as a ZIP for Overleaf.
+
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Ollornog/FOM-LaTeX/releases/tag/v0.1.0

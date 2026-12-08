@@ -1,0 +1,37 @@
+\chapter{Umsetzung}\label{ch:umsetzung}
+Platzhaltertext: Das Kapitel zeigt Abbildungen, Tabellen und Formeln. Sie werden durch die
+ganze Arbeit fortlaufend nummeriert und stehen genau an der Stelle im Quelltext.
+
+\section{Abbildungen}
+Abbildung~\ref{fig:prozess} zeigt einen Platzhalter. Die Beschriftung steht über der Abbildung,
+die Quelle darunter (LF 2.3).
+
+\begin{figure}
+  \caption{Beispielhafter Geschäftsprozess}\label{fig:prozess}
+  \fbox{\parbox[c][4cm][c]{10cm}{\centering Platzhalter für eine Abbildung\\
+    \texttt{\textbackslash includegraphics[width=\textbackslash linewidth]\{datei\}}}}
+  \sourcecite[In Anlehnung an][S.~105]{zeitschrift_2018}
+\end{figure}
+
+\section{Tabellen}
+Tabelle~\ref{tab:vergleich} vergleicht zwei Varianten.
+
+\begin{table}
+  \caption{Vergleich der Varianten}\label{tab:vergleich}
+  \begin{tabular}{L{4cm}L{4cm}L{4cm}}
+    \toprule
+    Merkmal & Variante A & Variante B \\
+    \midrule
+    Kosten & gering & hoch \\
+    Aufwand & hoch & gering \\
+    \bottomrule
+  \end{tabular}
+  \source{Eigene Darstellung}
+\end{table}
+
+\section{Formeln}
+Formeln werden abgesetzt, eingerückt und nummeriert, wie Formel~\eqref{eq:kapitalwert}:
+\begin{equation}
+  C_0 = \sum_{t=1}^{n} \frac{Z_t}{(1+i)^t} - A_0 \label{eq:kapitalwert}
+\end{equation}
+Platzhaltertext nach der Formel.

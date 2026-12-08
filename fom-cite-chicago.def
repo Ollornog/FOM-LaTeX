@@ -1,0 +1,100 @@
+% fom-cite-chicago.def
+% Citation style "Chicago" of the FOM guide (LF 3.2, the default): short
+% citations in footnotes, "Vgl. Mayer, D., Finanzinvestitionen, 2019, S. 438."
+% Bibliography: "Mayer, Daniel (Finanzinvestitionen, 2019): Title, ...".
+%
+% The keyword ("Stichwort") is the field shorttitle (Zotero: "Kurztitel",
+% exported by Better BibTeX as shorttitle). See fom-cite-common.def for the
+% origin of the biblatex settings (andygrunwald/FOM-LaTeX-Template, MIT).
+
+\iffom@ibid
+  \def\fom@bibstyle{ext-authoryear-ibid}
+\else
+  \def\fom@bibstyle{ext-authoryear}
+\fi
+\RequirePackage[
+  backend=biber,
+  style=\fom@bibstyle,
+  maxcitenames=2,          % from 3 authors "Wiehle, U. et al." (LF 3.2)
+  mincitenames=1,
+  maxbibnames=999,         % all authors in the bibliography (LF 2.6)
+  mergedate=false,         % the year again at the end of the entry (LF 2.6)
+  date=iso,                % online: (2015-09-30) [Zugriff 2021-03-17] (LF 2.6)
+  urldate=iso,
+  seconds=true,
+  innamebeforetitle,
+  dashed=false,            % the dash for the same author is optional (LF 2.6)
+  autocite=footnote,
+  useprefix=false,         % "Pahlen, Detlev von der" sorted under P (LF 2.6)
+  uniquename=false,
+  uniquelist=false,
+  mincrossrefs=1,           % the edited volume is listed, too (LF 2.6)
+  sortcites=false,         % order as written: chronological is the author's choice (LF 3.2)
+]{biblatex}
+
+\input{fom-cite-common.def}
+
+% Bibliography: "Name (Stichwort, Jahr): Titel"; online sources without a
+% date "(Stichwort, o. J.)" (LF 2.6).
+\DeclareDelimFormat[bib,biblist]{nameyeardelim}{\addspace}
+\renewbibmacro*{date+extradate}{%
+  \printtext[parens]{%
+    \usebibmacro{fom:keyword}%
+    \setunit{\addcomma\space}%
+    \ifentrytype{online}
+      {\iffieldundef{year}
+         {\bibstring{nodate}}
+         {\printlabeldateextra}}%
+      {\printlabeldateextra}}}
+
+% Letters a, b only for the same author, keyword and year (LF 3.2).
+\DeclareExtradate{
+  \scope{\field{labelyear}\field{year}}
+  \scope{\field{shorttitle}}
+}
+
+% Footnote: "Mayer, D., Finanzinvestitionen, 2019, S. 438" with initials;
+% "o. J." for online sources without a date; "Ebd." with the option ibid.
+\DeclareDelimFormat{nameyeardelim}{\addcomma\space}
+\DeclareDelimFormat{nonameyeardelim}{\addcomma\space}
+\renewbibmacro*{cite}{%
+  \iffieldundef{shorthand}
+    {\ifthenelse{\ifciteibid\AND\NOT\iffirstonpage}
+       {\usebibmacro{cite:ibid}}
+       {\printtext[bibhyperref]{%
+          \ifnameundef{labelname}
+            {}
+            {\toggletrue{abx@bool@giveninits}%
+             \printnames[family-given]{labelname}%
+             \setunit{\printdelim{nameyeardelim}}}%
+          \usebibmacro{fom:keyword}%
+          \setunit{\addcomma\space}%
+          \ifentrytype{online}
+            {\iffieldundef{year}
+               {\bibstring{nodate}}
+               {\printlabeldateextra}}
+            {\printlabeldateextra}}}}
+    {\usebibmacro{cite:shorthand}}}
+% Names in the footnote in italics, as in the bibliography (LF 3.2 example).
+
+% Citation commands (LF 3.2):
+%   \citecf[S. 438]{key}     indirect quotation   "Vgl. Mayer, D., ..., S. 438."
+%   \citeq[S. 438]{key}      direct quotation     "Mayer, D., ..., S. 438."
+%   \citesee[S. 438]{key}    loose reference      "S. dazu Mayer, D., ..."
+%   \citecfs[S. 1]{a}[S. 2]{b} several sources, separated by ";"
+% Page number: [438] gives "S. 438", [438\psq] "S. 438 f.", [438\psqq] "S. 438 ff.".
+\NewDocumentCommand\citecf{o m}{\IfValueTF{#1}{\footcite[Vgl.][#1]{#2}}{\footcite[Vgl.][]{#2}}}
+\NewDocumentCommand\citeq{o m}{\IfValueTF{#1}{\footcite[][#1]{#2}}{\footcite[][]{#2}}}
+\NewDocumentCommand\citesee{o m}{\IfValueTF{#1}{\footcite[S.~dazu][#1]{#2}}{\footcite[S.~dazu][]{#2}}}
+\NewDocumentCommand\citecfs{}{\footcites(Vgl.)()}
+
+% Source line of a figure or table (LF 2.3):
+%   \sourcecite[In Anlehnung an][8]{key} -> "Quelle: In Anlehnung an Langguth, H., ..., S. 8"
+\NewDocumentCommand\sourcecite{o o m}{%
+  \source{\IfValueTF{#2}{\cite[#1][#2]{#3}}{\IfValueTF{#1}{\cite[#1][]{#3}}{\cite{#3}}}}}
+
+% AI tools in the text (LF 1.6): a footnote without a bibliography entry.
+%   \aicite{ChatGPT, Version 3.5, Zugriff am 01.11.2023}   adopted unchanged
+%   \aicitecf{ChatGPT, Version 3.5, Zugriff am 01.11.2023} revised ("Vgl.")
+\newcommand\aicite[1]{\footnote{#1.}}
+\newcommand\aicitecf[1]{\footnote{Vgl. #1.}}

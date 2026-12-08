@@ -1,0 +1,11 @@
+% Fixture: an "X" in the body font at 12 bp with its baseline exactly 100 bp
+% below the top edge; tests/test_template.py reads where pdftotext puts the
+% top of its box and uses the offset for the vertical measurements.
+\documentclass{fom-latex}
+\makeatletter
+\AddToHook{shipout/background}{\put(0,-100bp){\fom@font{12}{13.8}\hspace{200bp}X}}
+\makeatother
+\begin{document}
+\mainmatter
+Text.
+\end{document}

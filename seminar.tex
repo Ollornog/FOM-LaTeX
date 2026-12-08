@@ -1,0 +1,29 @@
+% Seminar paper at FOM Hochschule (unofficial template), LF Anhang 3.
+\documentclass[type=seminar, citestyle=chicago]{fom-latex}
+
+\title{Titel der Seminararbeit}
+\author{Vorname Nachname}
+\studentid{123456}
+\studycentre{Hochschulzentrum Musterstadt}
+\programme{Bachelor of Science (B.Sc.) Wirtschaftsinformatik}
+\semester{2. Semester}
+\module{Wissenschaftliches Arbeiten}
+\supervisor{Prof. Dr. Vorname Nachname}
+\date{1. März 2027}
+\wordtarget{4000}   % scope given by the module (LF 1.2 (10a))
+\wordsontitle       % print the word count on the title page
+
+\DeclareAcronym{ERP}{short = ERP, long = Enterprise Resource Planning}
+\addbibresource{references.bib}
+
+\begin{document}
+\maketitlepage
+\makefrontmatter
+
+\mainmatter
+\input{seminar/01-einleitung}
+\input{seminar/02-hauptteil}
+\input{seminar/03-fazit}
+
+\makebackmatter
+\end{document}

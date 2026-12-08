@@ -1,0 +1,32 @@
+% Bachelor or master thesis at FOM Hochschule (unofficial template).
+% Options: type=bachelor|master|seminar, citestyle=chicago|harvard|ieee,
+% guide=general|itm (faculties IT Management and Engineering), ibid.
+\documentclass[type=bachelor, citestyle=chicago]{fom-latex}
+
+\input{metadata}
+\input{abbreviations}
+\addbibresource{references.bib}
+
+% AI tools used for the work (KI-Hilfsmittelverzeichnis, LF 1.6, 2.9):
+\aitool{ChatGPT, Version 3.5}
+\aitool{DeepL Write}
+
+% Appendix parts (LF 2.8): "Anhang I: ...", "Anhang II: ..."
+\addappendix{Fragebogen}{appendix/fragebogen}
+\addappendix{Interviewleitfaden}{appendix/interviewleitfaden}
+
+\begin{document}
+\maketitlepage
+\makefrontmatter
+
+\mainmatter
+\input{chapters/01-einleitung}
+\input{chapters/02-grundlagen}
+\input{chapters/03-umsetzung}
+\input{chapters/04-fazit}
+
+\makebackmatter
+% Declaration of authorship: confirmed in the Online-Campus at the
+% registration, attaching it is optional (LF 2.10).
+% \makedeclaration
+\end{document}
