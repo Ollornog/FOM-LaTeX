@@ -212,7 +212,7 @@ with tempfile.TemporaryDirectory() as tmp:
             not any(s in toc for s in ("Glossar", "Algorithmenverzeichnis", "Quelltextverzeichnis")))
     lof = flat(page_text(thesis, find_page(thesis, "Abbildungsverzeichnis Abbildung 1")))
     r.check("list of figures 'Abbildung 1: Title … page' (LF 2.3)",
-            re.search(r"Abbildung 1: Beispielhafter Geschäftsprozess ?\.{3,} \d", lof) is not None, lof[:120])
+            re.search(r"Abbildung 1: Beispielhafter Geschäftsprozess ?\.{3,} ?\d", lof) is not None, lof[:120])
     abbr = flat(page_text(thesis, find_page(thesis, "Abkürzungsverzeichnis ERP")))
     r.check("list of abbreviations in two columns, alphabetical (LF 2.4)",
             "ERP Enterprise Resource Planning KI künstliche Intelligenz KMU" in abbr, abbr[:120])
@@ -355,7 +355,7 @@ with tempfile.TemporaryDirectory() as tmp:
     fl = flat(page_text(thesis, p_fl)) if p_fl else ""
     entry = line_of(thesis, p_fl, "Kapitalwert") if p_fl else ""
     r.check("list of formulas 'Formel 1: Title … page' (LF 2.5)",
-            re.fullmatch(rf"Formel 1: Kapitalwert einer Investition ?\.{{3,}} {pfo - p_intro + 1}", entry) is not None,
+            re.fullmatch(rf"Formel 1: Kapitalwert einer Investition ?\.{{3,}} ?{pfo - p_intro + 1}", entry) is not None,
             entry)
     r.check("list of symbols: symbol and explanation (LF 2.5)", "Kapitalwert" in fl
             and "Einzahlungsüberschuss im Jahr" in fl and re.search(r"[IVX]+", " ".join(
@@ -430,7 +430,7 @@ with tempfile.TemporaryDirectory() as tmp:
             all(p >= 0 for p in epos) and epos == sorted(epos), f"{list(zip(eorder, epos))} {etoc[:400]}")
     elot = flat(page_text(expose, find_page(expose, "Tabellenverzeichnis Tabelle 1")))
     r.check("exposé: list of tables with the schedule 'Tabelle 1: Zeitplan der Bachelor-Thesis'",
-            re.search(r"Tabelle 1: Zeitplan der Bachelor-Thesis ?\.{3,} \d", elot) is not None, elot[:200])
+            re.search(r"Tabelle 1: Zeitplan der Bachelor-Thesis ?\.{3,} ?\d", elot) is not None, elot[:200])
     p_zp = find_page(expose, "5 Zeitplan", 3)
     zp = flat(page_text(expose, p_zp)) if p_zp else ""
     r.check("exposé: schedule as a table with caption above and source below (LF 2.3)",
@@ -588,6 +588,54 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("check-thesis.sh reads citestyle=chicago-short and asks for no keyword (ITM 6.2.1)",
             "citestyle=chicago-short" in cchk.stdout and "Stichwort" not in cchk.stdout, cchk.stdout[:400])
 
+    # chicago-short with yearparens (T-26, ADR-10): "Vgl. Name (Jahr), S. …" as in ITM 6.2.1 (Abbildung 7),
+    # "Ebd." with ibid unchanged; guide=itm with legalsources=separate (T-27, ADR-13): court decisions and
+    # laws in lists of their own, as ITM 6.3 allows for legal papers.
+    yp = variant(work, "yearparens", **{"citestyle=chicago": "citestyle=chicago-short, yearparens, ibid"})
+    with (yp / "chapters" / "04-fazit.tex").open("a", encoding="utf-8") as fh:
+        fh.write("\nErst.\\citecf[S.~5]{theisen_2021} Dann.\\citeq[S.~6]{theisen_2021}\n")
+    il = variant(work, "itm-legal", **{"citestyle=chicago": "citestyle=chicago, guide=itm, legalsources=separate"})
+    yw = variant(work, "yearparens-chicago", **{"citestyle=chicago": "citestyle=chicago, yearparens"})
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        yp_res, il_res, yw_res = pool.map(lambda d: build(d, "thesis.tex"), (yp, il, yw))
+    ypt = pdf_flat(yp / "thesis.pdf") if yp_res.returncode == 0 else ""
+    yplog = (yp / "thesis.log").read_text(encoding="utf-8", errors="replace") if yp_res.returncode == 0 else ""
+    r.check("yearparens builds without warnings", yp_res.returncode == 0 and not warnings_of(yplog),
+            yp_res.stdout[-300:] + " | ".join(warnings_of(yplog)[:3]))
+    for want, why in (("Vgl. Theisen (2021), S. 179–193.", "year in brackets (ITM 6.2.1, Abbildung 7)"),
+                      ("S. dazu Mustermann (2019), S. 438 ff.", "'S. dazu'"),
+                      ("Vgl. Beispielverein e. V. (o. J.)", "no year '(o. J.)'"),
+                      ("Quelle: In Anlehnung an Mustermann (2019), S. 440", "source line"),
+                      ("Vgl. Theisen (2021), S. 5. ", "first citation on the page"),
+                      ("Ebd., S. 6.", "'Ebd.' unchanged"),
+                      ("Theisen, Manuel René (2021): Wissenschaftliches Arbeiten", "bibliography unchanged")):
+        r.check(f"chicago-short, yearparens: '{want.strip()}' ({why}, T-26)", want in ypt,
+                " | ".join(re.findall(r".{20}(?:Theisen|Mustermann|Beispielverein).{40}", ypt)[:4]))
+    r.check("chicago-short, yearparens: no 'Name, Jahr' form left", "Theisen, 2021" not in ypt
+            and "Mustermann, 2019" not in ypt)
+    ywlog = (yw / "thesis.log").read_text(encoding="utf-8", errors="replace") if yw_res.returncode == 0 else ""
+    r.check("yearparens with citestyle=chicago: a warning, the footnote unchanged",
+            "yearparens has an effect with citestyle=chicago-short" in ywlog
+            and "Vgl. Theisen, M. R., Wissenschaftliches Arbeiten, 2021, S. 179–193." in pdf_flat(yw / "thesis.pdf"),
+            " | ".join(warnings_of(ywlog)[:3]))
+    ilpdf = il / "thesis.pdf"
+    illog = (il / "thesis.log").read_text(encoding="utf-8", errors="replace") if il_res.returncode == 0 else ""
+    iltoc = flat(page_text(ilpdf, 2) + page_text(ilpdf, 3)) if il_res.returncode == 0 else ""
+    pll = find_page(ilpdf, "Literaturverzeichnis Autor") if il_res.returncode == 0 else 0
+    plr = find_page(ilpdf, "Rechtsprechungsverzeichnis BVerfG", pll) if pll else 0
+    plg = find_page(ilpdf, "Gesetzesverzeichnis Gesetz über", plr) if plr else 0
+    illit = flat(" ".join(page_text(ilpdf, p) for p in range(pll, plr))) if pll and plr else ""
+    r.check("guide=itm, legalsources=separate: builds without warnings, 'Rechtsprechungsverzeichnis' and "
+            "'Gesetzesverzeichnis' after the bibliography and in the contents (ITM 6.3, T-27)",
+            il_res.returncode == 0 and not warnings_of(illog) and 0 < pll < plr < plg
+            and re.search(r"Literaturverzeichnis.*Rechtsprechungsverzeichnis.*Gesetzesverzeichnis", iltoc) is not None,
+            il_res.stdout[-300:] + " | ".join(warnings_of(illog)[:3]) + f" {pll} {plr} {plg} {iltoc[-300:]}")
+    r.check("guide=itm, legalsources=separate: the bibliography keeps literature, standard, interview and archive, "
+            "not the court decision and the law",
+            all(s in illit for s in ("Theisen, Manuel René", "DIN 16511", "Zünd, André", "Zentralarchiv Köln"))
+            and "BVerfG" not in illit and "Urheberrecht" not in illit and "Quellenverzeichnis" not in iltoc,
+            illit[:300])
+
     ie = variant(work, "ieee", **{"citestyle=chicago": "citestyle=ieee"})
     res = build(ie, "thesis.tex")
     it = flat(subprocess.run(["pdftotext", str(ie / "thesis.pdf"), "-"], capture_output=True, text=True).stdout)
@@ -634,10 +682,10 @@ with tempfile.TemporaryDirectory() as tmp:
     p_alg = find_page(ipdf, "Algorithmus 1: Euklidischer", p_iq + 1 if p_iq else 1)
     alg_no = str(p_alg - find_page(ipdf, "Platzhaltertext: Die Einleitung") + 1)
     r.check("itm: list of algorithms 'Algorithmus 1: Title … page' (ITM 5.9.1)", p_ia > 0 and re.fullmatch(
-        rf"Algorithmus 1: Euklidischer Algorithmus \(Pseudocode\) ?\.{{3,}} {alg_no}",
+        rf"Algorithmus 1: Euklidischer Algorithmus \(Pseudocode\) ?\.{{3,}} ?{alg_no}",
         line_of(ipdf, p_ia, "(Pseudocode)")) is not None, line_of(ipdf, p_ia, "(Pseudocode)") if p_ia else "")
     r.check("itm: list of source code 'Quelltext 1: Title … page' (ITM 5.9.2)", p_iq > 0 and re.fullmatch(
-        rf"Quelltext 1: Euklidischer Algorithmus \(Java\) ?\.{{3,}} {alg_no}",
+        rf"Quelltext 1: Euklidischer Algorithmus \(Java\) ?\.{{3,}} ?{alg_no}",
         line_of(ipdf, p_iq, "(Java)")) is not None, line_of(ipdf, p_iq, "(Java)") if p_iq else "")
     aw = words(ipdf, p_alg) if p_alg else []
     acap = [w for w in aw if w[4] == "Algorithmus" and aw.index(w) + 1 < len(aw) and aw[aw.index(w) + 1][4] == "1:"]
@@ -904,7 +952,7 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Internet Sources" not in etoc, etoc[-300:])
     elof = flat(page_text(ept, find_page(ept, "List of Figures Figure 1")))
     r.check("english: list of figures 'Figure 1: Title … page'",
-            re.search(r"Figure 1: Beispielhafter Geschäftsprozess ?\.{3,} \d", elof) is not None, elof[:120])
+            re.search(r"Figure 1: Beispielhafter Geschäftsprozess ?\.{3,} ?\d", elof) is not None, elof[:120])
     eflf = line_of(ept, find_page(ept, "List of Formulas and Symbols Formula 1"), "Kapitalwert")
     r.check("english: list of formulas 'Formula 1: Title … page'",
             re.fullmatch(r"Formula 1: Kapitalwert einer Investition ?\.{3,} ?[IVX\d]+", eflf) is not None, eflf)
@@ -1218,7 +1266,7 @@ with tempfile.TemporaryDirectory() as tmp:
     p_ffl = find_page(fpdf, "Formel- und Symbolverzeichnis Formel 1") if pf1 else 0
     fl = flat(page_text(fpdf, p_ffl)) if p_ffl else ""
     r.check("fixture: list of formulas and symbols, the symbols in two columns (LF 2.5)",
-            re.fullmatch(r"Formel 1: Erste binomische Formel ?\.{3,} 1", line_of(fpdf, p_ffl, "binomische")) is not None
+            re.fullmatch(r"Formel 1: Erste binomische Formel ?\.{3,} ?1", line_of(fpdf, p_ffl, "binomische")) is not None
             and "Erster Summand" in fl and "Zweiter Summand" in fl
             and [round(w[0], 1) for w in words(fpdf, p_ffl) if w[4] in ("Erster", "Zweiter")]
             == [round(LEFT + 2.5 * CM, 1)] * 2, fl[:300])

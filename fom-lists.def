@@ -135,7 +135,7 @@
 \AtBeginDocument{%
   \sbox\z@{\fom@s{algorithm}~\fom@totalalgorithms:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill]{tocline}{algorithm}%
+    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{algorithm}%
 }
 \newcommand\fom@printcodelists{%
   \ifnum\fom@totalalgorithms>0
@@ -150,7 +150,7 @@
     % (2.3em wide), the title would run into "Quelltext 1:"
     \sbox\z@{\fom@s{listing}~\fom@totallistings:\ }%
     \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-      linefill=\TOCLineLeaderFill]{tocline}{lstlisting}%
+      linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{lstlisting}%
     {\interlinepenalty=10000\relax\@starttoc{lol}}%
   \fi}
 \AtEndDocument{%

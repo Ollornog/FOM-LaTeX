@@ -253,7 +253,8 @@
 % decisions), Quellenverzeichnis (laws, standards, patents, interviews,
 % archives, company documents: the types below; keywords = {source} adds an
 % entry, keywords = {literature} keeps it in the bibliography). With
-% guide=itm one list (ITM 6.3).
+% guide=itm one list (ITM 6.3); with legalsources=separate lists of court
+% decisions and laws after it (T-27).
 \newcommand*\fom@sourcetypes{,standard,patent,legislation,legal,misc,letter,audio,video,music,movie,%
   performance,image,dataset,software,}
 % legalsources=bibliography (T-14, ADR-13): court decisions (jurisdiction)
@@ -284,14 +285,26 @@
     {\fom@ifsource{\skipentry}{}}}
 \defbibcheck{fom:online}{%
   \ifentrytype{online}{\fom@ifsource{\skipentry}{}}{\skipentry}}
+% guide=itm with legalsources=separate (T-27, ITM 6.3): court decisions in the
+% Rechtsprechungsverzeichnis, laws (legislation, legal) in a list of laws,
+% everything else in the one list; keywords = {literature} keeps a law there.
+\newcommand*\fom@iflaw[2]{%
+  \ifkeyword{literature}{#2}{%
+    \ifboolexpr{test {\ifentrytype{legislation}} or test {\ifentrytype{legal}}}{#1}{#2}}}
+\defbibcheck{fom:itmmain}{%
+  \ifentrytype{jurisdiction}{\skipentry}{\fom@iflaw{\skipentry}{}}}
+\defbibcheck{fom:laws}{\fom@iflaw{}{\skipentry}}
 \newif\iffom@hasprint
 \newif\iffom@hasonline
 \newif\iffom@hascourt
 \newif\iffom@hassource
+\newif\iffom@haslaw
+\newif\iffom@hasitmmain
 % Which lists have entries: set for every entry biber writes to the .bbl, the
 % cited ones and those added by \nocite alike (T-19; set at the first citation
 % before, a bibliography from \nocite only did not appear).
 \AtDataInput{%
+  \fom@iflaw{\global\fom@haslawtrue}{\ifentrytype{jurisdiction}{}{\global\fom@hasitmmaintrue}}%
   \ifboolexpr{test {\ifentrytype{jurisdiction}} and not bool {fom@legalbib}}
     {\global\fom@hascourttrue}
     {\fom@ifsource
@@ -307,7 +320,21 @@
   \renewcommand*\fom@bibsubheading{fom:chapter}
 \fi
 \newcommand\fom@printbibliography{%
-  \iffom@itm
+  \iffom@itmlegal
+    \iffom@hasitmmain
+      \printbibliography[check=fom:itmmain, heading=\fom@bibheading, title={\fom@s{bibliography}}]%
+    \fi
+    \iffom@hascourt
+      \clearpage
+      \begin{refcontext}[sorting=fomcourt]
+        \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={\fom@s{courts}}]%
+      \end{refcontext}%
+    \fi
+    \iffom@haslaw
+      \clearpage
+      \printbibliography[check=fom:laws, heading=\fom@bibheading, title={\fom@s{laws}}]%
+    \fi
+  \else\iffom@itm
     \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi\iffom@hascourt1\fi\iffom@hassource1\fi>0
       \printbibliography[heading=\fom@bibheading, title={\fom@s{bibliography}}]%
     \fi
@@ -332,4 +359,4 @@
       \clearpage
       \printbibliography[check=fom:source, heading=\fom@bibheading, title={\fom@s{sources}}]%
     \fi
-  \fi}
+  \fi\fi}

@@ -48,6 +48,7 @@ Satzpunkt, wenn sich der Beleg auf den Satz bezieht.
 
 ```latex
 Sinngemäß übernommen\citecf[S.~187]{theisen_2021}.         % ¹ Vgl. Theisen, 2021, S. 187.
+% mit der Option yearparens (Beispiel aus ITM 6.2.1):         % ¹ Vgl. Theisen (2021), S. 187.
 ```
 
 Internetquellen mit `onlinestyle=url` (Variante aus LF 2.6): dieselben Befehle, die URL ersetzt
@@ -124,8 +125,9 @@ Interview.\citecf[im Anhang Nr.~2, S.~67]{zuend_2012}
 ```
 
 `keywords = {source}` verschiebt einen Eintrag ins Quellenverzeichnis, `keywords = {literature}`
-hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis. Urteile und Gesetze für die ganze
-Arbeit im Literaturverzeichnis: `legalsources=bibliography` in `\documentclass`.
+hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis (`guide=itm, legalsources=separate`:
+eigene Verzeichnisse für Urteile und Gesetze, ITM 6.3). Urteile und Gesetze für die ganze Arbeit im
+Literaturverzeichnis: `legalsources=bibliography` in `\documentclass`.
 
 ## Formeln
 

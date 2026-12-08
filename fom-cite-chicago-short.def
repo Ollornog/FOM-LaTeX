@@ -50,6 +50,14 @@
 % a slash; "o. J." for online sources without a date; "Ebd." with ibid.
 \DeclareDelimFormat{nameyeardelim}{\addcomma\space}
 \DeclareDelimFormat{nonameyeardelim}{\addcomma\space}
+% Option yearparens (T-26): "Vgl. Mayer/Schulz (2019), S. 9-10" as in the
+% example of ITM 6.2.1 (Abbildung 7); "Ebd." and the bibliography unchanged.
+\iffom@yearparens
+  \DeclareDelimFormat[cite,footcite,parencite,textcite]{nameyeardelim}{\addspace}
+  \DeclareFieldFormat{fom:citeyear}{\mkbibparens{#1}}
+\else
+  \DeclareFieldFormat{fom:citeyear}{#1}
+\fi
 \DeclareDelimFormat[cite,footcite,parencite,textcite]{multinamedelim}{\slash}
 \DeclareDelimFormat[cite,footcite,parencite,textcite]{finalnamedelim}{\slash}
 % Court decisions in full (LF 2.7), laws by their abbreviation.
@@ -67,11 +75,12 @@
             {}
             {\printnames{labelname}%
              \setunit{\printdelim{nameyeardelim}}}%
-          \ifentrytype{online}
-            {\iffieldundef{year}
-               {\bibstring{nodate}}
-               {\printlabeldateextra}}
-            {\printlabeldateextra}}}}
+          \printtext[fom:citeyear]{%
+            \ifentrytype{online}
+              {\iffieldundef{year}
+                 {\bibstring{nodate}}
+                 {\printlabeldateextra}}
+              {\printlabeldateextra}}}}}
     {\usebibmacro{cite:shorthand}}}
 
 % Citation commands, the same as in fom-cite-chicago.def. The footnote mark

@@ -54,7 +54,8 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
 | `ibid` | "Ebd." for a repeated source |
 | `language` | `german` (default), `english` |
 | `onlinestyle` | `full` (default), `url` (Internet sources by URL and access date only, LF 2.6) |
-| `legalsources` | `separate` (default), `bibliography` (court decisions and laws in the bibliography) |
+| `legalsources` | `separate` (default), `bibliography` (court decisions and laws in the bibliography); with `guide=itm` one list unless set |
+| `yearparens` | with chicago-short the year in brackets: "Vgl. Theisen (2021), S. 187." |
 
 Change an option only when the student asks; the citation style and the guide are set by the
 module or the supervisor. `\IfGuideITM{…}{…}` includes a part with `guide=itm` only.

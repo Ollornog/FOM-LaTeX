@@ -122,7 +122,7 @@
 \AtBeginDocument{%
   \sbox\z@{\fom@s{formula}~\fom@totalformulas:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill]{tocline}{fomformula}%
+    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{fomformula}%
 }
 \newcommand\fom@printformulas{%
   \ifnum0\ifnum\fom@totalformulas>0 1\fi\ifx\fom@symbols\@empty\else1\fi>0
