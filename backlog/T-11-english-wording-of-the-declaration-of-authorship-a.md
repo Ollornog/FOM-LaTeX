@@ -3,9 +3,10 @@ type: Task
 title: English wording of the declaration of authorship and the confidentiality clause
 status: offen
 id: T-11
-milestone: M-2
+milestone: M-3
 points: 2
 created: '2026-12-08'
+sprint: S1
 ---
 # T-11 — English wording of the declaration of authorship and the confidentiality clause
 

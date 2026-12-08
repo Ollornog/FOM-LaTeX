@@ -3,9 +3,10 @@ type: Task
 title: Internet sources by URL only (variant of LF 2.6)
 status: offen
 id: T-10
-milestone: M-2
+milestone: M-3
 points: 2
 created: '2026-12-08'
+sprint: S1
 ---
 # T-10 — Internet sources by URL only (variant of LF 2.6)
 
