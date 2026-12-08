@@ -7,7 +7,7 @@
 % (skripte/modsBiblatex2018.tex, MIT License, Copyright (c) 2020 Andreas
 % Grunwald & contributors; see LICENSE). Changes: the keyword ("Stichwort")
 % comes from the field shorttitle (Zotero: "Kurztitel"), with usera as an
-% alias; German strings only; Internet sources listed separately (LF 2.6).
+% alias; German and English strings (ADR-12); Internet sources listed separately (LF 2.6).
 
 \RequirePackage{xpatch}
 
@@ -83,14 +83,14 @@
   {}
   {}{}
 \DeclareFieldFormat[online]{date}{\mkbibparens{#1}}
-\DeclareFieldFormat{urldate}{\mkbibbrackets{Zugriff\addspace#1}}
+\DeclareFieldFormat{urldate}{\mkbibbrackets{\fom@s{accessed}\addspace#1}}
 \DeclareFieldFormat[online]{url}{<\url{#1}>}
 \renewbibmacro*{url+urldate}{%
   \usebibmacro{url}%
   \ifentrytype{online}
     {\setunit*{\addspace}%
      \iffieldundef{year}
-       {\printtext{(keine Datumsangabe)}}
+       {\printtext{(\fom@s{nodatelong})}}
        {\usebibmacro{date}}%
      \setunit*{\addspace}%
      \usebibmacro{urldate}}%
@@ -107,7 +107,7 @@
   \iffieldundef{year}
     {}
     {\setunit*{\addspace}\printtext[parens]{\printfield{year}}}%
-  \setunit*{\addcomma\addspace Nr\adddot\addspace}%
+  \setunit*{\addcomma\addspace\bibstring{number}\addspace}%
   \printfield{number}%
   \iffieldundef{eid}{}{\setunit*{\addcomma\space}\printfield{eid}}}
 
@@ -115,6 +115,14 @@
 \DefineBibliographyStrings{german}{
   nodate    = {{}o\adddot\addspace J\adddot},
   andothers = {et\addabbrvspace al\adddot},
+}
+% English (ADR-12): "n. d." like "o. J."; "f." and "ff." like the German
+% pages, not biblatex's "sq." and "sqq.".
+\DefineBibliographyStrings{english}{
+  nodate    = {{}n\adddot\addspace d\adddot},
+  andothers = {et\addabbrvspace al\adddot},
+  sequens   = {f\adddot},
+  sequentes = {ff\adddot},
 }
 \DeclareSourcemap{
   \maps[datatype=bibtex]{
@@ -136,7 +144,7 @@
       \pernottype{legislation}
       \step[notfield=translator, final]
       \step[notfield=editor, final]
-      \step[fieldset=author, fieldvalue={{o\noexpand\adddot\addspace V\noexpand\adddot}}]
+      \step[fieldset=author, fieldvalue={{{\fom@s{noauthor}}}}]
     }
     % no "o. O." for sources that have no place (LF 2.7 examples)
     \map{
@@ -148,7 +156,7 @@
       \pernottype{misc}
       \pernottype{patent}
       \step[notfield=crossref, final]
-      \step[fieldset=location, fieldvalue={o\noexpand\adddot\addspace O\noexpand\adddot}]
+      \step[fieldset=location, fieldvalue={\fom@s{noplace}}]
     }
   }
 }
@@ -225,27 +233,27 @@
 \newcommand\fom@printbibliography{%
   \iffom@itm
     \ifnum0\iffom@hasprint1\fi\iffom@hasonline1\fi\iffom@hascourt1\fi\iffom@hassource1\fi>0
-      \printbibliography[heading=\fom@bibheading, title={Literaturverzeichnis}]%
+      \printbibliography[heading=\fom@bibheading, title={\fom@s{bibliography}}]%
     \fi
   \else
     \iffom@hasprint
-      \printbibliography[check=fom:literature, heading=\fom@bibheading, title={Literaturverzeichnis}]%
+      \printbibliography[check=fom:literature, heading=\fom@bibheading, title={\fom@s{bibliography}}]%
       \iffom@hasonline
-        \printbibliography[check=fom:online, heading=\fom@bibsubheading, title={Internetquellen}]%
+        \printbibliography[check=fom:online, heading=\fom@bibsubheading, title={\fom@s{online}}]%
       \fi
     \else
       \iffom@hasonline
-        \printbibliography[check=fom:online, heading=\fom@bibheading, title={Literaturverzeichnis}]%
+        \printbibliography[check=fom:online, heading=\fom@bibheading, title={\fom@s{bibliography}}]%
       \fi
     \fi
     \iffom@hascourt
       \clearpage
       \begin{refcontext}[sorting=fomcourt]
-        \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={Rechtsprechungsverzeichnis}]%
+        \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={\fom@s{courts}}]%
       \end{refcontext}%
     \fi
     \iffom@hassource
       \clearpage
-      \printbibliography[check=fom:source, heading=\fom@bibheading, title={Quellenverzeichnis}]%
+      \printbibliography[check=fom:source, heading=\fom@bibheading, title={\fom@s{sources}}]%
     \fi
   \fi}

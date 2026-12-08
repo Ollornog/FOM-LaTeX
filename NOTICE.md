@@ -4,7 +4,8 @@
 
 `fom-cite-common.def` and `fom-cite-chicago.def` adapt the biblatex settings of
 [andygrunwald/FOM-LaTeX-Template](https://github.com/andygrunwald/FOM-LaTeX-Template)
-(`skripte/modsBiblatex2018.tex`), published under the MIT License:
+(`skripte/modsBiblatex2018.tex`), published under the MIT License; several English strings of
+`fom-strings.def` follow its English variant (`skripte/textcommands.tex`, `kapitel/titelseite.tex`):
 
 > MIT License
 >

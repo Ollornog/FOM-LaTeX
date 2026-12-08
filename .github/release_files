@@ -10,6 +10,7 @@ fom-cite-ieee.def
 fom-cite-legal.def
 fom-formulas.def
 fom-lists.def
+fom-strings.def
 thesis.tex
 seminar.tex
 expose.tex

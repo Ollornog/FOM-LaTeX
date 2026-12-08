@@ -77,6 +77,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `citestyle` | `chicago` (Vorgabe), `chicago-short`, `harvard`, `ieee` | Zitierweise (LF 3.2; kurze Fußnoten ohne Stichwort: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
+| `language` | `german` (Vorgabe), `english` | englische Überschriften, Titelseiten und Zitierwörter für eine Arbeit auf Englisch (nach Absprache mit der Betreuung) |
 
 **Exposé** (`type=expose`, Modul „Exposé“, ca. 1.500 Wörter): Titelblatt „Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …“ (für eine Master-Thesis
@@ -97,6 +98,13 @@ Algorithmen (`\begin{algorithm}` mit `\caption` und einem `lstlisting` im Stil `
 Quelltexte (`\begin{lstlisting}[language=Java, caption={…}]`) und ein Glossar
 (`\addglossaryterm{Begriff}{Erklärung}` in `glossary.tex`). `\IfGuideITM{…}{…}` bindet sie nur mit
 `guide=itm` ein, wie `thesis.tex` zeigt ([ADR-8](../backlog/ADR-8-itm-lists-packages.md)).
+
+**Englisch** (`language=english`, für eine Arbeit auf Englisch nach Absprache mit der Betreuung):
+Titelseiten, Verzeichnisnamen, Beschriftungen und Zitierwörter auf Englisch, „FOM University of
+Applied Sciences for Economics and Management“, „Bibliography“, „Figure 1: …“, „Source: …“, „Cf.
+Theisen, M. R., …“, „n. d.“; Silbentrennung und Anführungszeichen folgen. Die Seite als `[p.~12]`
+schreiben. Eigenständigkeitserklärung und Sperrvermerk behalten den deutschen Wortlaut der FOM
+([ADR-12](../backlog/ADR-12-english-variant.md)).
 
 ## Zitieren
 

@@ -50,11 +50,11 @@
   types=fomformulas,
   float,
   floattype=4,
-  name=Formel,
-  listname={Formel- und Symbolverzeichnis},
+  name=\fom@s{formula},
+  listname={\fom@s{formulas}},
 ]{lfo}
 \floatplacement{fomformula}{H}
-\DeclareCaptionListFormat{fomformula}{Formel~#2:}
+\DeclareCaptionListFormat{fomformula}{\fom@s{formula}~#2:}
 \captionsetup[fomformula]{listformat=fomformula, position=above, skip=0pt}
 \AddToHook{env/fomformula/begin}{\fom@nocounthere}
 \newcommand*\fom@totalformulas{0}
@@ -112,14 +112,14 @@
 % Printed by \makefrontmatter after the list of abbreviations, only if there
 % is a captioned formula or a symbol.
 \AtBeginDocument{%
-  \sbox\z@{Formel~\fom@totalformulas:\ }%
+  \sbox\z@{\fom@s{formula}~\fom@totalformulas:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
     linefill=\TOCLineLeaderFill]{tocline}{fomformula}%
 }
 \newcommand\fom@printformulas{%
   \ifnum0\ifnum\fom@totalformulas>0 1\fi\ifx\fom@symbols\@empty\else1\fi>0
     \clearpage
-    \addchap{Formel- und Symbolverzeichnis}%
+    \addchap{\fom@s{formulas}}%
     \begingroup
     \interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp
     \ifnum\fom@totalformulas>0 \listoftoc*{lfo}\fi
