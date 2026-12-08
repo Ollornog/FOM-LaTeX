@@ -29,6 +29,8 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- The caption of a formula is 32.7 bp below the text line before it, as Word sets the guide's
+  example (LF p. 15), instead of 25.2 bp (T-17, ADR-9).
 - A bibliography built only from `\nocite` appears (T-19): the lists that have entries are now
   known from the entries biber writes, not from the first citation.
 

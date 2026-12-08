@@ -1114,6 +1114,9 @@ with tempfile.TemporaryDirectory() as tmp:
         return a is not None and b is not None and near(b - a, want, 0.1)
 
     cap_y, n1, n1a, src_y = base("binomische", ascent=ascent_bold), base("(1)"), base("(1a)"), base("Quelle:")
+    pre_y = base("beschrifteten")
+    r.check("formula: text line to the caption 32.7 bp as in Word (LF example p. 15, LF 1.2 (2b), T-17)",
+            gap(pre_y, cap_y, 32.7), f"{pre_y} {cap_y}")
     r.check("formula: caption line to the first formula line 6 + 27.6 = 33.6 bp (LF 1.2 (2b), 2.5)",
             gap(cap_y, n1, 33.6), f"{cap_y} {n1}")
     r.check("formula: lines of a formula 27.6 bp apart, a double line (LF 2.5 '2facher Zeilenabstand')",

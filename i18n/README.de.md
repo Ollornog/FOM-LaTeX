@@ -215,7 +215,8 @@ es:
   des Vorspanns; die Vorlage folgt 2.1 ([ADR-8](../backlog/ADR-8-itm-lists-packages.md)).
 - „2facher Zeilenabstand“ bei Formeln (LF 2.5): 27,6 bp zwischen den Zeilen einer Formel und
   33,6 bp zum Text davor und danach, gemessen an den Beispielen des Leitfadens
-  ([ADR-6](../backlog/ADR-6-formula-spacing.md)).
+  ([ADR-6](../backlog/ADR-6-formula-spacing.md)); die Beschriftung einer Formel 32,7 bp unter der
+  Textzeile davor, wie Word das Beispiel des Leitfadens setzt ([ADR-9](../backlog/ADR-9-comparison-with-word.md)).
 
 ## Entwicklung
 

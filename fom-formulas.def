@@ -68,7 +68,13 @@
   \AddToHook{env/#1/before}{\iffom@informula\ifvmode\noindent\fi\fi}}
 \@for\fom@env:=equation,equation*,align,align*,gather,gather*,multline,multline*,%
     flalign,flalign*,alignat,alignat*\do{\expandafter\fom@displayhook\expandafter{\fom@env}}
+% Text line to the caption: 32.7 bp baseline to baseline as in Word (the LF
+% example on p. 15: a 1.5 line and the 12 pt before a caption, LF 1.2 (2b);
+% T-17, ADR-9). The float skip alone gives 25.2 bp; the 7.5 bp more stand
+% outside the float box, so that they vanish at the top of a page like the
+% space before a heading.
 \NewDocumentEnvironment{formula}{o +m}{%
+  \par\vspace{7.5bp}%
   \begin{fomformula}%
   \fom@nocounthere
   % inside the float box: the layout of the text, not the single spacing of
