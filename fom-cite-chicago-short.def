@@ -56,7 +56,7 @@
 \renewbibmacro*{cite}{%
   \ifboolexpr{test {\ifentrytype{jurisdiction}} or test {\ifentrytype{legislation}}}
     {\printtext[bibhyperref]{%
-       \ifentrytype{jurisdiction}{\usebibmacro{fom:jurisdiction}}{\usebibmacro{fom:law}}}}
+       \ifentrytype{jurisdiction}{\usebibmacro{fom:jurisdiction:cite}}{\usebibmacro{fom:law}}}}
     {\usebibmacro{fom:cite}}}
 \newbibmacro*{fom:cite}{%
   \iffieldundef{shorthand}

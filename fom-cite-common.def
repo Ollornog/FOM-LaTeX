@@ -33,10 +33,18 @@
 
 % Fields the guide does not ask for (LF 2.6 lists author, keyword, year,
 % title, edition, place, publisher; Internet sources with URL and access).
+% Other sources without a publisher keep their URL and access date: an
+% interview, archive record or video that only exists online is found by
+% its address (T-24). Literature (books, articles, ...) prints none.
+\newcommand*\fom@urltypes{,online,misc,letter,audio,video,music,movie,performance,image,dataset,software,}
 \AtEveryBibitem{%
-  \ifentrytype{online}{}{%
+  \edef\fom@tmp{\noexpand\in@{,\thefield{entrytype},}{\fom@urltypes}}\fom@tmp
+  \ifin@
+    \ifentrytype{online}{}{\clearfield{issn}\clearfield{doi}\clearfield{isbn}\clearfield{eprint}}%
+  \else
     \clearfield{issn}\clearfield{doi}\clearfield{isbn}%
-    \clearfield{url}\clearfield{urlyear}\clearfield{eprint}}%
+    \clearfield{url}\clearfield{urlyear}\clearfield{eprint}%
+  \fi
   \clearlist{language}%
   \clearfield{note}%
   % Contribution in an edited volume (LF 2.6): "in: Hrsg. (Hrsg.), Titel des
@@ -84,7 +92,7 @@
   {}{}
 \DeclareFieldFormat[online]{date}{\mkbibparens{#1}}
 \DeclareFieldFormat{urldate}{\mkbibbrackets{\fom@s{accessed}\addspace#1}}
-\DeclareFieldFormat[online]{url}{<\url{#1}>}
+\DeclareFieldFormat{url}{<\url{#1}>}
 \renewbibmacro*{url+urldate}{%
   \usebibmacro{url}%
   \ifentrytype{online}
@@ -94,7 +102,7 @@
        {\usebibmacro{date}}%
      \setunit*{\addspace}%
      \usebibmacro{urldate}}%
-    {}}
+    {\iffieldundef{url}{}{\setunit*{\addspace}\usebibmacro{urldate}}}}
 
 % Internet sources by URL only (onlinestyle=url, LF 2.6 variant and LF Anhang
 % 12, T-10): "https://…, Zugriff am 17.03.2021" in the list, without full stop,
@@ -206,11 +214,16 @@
 
 % No "o. S." from biblatex; a page number is given in the postnote (ITM 6.2:
 % page numbers are required at FOM in every style), "o. S." only explicitly.
+% A court decision prints its page itself, "BVerfGE 65, 1 (43)" (T-23).
 \renewbibmacro*{postnote}{%
-  \setunit{\postnotedelim}%
-  \iffieldundef{postnote}
-    {}
-    {\printfield{postnote}}}
+  \iffom@pinned
+    \global\fom@pinnedfalse
+  \else
+    \setunit{\postnotedelim}%
+    \iffieldundef{postnote}
+      {}
+      {\printfield{postnote}}%
+  \fi}
 
 % Keyword of an entry: shorttitle (Zotero "Kurztitel"); without one the full
 % title (scripts/check-thesis.sh reports it).

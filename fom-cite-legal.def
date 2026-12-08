@@ -39,6 +39,40 @@
   \printfield{pages}%
   \setunit{\addspace=\addspace}%
   \printfield{addendum}}
+% In a footnote with a page (chicago, chicago-short; T-23): the page in
+% brackets after the first page of the decision, the usual form of legal
+% citations, "BVerfGE 65, 1 (43) = NJW 1984, 419" instead of "BVerfGE 65,
+% 1-71 = NJW 1984, 419, S. 43". "S." or "p." before the page is dropped;
+% "Rn. 12" stays. Without pages in the entry the page follows as "S. 43".
+\newif\iffom@pinned
+\DeclareFieldFormat{fom:firstpage}{\mkfirstpage{#1}}
+\DeclareFieldFormat{fom:pinpoint}{\mkbibparens{\fom@pinpoint{#1}}}
+\ExplSyntaxOn
+\tl_new:N \l__fom_pinpoint_tl
+\cs_new_protected:Npn \fom@pinpoint #1
+  {
+    \tl_set:Nn \l__fom_pinpoint_tl {#1}
+    \regex_replace_once:nnN
+      { \A \s* (?: S | pp? ) \. (?: \s | \cA\~ | \c{nobreakspace} | \c{,} | \{ \} )* }
+      { } \l__fom_pinpoint_tl
+    \tl_use:N \l__fom_pinpoint_tl
+  }
+\ExplSyntaxOff
+\newbibmacro*{fom:jurisdiction:cite}{%
+  \ifboolexpr{test {\iffieldundef{postnote}} or test {\iffieldundef{pages}}}
+    {\usebibmacro{fom:jurisdiction}}
+    {\usebibmacro{fom:jurisdiction:short}%
+     \setunit{\addcomma\space}%
+     \printfield{journaltitle}%
+     \setunit{\addspace}%
+     \printfield{volume}%
+     \setunit{\addcomma\space}%
+     \printfield[fom:firstpage]{pages}%
+     \setunit{\addspace}%
+     \printfield[fom:pinpoint]{postnote}%
+     \setunit{\addspace=\addspace}%
+     \printfield{addendum}%
+     \global\fom@pinnedtrue}}
 \DeclareBibliographyDriver{jurisdiction}{%
   \usebibmacro{bibindex}%
   \usebibmacro{begentry}%

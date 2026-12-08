@@ -33,6 +33,12 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- A court decision cited with a page shows it in the usual legal form, "Vgl. BVerfG, …, BVerfGE 65,
+  1 (43) = NJW 1984, 419." instead of "…, BVerfGE 65, 1–71 = NJW 1984, 419, S. 43." (chicago,
+  chicago-short; T-23). "S." or "p." before the page is dropped; Harvard keeps "S. 43".
+- Interviews, archive records, videos and other sources without a publisher keep their URL and
+  access date, "<https://…> [Zugriff 2026-05-10]", so a source that is only online can be found
+  (T-24). Books and articles still print no URL (LF 2.6).
 - Installation guide: package names checked against the package indexes (T-21). Debian needs
   `fonts-texgyre-math` for the formula font; Fedora 43 ships TeX Live 2023 like Ubuntu 24.04, so the
   table names Fedora 44; `latexmk` is listed on Fedora.
