@@ -127,7 +127,7 @@ bibliography for the whole paper: `legalsources=bibliography` in `\documentclass
 
 ## Formulas
 
-LF 2.5: set off from the text, indented 1 cm, numbered, captioned "Formel 1: …" with a source. A
+LF 2.5: set off from the text, indented 1 cm (with `guide=itm` centred, ITM 5.8), numbered, captioned "Formel 1: …" with a source. A
 transformation keeps the number and gets a letter, "(1a)". No blank line before or after a
 formula. End the formula with a full stop; align the equals signs with `&=`.
 

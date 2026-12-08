@@ -177,7 +177,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Seitenzahl und erste Textzeile 11,34 bp unter dem Rand ihres Bereichs, Füllpunkte ohne Lücke, wie Word sie setzt | LF Anhang 12, Muster-Seminararbeit, ADR-9 | Klasse |
 | Reihenfolge: Titelblatt, Inhalts-, Abbildungs-, Tabellen-, Abkürzungsverzeichnis, (Formel- und Symbolverzeichnis), (Sperrvermerk), Text, Anhang, Literaturverzeichnis, (Rechtsprechungsverzeichnis), (Quellenverzeichnis), KI-Hilfsmittel | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Beschriftung fett über Abbildungen und Tabellen, „Abbildung 1: …“, Quellenzeile darunter | LF 2.3, Word | `\source`, `\sourcecite` |
-| Formeln mit doppeltem Zeilenabstand abgesetzt, 1 cm eingerückt, nummeriert „(1)“, „(1a)“, Beschriftung „Formel 1: …“ mit Quelle; Formel- und Symbolverzeichnis | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
+| Formeln mit doppeltem Zeilenabstand abgesetzt, 1 cm eingerückt (`guide=itm`: zentriert, ITM 5.8), nummeriert „(1)“, „(1a)“, Beschriftung „Formel 1: …“ mit Quelle; Formel- und Symbolverzeichnis | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
 | Literaturverzeichnis: Namen kursiv, „(Stichwort, Jahr):“, hängender Einzug 1 cm, ohne Schlusspunkt, Internetquellen gesondert; erster Eintrag 26,7 bp unter der Überschrift, 46,5 bp beim neuen Anfangsbuchstaben | LF 2.6, Anhang 12, ADR-9 | `fom-cite-*.def` |
 | Urteile im Rechtsprechungsverzeichnis, Gesetze, Normen, Interviews, Archivalien im Quellenverzeichnis; Gesetze im Text zitiert | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Anhangteile „Anhang I: …“ | LF 2.8 | `\addappendix` |

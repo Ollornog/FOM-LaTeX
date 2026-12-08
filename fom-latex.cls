@@ -132,7 +132,9 @@
 \RequirePackage[autostyle=true]{csquotes}
 \RequirePackage{geometry}
 \RequirePackage{xcolor}
-\RequirePackage[fleqn]{amsmath}
+% Formulas indented by 1 cm (LF 2.5), centred with guide=itm (ITM 5.8
+% examples, ADR-6).
+\iffom@itm\RequirePackage{amsmath}\else\RequirePackage[fleqn]{amsmath}\fi
 \RequirePackage{unicode-math}
 \RequirePackage{graphicx}
 \graphicspath{{assets/}}

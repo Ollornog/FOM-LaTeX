@@ -29,3 +29,9 @@ height, as Word does.
 = 6.9 bp (20.7 + 6.9 = 27.6). `tests/test_template.py` measures all four distances in a fixture
 with simple lines. A blank line before or after an equation starts a new paragraph and adds the
 6 pt paragraph space again; the cheat sheet says to write none.
+
+**ITM (T-16, 2026-12-08):** ITM 5.8 says nothing about the position of a formula; all five of its
+examples are centred with the number at the right margin, like the captions of figures and tables
+under ITM (ITM 5.7). With `guide=itm` formulas are therefore centred (amsmath without `fleqn`); the
+spacing above stays. LF 2.5 keeps the 1 cm indent. Test: the single equation of the example thesis
+with `guide=itm` is centred to 0.6 bp, its number at the right margin.

@@ -672,6 +672,14 @@ with tempfile.TemporaryDirectory() as tmp:
     ilab = [w for w in iw if w[4] == "Abbildung" and icap and near(w[1], icap[0][1], 0.5)]
     r.check("itm: captions centred (ITM 5.7)", bool(ilab and icap)
             and near((ilab[0][0] + icap[0][2]) / 2, (LEFT + RIGHT) / 2, 1.0))
+    # Formulas centred with the number at the right margin, as in every example of ITM 5.8 (T-16, ADR-6)
+    p_iz = find_page(ipdf, "Formel 2: Zinsfaktor", find_page(ipdf, "Platzhaltertext: Die Einleitung") or 1)
+    izw = words(ipdf, p_iz) if p_iz else []
+    inum = [w for w in izw if w[4] == "(2)"]
+    ieq = [w for w in izw if inum and abs(w[3] - inum[0][3]) < 3 and w[2] < RIGHT - 30]
+    r.check("itm: formula centred, number at the right margin (ITM 5.8, T-16)",
+            bool(ieq) and near((min(w[0] for w in ieq) + max(w[2] for w in ieq)) / 2, (LEFT + RIGHT) / 2, 0.6)
+            and near(inum[0][2], RIGHT, 0.6), f"{[(w[4], w[0], w[2]) for w in ieq]} {inum}")
 
     gc = variant(work, "general-confidential", **{"% \\confidential": "\\confidential"})
     res = build(gc, "thesis.tex")
