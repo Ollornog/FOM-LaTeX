@@ -47,8 +47,13 @@ def copy_template(dest: Path) -> None:
         shutil.copytree(ROOT / d, dest / d)
 
 
-def build(workdir: Path, *files: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["latexmk", *files], cwd=workdir, capture_output=True, text=True)
+# The option the release passes for its example PDFs (B-3): mark "LaTeX-Vorlage inoffiziell" below the logo.
+UNOFFICIAL = "-usepretex=\\PassOptionsToClass{unofficial}{fom-latex}"
+
+
+def build(workdir: Path, *files: str, unofficial: bool = False) -> subprocess.CompletedProcess:
+    args = [UNOFFICIAL] if unofficial else []
+    return subprocess.run(["latexmk", *args, *files], cwd=workdir, capture_output=True, text=True)
 
 
 def words(pdf: Path, page: int) -> list[tuple[float, float, float, float, str]]:
@@ -379,8 +384,10 @@ with tempfile.TemporaryDirectory() as tmp:
             all(s in t1 for s in ("FOM Hochschule für Oekonomie & Management", "Bachelor-Thesis",
                                   "zur Erlangung des Grades eines", "Bachelor of Science (B.Sc.)",
                                   "über das Thema", "Erstgutachter/-in", "Matrikelnummer", "Abgabedatum")))
-    r.check("logo marked 'LaTeX-Vorlage inoffiziell' (not an official template)",
-            "LaTeX-Vorlage inoffiziell" in t1)
+    r.check("logo without the mark 'LaTeX-Vorlage inoffiziell' in a student's paper (B-3)",
+            "Vorlage" not in t1 and "inoffiziell" not in t1, t1[:200])
+    tlog = (work / "thesis.log").read_text(encoding="utf-8", errors="replace")
+    r.check("the FOM logo stays on the title page without the mark", "fom-logo.pdf" in tlog)
     s1 = flat(page_text(seminar, 1))
     r.check("seminar title page (LF Anhang 3)",
             all(s in s1 for s in ("Berufsbegleitender Studiengang zum", "2. Semester",
@@ -405,9 +412,6 @@ with tempfile.TemporaryDirectory() as tmp:
             and near(t_title - t_kind, 3 * 26.7, 0.1), f"{t_sem} {t_kind} {t_title}")
     r.check("seminar title page: details line by line, 20.7 bp (LF Anhang 3)",
             None not in (t_author, t_id) and near(t_id - t_author, 20.7, 0.1), f"{t_author} {t_id}")
-    mark = [w for w in sw if w[4] == "LaTeX-Vorlage"]
-    r.check("seminar title page: the logo in the top margin, the grid starts at the text area",
-            bool(mark) and mark[0][3] < TOP - 3, f"{mark}")
 
     # ---- Exposé (module "Exposé", ADR-11)
     e1 = flat(page_text(expose, 1))
@@ -880,9 +884,10 @@ with tempfile.TemporaryDirectory() as tmp:
             " | ".join(warnings_of(tlog)[:3]))
 
     nl = variant(work, "nologo", **{"% \\logo{}": "\\logo{}"})
-    res = build(nl, "thesis.tex")
-    r.check("\\logo{} removes logo and mark", res.returncode == 0
-            and "LaTeX-Vorlage" not in page_text(nl / "thesis.pdf", 1))
+    res = build(nl, "thesis.tex", unofficial=True)
+    nlog = (nl / "thesis.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+    r.check("\\logo{} removes logo and mark, also with the option unofficial", res.returncode == 0
+            and "LaTeX-Vorlage" not in page_text(nl / "thesis.pdf", 1) and "fom-logo.pdf" not in nlog)
 
     # ---- Compiler: pdfLaTeX selected (Overleaf's default) still uses LuaLaTeX
     pd = work / "pdf"
@@ -921,7 +926,7 @@ with tempfile.TemporaryDirectory() as tmp:
             fh.write("\nOhne Verfasser und Ort.\\citecf[S.~3]{anon_2020}\n")
 
     add_anonymous(en)
-    res = build(en)
+    res = build(en, unofficial=True)
     r.check("english: the three examples build", res.returncode == 0, res.stdout[-300:])
     for name in ("thesis", "seminar", "expose"):
         enlog = (en / f"{name}.log").read_text(encoding="utf-8", errors="replace") if (en / f"{name}.log").exists() else ""
@@ -939,7 +944,11 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("english: details 'First examiner', 'Matriculation number', 'Submission date'",
             all(s in etitle for s in ("First examiner Prof. Dr. Vorname Nachname", "Matriculation number 123456",
                                       "Submission date")), etitle[-200:])
-    r.check("english: logo mark 'LaTeX template unofficial'", "LaTeX template unofficial" in etitle)
+    r.check("english, option unofficial (release examples): logo mark 'LaTeX template unofficial'",
+            "LaTeX template unofficial" in etitle)
+    emark = [w for w in words(en / "seminar.pdf", 1) if w[4] == "unofficial" and w[0] > PAGE_W / 2]
+    r.check("seminar title page: the logo and its mark in the top margin, the grid starts at the text area",
+            bool(emark) and emark[0][3] < TOP - 3, f"{emark}")
     etoc = flat(page_text(ept, 2) + page_text(ept, 3))
     eorder = ["Contents", "List of Figures", "List of Tables", "List of Abbreviations",
               "List of Formulas and Symbols", "Confidentiality Clause", "1 Einleitung", "Appendix", "Bibliography", "Table of Cases",

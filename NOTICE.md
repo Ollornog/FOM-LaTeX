@@ -36,6 +36,9 @@ The FOM logo (`assets/fom-logo.pdf`, also part of `docs/logo.png`) is a trademar
 Hochschule für Oekonomie & Management. It is **not** covered by the MIT License of this repository.
 It marks which university the template is for; the template itself is **not an official template
 of FOM Hochschule** and is not endorsed by it. `\logo{}` removes the logo from the title page.
+The example PDFs of the releases show the mark "LaTeX-Vorlage inoffiziell" below the logo (class
+option `unofficial`, set only by the release build); a paper written with the template shows the
+logo alone, as the title page models of the guides do.
 
 ## Fonts
 
