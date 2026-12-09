@@ -182,8 +182,9 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Page number and first line of the text 11.34 bp below the edge of their area, dot leaders without gaps, as Word sets them | LF Anhang 12, Muster Seminararbeit, ADR-9 | class |
 | Order: title page, contents, lists of figures, tables, abbreviations, (formulas and symbols), (confidentiality), text, appendix, bibliography, (court decisions), (other sources), AI tools | LF 1.1 | `\makefrontmatter`, `\makebackmatter` |
 | Captions bold above figures and tables, "Abbildung 1: …", source line below | LF 2.3, Word | `\source`, `\sourcecite` |
+| Wide figures and tables on a landscape page of their own: shown in landscape in the PDF, top at the binding, page number upright at the top; the text runs on before it | LF 1.2 (9), (10), B-6 | `landscapefigure`, `landscapetable` |
 | Formulas set off by a double line, indented 1 cm (`guide=itm`: centred, ITM 5.8), numbered "(1)", "(1a)", caption "Formel 1: …" with source; list of formulas and symbols | LF 2.5, ADR-6 | `formula`, `\addsymbol` |
-| Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately; first entry 26.7 bp below the heading, 46.5 bp at a new initial letter | LF 2.6, Anhang 12, ADR-9 | `fom-cite-*.def` |
+| Bibliography: names italic, "(Stichwort, Jahr):", hanging indent 1 cm, no full stop, Internet sources separately; first entry 26.7 bp below the heading, 46.5 bp at a new initial letter; URLs "<https://…>" in the font of the text, broken after "/", ".", "-" or "_", never inside "https://" | LF 2.6, Anhang 12, ADR-9, B-5 | `fom-cite-*.def` |
 | Court decisions in a Rechtsprechungsverzeichnis, laws, standards, interviews, archives in a Quellenverzeichnis; laws cited in the text | LF 2.7, ADR-7 | `@jurisdiction`, `@legislation`, `\citelaw` |
 | Appendix parts "Anhang I: …" | LF 2.8 | `\addappendix` |
 | List of AI tools, AI citations | LF 1.6, 2.9 | `\aitool`, `\aicite` |

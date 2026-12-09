@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.3.1 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.3.2 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -237,7 +237,8 @@
 % A plain LaTeX page style: with scrlayer-scrpage the header moved down by
 % 1.9 bp on some pages (measured, tests/test_template.py).
 \def\ps@fom{%
-  \def\@oddhead{\hfil{\fom@nocounthere\fom@font{12}{13.8}\thepage}\hfil}%
+  \def\@oddhead{\fom@iflandscapepage\fom@landscapehead
+    {\hfil{\fom@nocounthere\fom@font{12}{13.8}\thepage}\hfil}}%
   \let\@evenhead\@oddhead
   \def\@oddfoot{}\let\@evenfoot\@oddfoot}
 \pagestyle{fom}
@@ -371,6 +372,79 @@
 % Inside floats: single line spacing, centred content (ITM 5.7).
 \g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}
 \AddToHook{env/longtable/begin}{\fom@font{12}{13.8}}
+
+% Landscape figures and tables (B-6): \begin{landscapefigure} ...
+% \end{landscapefigure}, likewise landscapetable, with \caption, \label and
+% \source as in figure and table. The float is turned by 90 degrees on a page
+% of its own: its top lies at the left edge, the binding (LF 1.2 (9): wide
+% margin left), the usual way for a one-sided print. It goes out at the start
+% of the next page, so the text runs on to the end of the page instead of
+% leaving it nearly empty, as a landscape environment with its page break does.
+% The PDF shows that page in landscape (/Rotate 90, as pdflscape). The guides
+% say nothing about landscape pages; the page number stays where it is on
+% every page (LF 1.2 (10), ITM 5.1): upright in the header, centred over the
+% text, now of the page read in landscape, i.e. 2 cm from the binding edge.
+\newattribute\fom@landscapeattr
+\directlua{
+  fom = fom or {}
+  local attr = luatexbase.registernumber("fom@landscapeattr")
+  local hlist, vlist = node.id("hlist"), node.id("vlist")
+  local function scan(head)
+    for n in node.traverse(head) do
+      if node.has_attribute(n, attr) then return true end
+      if (n.id == hlist or n.id == vlist) and n.head and scan(n.head) then return true end
+    end
+    return false
+  end
+  function fom.landscapepage(box)
+    local b = tex.box[box]
+    tex.sprint(b and b.head and scan(b.head) and "1" or "0")
+  end
+}
+% Called in the header, where \@outputbox holds the body of the page.
+\newcommand*\fom@iflandscapepage{%
+  \ifnum\directlua{fom.landscapepage(\number\@outputbox)}=1
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+% /Rotate 90 for the page being shipped out, removed after it.
+\newif\iffom@rotated
+\newtoks\fom@pageattr
+\newcommand*\fom@rotatepage{%
+  \IfPDFManagementActiveTF{\csname pdfmanagement_add:nnn\endcsname{ThisPage}{Rotate}{90}}{%
+    \global\fom@rotatedtrue
+    \global\fom@pageattr\expandafter{\the\pdfpageattr}%
+    \global\pdfpageattr\expandafter{\the\pdfpageattr/Rotate 90}}}
+\AddToHook{shipout/after}{%
+  \iffom@rotated
+    \global\pdfpageattr\expandafter{\the\fom@pageattr}\global\fom@rotatedfalse
+  \fi}
+% The page number of a landscape page: the header box starts at the left
+% margin on the baseline of the header; the header of the turned page has its
+% baseline \headsep left of the text (2 cm + 11.34 bp from the edge, as on
+% every page) and its centre half the text height below the top of the text.
+% Turned as the float, counter-clockwise.
+\newcommand*\fom@landscapehead{%
+  \fom@rotatepage
+  \rlap{\kern-\headsep\lower\dimexpr\headsep+.5\textheight\relax\hbox{%
+    \pdfextension save\relax
+    \pdfextension setmatrix{0 1 -1 0}\relax
+    \hbox to\z@{\hss\fom@nocounthere\fom@font{12}{13.8}\thepage\hss}%
+    \pdfextension restore\relax}}%
+  \hfil}
+\newsavebox\fom@landscapebox
+\newcommand*\fom@landscape@begin[1]{%
+  \@float{#1}[p]%
+  \setattribute\fom@landscapeattr{1}%
+  \begin{lrbox}\fom@landscapebox
+  % The width of the text is the height of the turned page; the content
+  % starts at its top like the content of a normal page.
+  \begin{minipage}[c][\textwidth][t]{\textheight}%
+  \@floatboxreset}
+\newcommand*\fom@landscape@end{%
+  \end{minipage}\end{lrbox}%
+  \rotatebox{90}{\usebox\fom@landscapebox}%
+  \end@float}
+\NewDocumentEnvironment{landscapefigure}{}{\fom@landscape@begin{figure}}{\fom@landscape@end}
+\NewDocumentEnvironment{landscapetable}{}{\fom@landscape@begin{table}}{\fom@landscape@end}
 
 % Source below a figure or table (LF 2.3): "Quelle: In Anlehnung an
 % Langguth, H., Wertmanagement, 2008, S. 8". \source{<text>} prints the line;

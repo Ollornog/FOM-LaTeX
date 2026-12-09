@@ -6,6 +6,27 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-09
+
+### Added
+
+- Landscape figures and tables (B-6): `landscapefigure` and `landscapetable` work like `figure` and
+  `table` (caption, label, source line, lists, `scripts/check-thesis.sh`) and put the content on a
+  page of its own, turned so that its top lies at the binding. The PDF shows the page in landscape
+  (/Rotate 90), the page number stands upright at the top centre of the page as read, as on every
+  page (LF 1.2 (10)), and the text runs on to the end of the page before it instead of breaking
+  there as `pdflscape`'s `landscape` does. To update: replace `fom-latex.cls` and
+  `scripts/check-thesis.sh` with those of 0.3.2, then use the environments instead of `\rotatebox`
+  or `landscape` around a float.
+
+### Fixed
+
+- URLs in the bibliography (B-5) are set in the font of the text, as the guide's examples, not in a
+  typewriter font. A URL no longer breaks inside or directly after "https://" ("<https:" at the end of a
+  line, "//www…" on the next, on a phone "<https: //www…"); it breaks preferably after "/", ".", "-" or
+  "_", after a letter or digit only where a part does not fit on a line. To update: replace
+  `fom-cite-common.def` with the one of 0.3.2.
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
@@ -190,7 +211,8 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.1.0...v0.2.0
