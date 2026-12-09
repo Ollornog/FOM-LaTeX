@@ -146,6 +146,10 @@ one in the bibliography. IEEE and `guide=itm`: one list (`guide=itm, legalsource
 court decisions and laws of their own, ITM 6.3). Court decisions and laws in the bibliography for
 the whole paper: `legalsources=bibliography` in `\documentclass`.
 
+Every list after the text starts a new page. `backmatter=continuous` in `\documentclass` lets the
+lists after the bibliography (court decisions, laws, other sources, AI tools) run on below the one
+before; the bibliography, the appendix and the declaration still start a new page.
+
 ## Formulas
 
 LF 2.5: set off from the text, indented 1 cm (with `guide=itm` centred, ITM 5.8), numbered, captioned "Formel 1: …" with a source. A

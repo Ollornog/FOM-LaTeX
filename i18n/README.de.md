@@ -83,6 +83,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `language` | `german` (Vorgabe), `english` | englische Überschriften, Titelseiten und Zitierwörter für eine Arbeit auf Englisch (nach Absprache mit der Betreuung) |
 | `onlinestyle` | `full` (Vorgabe), `url` | Internetquellen nur mit URL und Zugriffsdatum, die Variante aus LF 2.6 (nicht bei IEEE) |
 | `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
+| `backmatter` | `newpage` (Vorgabe), `continuous` | die Verzeichnisse nach dem Text je auf einer neuen Seite, oder mit `continuous` Rechtsprechungs-, Gesetzes-, Quellen- und KI-Hilfsmittelverzeichnis direkt unter dem Verzeichnis davor; das erste Verzeichnis nach dem Text, der Anhang und die Erklärung beginnen weiter auf einer neuen Seite ([ADR-16](../backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
 | `unofficial` | – | der Vermerk „LaTeX-Vorlage inoffiziell“ unter dem Logo; für die Beispiel-PDFs der Vorlage, nicht für eine Arbeit (das Release setzt ihn mit `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 

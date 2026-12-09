@@ -82,6 +82,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `language` | `german` (default), `english` | English headings, title pages and citation words for a paper in English (after agreement with the supervisor) |
 | `onlinestyle` | `full` (default), `url` | Internet sources by URL and access date only, the variant of LF 2.6 (not with IEEE) |
 | `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
+| `backmatter` | `newpage` (default), `continuous` | the lists after the text each on a new page, or with `continuous` the court decisions, laws, other sources and the AI tools list running on below the list before; the first list after the text, the appendix and the declaration still start a new page ([ADR-16](backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
 | `unofficial` | – | the mark "LaTeX-Vorlage inoffiziell" below the logo; for the template's own example PDFs, not for a paper (the release passes it with `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 

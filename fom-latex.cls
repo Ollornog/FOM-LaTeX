@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.3.3 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.3.4 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -47,6 +47,10 @@
 %                                                        the bibliography (LF 2.7);
 %                                                        with guide=itm one list
 %                                                        unless set (ITM 6.3)
+%   backmatter = newpage (default) | continuous          lists after the text each
+%                                                        on a new page, or the
+%                                                        second and later ones
+%                                                        running on (ADR-16)
 %   yearparens = true | false (default)                  chicago-short: "Vgl. Name
 %                                                        (2018), S. 39" (ITM 6.2.1)
 %   unofficial = true | false (default)                  "LaTeX-Vorlage inoffiziell"
@@ -59,6 +63,7 @@
 \newcommand*\fom@language{german}
 \newcommand*\fom@onlinestyle{full}
 \newcommand*\fom@legalsources{}
+\newcommand*\fom@backmatter{newpage}
 \newif\iffom@ibid
 \newif\iffom@yearparens
 \newif\iffom@unofficial
@@ -82,6 +87,8 @@
   onlinestyle.usage = load,
   legalsources.store = \fom@legalsources,
   legalsources.usage = load,
+  backmatter.store = \fom@backmatter,
+  backmatter.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -142,6 +149,18 @@
   \Ifstr{\fom@citestyle}{ieee}
     {\ClassWarningNoLine{fom-latex}{legalsources=separate has no effect with citestyle=ieee}}
     {\fom@itmlegaltrue}}{}\fi\fi
+% Lists after the text (ADR-16): newpage, each list on a new page as up to
+% 0.3.3, or continuous, as a user asked: the first list after the text (and
+% after the appendix with guide=general) still starts a new page, the
+% bibliography's further lists (court decisions, laws, other sources) and the
+% AI tools list run on below the one before, with the space before a chapter
+% heading. The template's notes on LF and ITM (ADR-9, ADR-16) record no rule
+% for a page break there; the default keeps the page break for the users
+% of the template. Appendix, glossary and
+% declaration keep their new page. See \fom@backbreak.
+\fom@checkoption{backmatter}{\fom@backmatter}{newpage,continuous}{newpage}
+\newif\iffom@backcontinuous
+\Ifstr{\fom@backmatter}{continuous}{\fom@backcontinuoustrue}{}
 % chicago-short with the year in brackets, "Vgl. Name (2018), S. 39", the
 % example of ITM 6.2.1 (T-26, ADR-10).
 \iffom@yearparens\Ifstr{\fom@citestyle}{chicago-short}{}{%
@@ -853,9 +872,16 @@
 \newcommand*\fom@aitools{}
 \newcommand\aitool[1]{\g@addto@macro\fom@aitools{\fom@aitoolentry{#1}}}
 \newcommand\fom@aitoolentry[1]{\noindent\hangindent=1cm #1\par}
+% \fom@backbreak: before a list that follows another list after the text
+% (ADR-16). newpage: a new page. continuous: the list runs on; its heading
+% keeps the chapter's 12 bp before it (dropped at the top of a page) and goes
+% to the next page unless the heading, the gap below it and about three
+% lines of the first entry fit, so that it never stands alone at the foot.
+\newcommand\fom@backbreak{%
+  \iffom@backcontinuous\par\needspace{5\baselineskip}\else\clearpage\fi}
 \newcommand\fom@printaitools{%
   \ifx\fom@aitools\@empty\else
-    \clearpage
+    \fom@backbreak
     \iffom@itm\fom@backchap{\fom@s{aitoolsitm}}\else\fom@backchap{\fom@s{aitools}}\fi
     \fom@singleafterheading
     {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%

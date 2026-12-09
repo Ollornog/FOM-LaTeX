@@ -148,6 +148,11 @@ hält ihn im Literaturverzeichnis. IEEE und `guide=itm`: ein Verzeichnis (`guide
 eigene Verzeichnisse für Urteile und Gesetze, ITM 6.3). Urteile und Gesetze für die ganze Arbeit im
 Literaturverzeichnis: `legalsources=bibliography` in `\documentclass`.
 
+Jedes Verzeichnis nach dem Text beginnt auf einer neuen Seite. `backmatter=continuous` in
+`\documentclass` lässt die Verzeichnisse nach dem Literaturverzeichnis (Rechtsprechung, Gesetze,
+Quellen, KI-Hilfsmittel) direkt unter dem Verzeichnis davor weiterlaufen; Literaturverzeichnis,
+Anhang und Erklärung beginnen weiter auf einer neuen Seite.
+
 ## Formeln
 
 LF 2.5: vom Text abgesetzt, 1 cm eingerückt (mit `guide=itm` zentriert, ITM 5.8), nummeriert, beschriftet „Formel 1: …“ mit Quelle.
