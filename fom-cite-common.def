@@ -27,7 +27,7 @@
 \setlength{\bibhang}{1cm}
 \setlength{\bibitemsep}{6bp}
 \setlength{\bibinitsep}{32.7bp}% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt)
-% URLs (LF 2.6: "<URL>"; B-5): in the font of the text, as the guide's Word
+% URLs (LF 2.6: "<URL>"; B-6): in the font of the text, as the guide's Word
 % examples, not in a typewriter font. A URL breaks preferably after "/", ".",
 % "-" or "_", after a letter or digit only if a part does not fit on a line,
 % and never inside "https://" or directly after it: biblatex's big break

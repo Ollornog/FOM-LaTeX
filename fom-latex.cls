@@ -373,7 +373,7 @@
 \g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}
 \AddToHook{env/longtable/begin}{\fom@font{12}{13.8}}
 
-% Landscape figures and tables (B-6): \begin{landscapefigure} ...
+% Landscape figures and tables (B-7): \begin{landscapefigure} ...
 % \end{landscapefigure}, likewise landscapetable, with \caption, \label and
 % \source as in figure and table. The float is turned by 90 degrees on a page
 % of its own: its top lies at the left edge, the binding (LF 1.2 (9): wide

@@ -2,12 +2,12 @@
 type: Bug
 title: "URLs in the bibliography: typewriter font, and a line break directly after 'https:'"
 status: erledigt
-id: B-5
+id: B-6
 milestone: M-4
 points: 2
 created: '2026-12-09'
 ---
-# B-5 — URLs in the bibliography: typewriter font, and a line break directly after 'https:'
+# B-6 — URLs in the bibliography: typewriter font, and a line break directly after 'https:'
 
 Found in real use (2026-12-09, reading a thesis on a phone): a long URL broke as "<https:" at the end of
 a line and "//www…" on the next; a phone viewer showed "<https: //www…". biblatex makes ":" its

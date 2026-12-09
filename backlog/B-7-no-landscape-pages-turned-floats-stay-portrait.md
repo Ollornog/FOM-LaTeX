@@ -2,12 +2,12 @@
 type: Bug
 title: "No landscape pages: turned floats stay portrait in the PDF, pdflscape puts the page number at the side"
 status: erledigt
-id: B-6
+id: B-7
 milestone: M-4
 points: 5
 created: '2026-12-09'
 ---
-# B-6 — No landscape pages: turned floats stay portrait in the PDF, pdflscape puts the page number at the side
+# B-7 — No landscape pages: turned floats stay portrait in the PDF, pdflscape puts the page number at the side
 
 Found in real use (2026-12-09): the template had no way to set a wide figure or table. A float with
 `\rotatebox{90}` stays a portrait page in the PDF (the reader turns the phone); `pdflscape`'s

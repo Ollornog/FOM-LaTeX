@@ -524,7 +524,7 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Allein" in chk.stdout and "ohne_stichwort" in chk.stdout)
     r.check("check-thesis.sh reports a captioned formula without source (LF 2.5)",
             re.search(r"❌ Ohne Quellenzeile .*f:ohne", chk.stdout) is not None, chk.stdout[-700:])
-    r.check("check-thesis.sh sees a landscape table: without source, directly after a heading (LF 2.3, B-6)",
+    r.check("check-thesis.sh sees a landscape table: without source, directly after a heading (LF 2.3, B-7)",
             re.search(r"❌ Ohne Quellenzeile .*tab:querohne", chk.stdout) is not None
             and re.search(r"❌ Abbildung oder Tabelle direkt nach einer Überschrift.*faultchapter\.tex:30",
                           chk.stdout) is not None, chk.stdout[-700:])
@@ -1314,7 +1314,7 @@ with tempfile.TemporaryDirectory() as tmp:
             r.check(f"guide={guide}: caption 32.7 bp below the text line, {what} (LF p. 15, T-25)",
                     a is not None and b is not None and near(b - a, 32.7, 0.1), f"{a} {b}")
 
-    # ---- Landscape figure and table (B-6): a page of their own shown in landscape (/Rotate 90), the
+    # ---- Landscape figure and table (B-7): a page of their own shown in landscape (/Rotate 90), the
     #      text runs on to the end of its page, the page number upright in the header of the page read in
     #      landscape (LF 1.2 (10)), captions in the lists. pdftotext reports a turned page in the
     #      coordinates of the page as shown: 841.89 bp wide, the text 2 cm from the left (the bottom
@@ -1371,7 +1371,7 @@ with tempfile.TemporaryDirectory() as tmp:
     tinfo = subprocess.run(["pdfinfo", "-f", "1", "-l", str(page_count(thesis)), str(thesis)],
                            capture_output=True, text=True).stdout
     trot = [int(p) for p, a in re.findall(r"^Page +(\d+) rot: +(-?\d+)", tinfo, re.M) if a == "90"]
-    r.check("example thesis: one landscape page, the figure 'Zeitstrahl des Projekts (Querformat)' (B-6)",
+    r.check("example thesis: one landscape page, the figure 'Zeitstrahl des Projekts (Querformat)' (B-7)",
             len(trot) == 1 and "Abbildung 2: Zeitstrahl des Projekts" in flat(page_text(thesis, trot[0])), f"{trot}")
     lchk = subprocess.run(["bash", "scripts/check-thesis.sh", "landscape.tex"], cwd=lsd, capture_output=True,
                           text=True) if rot else None
@@ -1379,7 +1379,7 @@ with tempfile.TemporaryDirectory() as tmp:
             lchk is not None and "✅ Jede Abbildung, Tabelle und Formel hat eine Quellenzeile" in lchk.stdout,
             lchk.stdout[-500:] if lchk else "")
 
-    # ---- URLs in the bibliography (LF 2.6, B-5): font of the text, no break inside or directly after
+    # ---- URLs in the bibliography (LF 2.6, B-6): font of the text, no break inside or directly after
     #      "https://". The entry below put "<https:" at the end of a line up to 0.3.1.
     ud = work / "urls"
     ud.mkdir()
@@ -1400,7 +1400,7 @@ with tempfile.TemporaryDirectory() as tmp:
     lines = subprocess.run(["pdftotext", "-layout", "-f", str(p_url), "-l", str(p_url), str(upd), "-"],
                            capture_output=True, text=True).stdout.splitlines() if p_url else []
     ends = [ln.rstrip() for ln in lines if re.search(r"https?:/{0,2}$", ln.rstrip())]
-    r.check("URL: no line ends with 'https:', 'https:/' or 'https://' (B-5)",
+    r.check("URL: no line ends with 'https:', 'https:/' or 'https://' (B-6)",
             any("example.org/fileadmin" in ln for ln in lines) and not ends, " | ".join(ends or lines[-12:]))
     r.check("URL: the whole address in the text and in the link ('<https://www.example.org/…pdf>')",
             "<https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"

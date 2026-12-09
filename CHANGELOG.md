@@ -10,7 +10,7 @@ All notable changes are listed here. The format follows
 
 ### Added
 
-- Landscape figures and tables (B-6): `landscapefigure` and `landscapetable` work like `figure` and
+- Landscape figures and tables (B-7): `landscapefigure` and `landscapetable` work like `figure` and
   `table` (caption, label, source line, lists, `scripts/check-thesis.sh`) and put the content on a
   page of its own, turned so that its top lies at the binding. The PDF shows the page in landscape
   (/Rotate 90), the page number stands upright at the top centre of the page as read, as on every
@@ -21,7 +21,7 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
-- URLs in the bibliography (B-5) are set in the font of the text, as the guide's examples, not in a
+- URLs in the bibliography (B-6) are set in the font of the text, as the guide's examples, not in a
   typewriter font. A URL no longer breaks inside or directly after "https://" ("<https:" at the end of a
   line, "//www…" on the next, on a phone "<https: //www…"); it breaks preferably after "/", ".", "-" or
   "_", after a letter or digit only where a part does not fit on a line. To update: replace
