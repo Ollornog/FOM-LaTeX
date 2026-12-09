@@ -55,6 +55,7 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
 | `language` | `german` (default), `english` |
 | `onlinestyle` | `full` (default), `url` (Internet sources by URL and access date only, LF 2.6) |
 | `legalsources` | `separate` (default), `bibliography` (court decisions and laws in the bibliography); with `guide=itm` one list unless set |
+| `backmatter` | `newpage` (default), `continuous` (the lists after the bibliography run on below it instead of starting a new page) |
 | `yearparens` | with chicago-short the year in brackets: "Vgl. Theisen (2021), S. 187." |
 | `unofficial` | "LaTeX-Vorlage inoffiziell" below the logo, for the template's own example PDFs; never in a paper |
 

@@ -351,19 +351,21 @@
   \renewcommand*\fom@bibheading{fom:chapter}
   \renewcommand*\fom@bibsubheading{fom:chapter}
 \fi
+% Each further list starts with \fom@backbreak: a new page, or with
+% backmatter=continuous on the same page (ADR-16, fom-latex.cls).
 \newcommand\fom@printbibliography{%
   \iffom@itmlegal
     \iffom@hasitmmain
       \printbibliography[check=fom:itmmain, heading=\fom@bibheading, title={\fom@s{bibliography}}]%
     \fi
     \iffom@hascourt
-      \clearpage
+      \fom@backbreak
       \begin{refcontext}[sorting=fomcourt]
         \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={\fom@s{courts}}]%
       \end{refcontext}%
     \fi
     \iffom@haslaw
-      \clearpage
+      \fom@backbreak
       \printbibliography[check=fom:laws, heading=\fom@bibheading, title={\fom@s{laws}}]%
     \fi
   \else\iffom@itm
@@ -382,13 +384,13 @@
       \fi
     \fi
     \iffom@hascourt
-      \clearpage
+      \fom@backbreak
       \begin{refcontext}[sorting=fomcourt]
         \printbibliography[type=jurisdiction, heading=\fom@bibheading, title={\fom@s{courts}}]%
       \end{refcontext}%
     \fi
     \iffom@hassource
-      \clearpage
+      \fom@backbreak
       \printbibliography[check=fom:source, heading=\fom@bibheading, title={\fom@s{sources}}]%
     \fi
   \fi\fi}

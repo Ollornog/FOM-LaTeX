@@ -6,6 +6,20 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-09
+
+### Added
+
+- Option `backmatter=continuous` (T-30, ADR-16): the lists after the bibliography (court decisions,
+  laws, other sources) and the AI tools list run on below the list before instead of starting a new
+  page; a heading moves to the next page with its first entry rather than stand alone at the foot.
+  The first list after the text, the appendix, the glossary and the declaration still start a new
+  page, and the parts of the appendix are set exactly as with the default, so the number of text
+  pages for the scope check stays the same. The default
+  `backmatter=newpage` keeps every list on a new page as before; the template's notes on the guides
+  record no rule for this break. To update: replace `fom-latex.cls` and `fom-cite-common.def` with
+  those of 0.3.4.
+
 ## [0.3.3] - 2026-12-09
 
 ### Changed
@@ -230,7 +244,8 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...v0.3.1

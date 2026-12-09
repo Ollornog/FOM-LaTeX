@@ -648,6 +648,85 @@ with tempfile.TemporaryDirectory() as tmp:
             and "BVerfG" not in illit and "Urheberrecht" not in illit and "Quellenverzeichnis" not in iltoc,
             illit[:300])
 
+    # backmatter=continuous (T-30, ADR-16): the lists after the bibliography run on below the one before;
+    # the first list after the text, the appendix and the declaration start a new page; the default keeps a
+    # page per list. A heading is never left alone at the foot: each heading is found with its first entry.
+    def text_pages(d: Path) -> str:
+        aux = d / "thesis.aux"
+        found = re.findall(r"fom@textpages\{(\d+)\}", aux.read_text(encoding="utf-8")) if aux.exists() else []
+        return found[-1] if found else ""
+
+    def toc_words(pdf: Path) -> str:
+        return re.sub(r"[\d.]+", "", flat(page_text(pdf, 2) + page_text(pdf, 3)))
+
+    bc = variant(work, "backmatter", **{"citestyle=chicago": "citestyle=chicago, backmatter=continuous",
+                                         "% \\makedeclaration": "\\makedeclaration"})
+    bi = variant(work, "backmatter-itm", **{
+        "citestyle=chicago": "citestyle=chicago, guide=itm, legalsources=separate, backmatter=continuous"})
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        bc_res, bi_res = pool.map(lambda d: build(d, "thesis.tex"), (bc, bi))
+    bcpdf, bipdf = bc / "thesis.pdf", bi / "thesis.pdf"
+    bclog = (bc / "thesis.log").read_text(encoding="utf-8", errors="replace") if bc_res.returncode == 0 else ""
+    r.check("backmatter=continuous builds without warnings", bc_res.returncode == 0 and not warnings_of(bclog),
+            bc_res.stdout[-300:] + " | ".join(warnings_of(bclog)[:3]))
+    d_lit = find_page(thesis, "Literaturverzeichnis Autor", p_intro)
+    d_jur = find_page(thesis, "Rechtsprechungsverzeichnis BVerfG", d_lit)
+    d_src = find_page(thesis, "Quellenverzeichnis DIN", d_lit)
+    d_ai = find_page(thesis, "KI-Hilfsmittelverzeichnis ChatGPT", d_lit)
+    r.check("default backmatter=newpage: bibliography, court decisions, other sources and AI tools list each "
+            "on a new page, as up to 0.3.3 (ADR-16)", 0 < d_lit < d_jur < d_src < d_ai, f"{d_lit} {d_jur} {d_src} {d_ai}")
+    b_intro = find_page(bcpdf, "Platzhaltertext: Die Einleitung") if bc_res.returncode == 0 else 0
+    b_app = find_page(bcpdf, "Anhang I: Fragebogen", b_intro) if b_intro else 0
+    b_lit = find_page(bcpdf, "Literaturverzeichnis Autor", b_intro) if b_intro else 0
+    b_jur = find_page(bcpdf, "Rechtsprechungsverzeichnis BVerfG", b_lit) if b_lit else 0
+    b_src = find_page(bcpdf, "Quellenverzeichnis DIN", b_lit) if b_lit else 0
+    b_ai = find_page(bcpdf, "KI-Hilfsmittelverzeichnis ChatGPT", b_lit) if b_lit else 0
+    b_decl = find_page(bcpdf, "Eigenständigkeitserklärung Hiermit", b_lit) if b_lit else 0
+    r.check("backmatter=continuous: court decisions on the page of the bibliography, the AI tools list on the "
+            "page of the other sources, each heading with its first entry (ADR-16)",
+            b_lit > 0 and b_jur == b_lit and b_src >= b_jur and b_ai == b_src, f"{b_lit} {b_jur} {b_src} {b_ai}")
+    r.check("backmatter=continuous: the text ends on the same page and the bibliography starts a new page as "
+            "with the default (scope check, \\fom@textpages)",
+            text_pages(bc) != "" and text_pages(bc) == text_pages(work) and b_lit - b_intro == d_lit - p_intro
+            and 0 < b_app < b_lit and "Anhang" not in flat(page_text(bcpdf, b_lit)),
+            f"text pages {text_pages(bc)} vs {text_pages(work)}, bibliography {b_lit - b_intro} vs {d_lit - p_intro}")
+    def gap(pdf: Path, page: int, head: str, entry: str) -> float:
+        ws = words(pdf, page) if page else []
+        h = next((w for w in ws if w[4] == head), None)
+        e = next((w for w in ws if w[4] == entry and h and w[1] > h[1]), None)
+        return round(e[1] - h[1], 2) if h and e else -1.0
+
+    r.check("backmatter=continuous: a list running on keeps the gap of 26.7 bp between heading and first entry "
+            "(ADR-9), as on a page of its own",
+            gap(bcpdf, b_ai, "KI-Hilfsmittelverzeichnis", "ChatGPT,") == gap(thesis, d_ai, "KI-Hilfsmittelverzeichnis",
+                                                                            "ChatGPT,") > 0
+            and gap(bcpdf, b_jur, "Rechtsprechungsverzeichnis", "BVerfG,")
+            == gap(thesis, d_jur, "Rechtsprechungsverzeichnis", "BVerfG,") > 0,
+            f"{gap(bcpdf, b_ai, 'KI-Hilfsmittelverzeichnis', 'ChatGPT,')} "
+            f"{gap(thesis, d_ai, 'KI-Hilfsmittelverzeichnis', 'ChatGPT,')}")
+    parts = ("Anhang I: Fragebogen", "Anhang II: Interviewleitfaden")
+    d_parts = [find_page(thesis, s, p_intro) for s in parts]
+    b_parts = [find_page(bcpdf, s, b_intro) if b_intro else 0 for s in parts]
+    r.check("backmatter=continuous: the appendix and each of its parts on the same pages as with the default "
+            "(the option does not touch the appendix)",
+            all(d_parts) and b_parts == d_parts and b_parts[0] == b_app,
+            f"{b_parts} vs {d_parts}")
+    r.check("backmatter=continuous: the declaration starts a new page; contents unchanged but for page numbers",
+            b_decl == page_count(bcpdf) and b_decl > b_ai and "KI-Hilfsmittelverzeichnis" not in page_text(bcpdf, b_decl)
+            and toc_words(bcpdf) == toc_words(thesis), f"{b_decl} {b_ai} {page_count(bcpdf)}")
+    bilog = (bi / "thesis.log").read_text(encoding="utf-8", errors="replace") if bi_res.returncode == 0 else ""
+    i_lit = find_page(bipdf, "Literaturverzeichnis Autor") if bi_res.returncode == 0 else 0
+    i_jur = find_page(bipdf, "Rechtsprechungsverzeichnis BVerfG", i_lit) if i_lit else 0
+    i_law = find_page(bipdf, "Gesetzesverzeichnis Gesetz über", i_lit) if i_lit else 0
+    i_ai = find_page(bipdf, "KI-Verzeichnis ChatGPT", i_lit) if i_lit else 0
+    i_app = find_page(bipdf, "Anhang I: Fragebogen", i_lit) if i_lit else 0
+    r.check("guide=itm, legalsources=separate, backmatter=continuous: bibliography, court decisions, laws and "
+            "KI-Verzeichnis run on, the appendix after them starts a new page (ITM 2.1, ADR-16)",
+            bi_res.returncode == 0 and not warnings_of(bilog) and 0 < i_lit <= i_jur <= i_law <= i_ai < i_app
+            and i_ai - i_lit < 2 and "KI-Verzeichnis" not in page_text(bipdf, i_app)
+            and re.match(r"\s*\d+\s+Anhang\s", page_text(bipdf, i_app)) is not None,
+            bi_res.stdout[-300:] + " | ".join(warnings_of(bilog)[:3]) + f" {i_lit} {i_jur} {i_law} {i_ai} {i_app}")
+
     ie = variant(work, "ieee", **{"citestyle=chicago": "citestyle=ieee"})
     res = build(ie, "thesis.tex")
     it = flat(subprocess.run(["pdftotext", str(ie / "thesis.pdf"), "-"], capture_output=True, text=True).stdout)
