@@ -18,3 +18,8 @@ with "LaTeX-Vorlage" and "inoffiziell" below it on the title page and in the rep
 `NOTICE.md` says that the logo is not under the MIT License. `\logo{}` removes it.
 
 **Consequences:** if FOM objects, the logo is removed and `\logo{}` becomes the default.
+
+**Amended 2026-12-09 (B-3):** the mark appeared on every title page, also in the papers students hand
+in. Since 0.3.1 it is the class option `unofficial`, off by default; the release build passes it for
+the example PDFs (`latexmk -usepretex=…`), the start files never set it. The repository logo
+(`docs/logo.png`) keeps its mark.

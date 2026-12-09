@@ -9,7 +9,8 @@
 Inoffizielle LaTeX-Vorlage für Seminararbeiten, Exposés sowie Bachelor- und Master-Thesen an der FOM
 Hochschule für Oekonomie & Management. **Das ist keine offizielle Vorlage der FOM Hochschule**; sie
 ist nicht von ihr freigegeben, und das FOM-Logo auf dem Titelblatt ist eine Marke der FOM
-Hochschule ([Hinweise](../NOTICE.md)).
+Hochschule ([Hinweise](../NOTICE.md)). Die eigene Arbeit zeigt das Logo allein; der Vermerk
+„LaTeX-Vorlage inoffiziell“ darunter steht nur in den Beispiel-PDFs der Releases.
 
 Sie setzt den *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbeiten* (Januar 2024,
 „LF“) und die Formatvorlagen der Word-Datei *Formatvorlage Seminararbeiten* aus dem Modul
@@ -83,6 +84,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `onlinestyle` | `full` (Vorgabe), `url` | Internetquellen nur mit URL und Zugriffsdatum, die Variante aus LF 2.6 (nicht bei IEEE) |
 | `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
 | `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
+| `unofficial` | – | der Vermerk „LaTeX-Vorlage inoffiziell“ unter dem Logo; für die Beispiel-PDFs der Vorlage, nicht für eine Arbeit (das Release setzt ihn mit `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
 **Exposé** (`type=expose`, Modul „Exposé“, ca. 1.500 Wörter): Titelblatt „Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …“ (für eine Master-Thesis

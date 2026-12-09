@@ -9,6 +9,8 @@
 Unofficial LaTeX template for seminar papers, exposés and bachelor or master theses at FOM Hochschule für
 Oekonomie & Management. **This is not an official template of FOM Hochschule**; it is not endorsed
 by it, and the FOM logo on the title page is a trademark of FOM Hochschule ([notices](NOTICE.md)).
+Your paper shows the logo alone; the mark "LaTeX-Vorlage inoffiziell" below it appears only in the
+example PDFs of the releases.
 
 It implements the *Leitfaden zur formalen Gestaltung von Seminar- und Abschlussarbeiten* (January
 2024, "LF") and the styles of the Word template *Formatvorlage Seminararbeiten* of the module
@@ -81,6 +83,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `onlinestyle` | `full` (default), `url` | Internet sources by URL and access date only, the variant of LF 2.6 (not with IEEE) |
 | `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
 | `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
+| `unofficial` | – | the mark "LaTeX-Vorlage inoffiziell" below the logo; for the template's own example PDFs, not for a paper (the release passes it with `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
 **Exposé** (`type=expose`, module "Exposé", about 1,500 words): title page "Exposé zur
 Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …" (`\thesiskind{Exposé zur Master-Thesis}`

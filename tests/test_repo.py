@@ -115,6 +115,16 @@ _pdf_missing = [e for e in _examples if f"build/{e}.pdf" not in _release_yml]
 r.check(f"release: examples {', '.join(_examples)} and folders {', '.join(_dirs)} in the ZIP, each as example PDF",
         not _zip_missing and not _pdf_missing and "expose" in _dirs, f"{_zip_missing} {_pdf_missing}")
 
+# ---- The mark "LaTeX-Vorlage inoffiziell" belongs to the template's own example PDFs only (B-3): the release
+# build passes the option, the start files that students copy never set it.
+_flagged = [e for e in _examples if re.search(r"\\documentclass\[[^\]]*\bunofficial\b",
+                                              (ROOT / f"{e}.tex").read_text(encoding="utf-8"))]
+r.check("start files thesis.tex, seminar.tex, expose.tex do not set the option unofficial", not _flagged,
+        " | ".join(_flagged))
+r.check("release builds the example PDFs with the option unofficial (mark below the logo)",
+        re.search(r"latexmk -usepretex='\\PassOptionsToClass\{unofficial\}\{fom-latex\}'", _release_yml)
+        is not None)
+
 # ---- scripts/check-thesis.sh runs on macOS (T-9): bash 3.2 and BSD grep, sed and paste
 _ct = [ln for ln in (ROOT / "scripts/check-thesis.sh").read_text(encoding="utf-8").splitlines()
        if not ln.lstrip().startswith("#")]

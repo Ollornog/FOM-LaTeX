@@ -41,7 +41,10 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          latexmk
+          # The example PDFs are the template's showcase: they carry the mark "LaTeX-Vorlage
+          # inoffiziell" below the FOM logo (ADR-5). The option is passed here, never written into
+          # thesis.tex, seminar.tex or expose.tex, which students copy (B-3).
+          latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'
           mkdir -p dist
           cp build/thesis.pdf "dist/fom-latex-$TAG-thesis-example.pdf"
           cp build/seminar.pdf "dist/fom-latex-$TAG-seminar-example.pdf"

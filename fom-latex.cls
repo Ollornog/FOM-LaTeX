@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/08 v0.3.0 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.3.1 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -49,6 +49,10 @@
 %                                                        unless set (ITM 6.3)
 %   yearparens = true | false (default)                  chicago-short: "Vgl. Name
 %                                                        (2018), S. 39" (ITM 6.2.1)
+%   unofficial = true | false (default)                  "LaTeX-Vorlage inoffiziell"
+%                                                        below the logo; only for
+%                                                        the template's own example
+%                                                        PDFs (ADR-5, B-3)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
@@ -57,6 +61,7 @@
 \newcommand*\fom@legalsources{}
 \newif\iffom@ibid
 \newif\iffom@yearparens
+\newif\iffom@unofficial
 \newif\iffom@itm
 \DeclareKeys[fom]{
   type.store = \fom@type,
@@ -69,6 +74,8 @@
   ibid.usage = load,
   yearparens.if = fom@yearparens,
   yearparens.usage = load,
+  unofficial.if = fom@unofficial,
+  unofficial.usage = load,
   language.store = \fom@language,
   language.usage = load,
   onlinestyle.store = \fom@onlinestyle,
@@ -510,7 +517,7 @@
 \newcommand*\place[1]{\renewcommand*\fom@place{#1}}
 % Optional image of the signature for the PDF upload (LF 1.3, footnote 21).
 \newcommand*\signature[1]{\renewcommand*\fom@signature{#1}}
-% Logo on the title page; \logo{} removes logo and the "unofficial" mark.
+% Logo on the title page; \logo{} removes it.
 \newcommand*\logo[1]{\renewcommand*\fom@logo{#1}}
 % Title page from the Online-Campus (LF 2.1: FOM provides the title page of a
 % thesis): \titlepagepdf{titelblatt.pdf} puts the first page of that PDF in
@@ -546,13 +553,16 @@
 % (LF 1.2 (10)).
 \AtBeginDocument{\pagenumbering{Roman}}
 
-% Logo with the mark "LaTeX-Vorlage, inoffiziell" below it: this template is
-% not an official template of FOM Hochschule.
+% The FOM logo. With the option unofficial the mark "LaTeX-Vorlage
+% inoffiziell" stands below it: the example PDFs, screenshots and release
+% previews of this template are not documents of FOM Hochschule (ADR-5). A
+% student's paper shows the logo alone, as the title page models do (LF
+% Anhang 3 and 4, ITM Anhang I; B-3).
 \newcommand\fom@logoblock{%
   \ifx\fom@logo\@empty\else
     \begin{minipage}[t]{3cm}\centering
-      \includegraphics[width=2.2cm]{\fom@logo}\par\vspace{2pt}%
-      {\fom@font{7}{8}\fom@s{unofficial}\par}%
+      \includegraphics[width=2.2cm]{\fom@logo}\par
+      \iffom@unofficial\vspace{2pt}{\fom@font{7}{8}\fom@s{unofficial}\par}\fi
     \end{minipage}%
   \fi}
 
@@ -565,15 +575,19 @@
 % work, two, the title, two, the details line by line (ADR-9). The logo stands
 % in the top margin, so that it does not move the grid.
 \newcommand*\fom@titleemptylines[1]{\vspace{\dimexpr 26.7bp*#1\relax}}
+% A box of zero width at the start of the first line: the logo ends at the
+% right margin whatever the length of the line (the English name of the
+% university fills it, and the logo broke to a line of its own, B-3).
 \newcommand\fom@logoinmargin{%
   \ifx\fom@logo\@empty\else
-    \hfill\smash{\raisebox{\dimexpr\topskip+1.2cm\relax}{\fom@logoblock}}%
+    \leavevmode\rlap{\hbox to\linewidth{\hfill
+      \smash{\raisebox{\dimexpr\topskip+1.2cm\relax}{\fom@logoblock}}}}%
   \fi}
 \newcommand\fom@seminartitle{%
   \begingroup
   \fom@nocounthere
   \fom@font{12}{20.7}\raggedright
-  \textbf{\fom@s{university}}\fom@logoinmargin\par
+  \fom@logoinmargin\textbf{\fom@s{university}}\par
   \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
   \fom@titleemptylines{1}%
   \ifx\fom@programme\@empty\else

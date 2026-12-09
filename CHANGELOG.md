@@ -6,9 +6,23 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-### Added — CODEOWNERS
+## [0.3.1] - 2026-12-09
+
+### Added
 
 - `.github/CODEOWNERS` names the maintainer as owner of every path. Repository rulesets (no deletion or force-push of the default branch, tags cannot be moved or deleted) are settings, not files.
+
+### Fixed
+
+- The title page of a paper shows the FOM logo alone, as the title page models of the guides do
+  (LF Anhang 3 and 4, ITM Anhang I). Up to 0.3.0 every title page said "LaTeX-Vorlage inoffiziell"
+  below the logo, also in the papers students hand in (B-3). The mark is now the class option
+  `unofficial`, off by default; only the release build sets it for the example PDFs
+  (`latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`), the start files never do
+  (ADR-5 amended). To update: replace `fom-latex.cls` with the one of 0.3.1 and build again.
+- Seminar paper with `language=english`: the logo stands in the top right margin as in German. The
+  English name of the university filled the first line, so the logo broke to a line of its own at
+  the left and overlapped the name (found with B-3).
 
 ## [0.3.0] - 2026-12-08
 
@@ -176,7 +190,8 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Ollornog/FOM-LaTeX/releases/tag/v0.1.0
