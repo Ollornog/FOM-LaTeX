@@ -355,6 +355,37 @@
 \fi
 % Each further list starts with \fom@backbreak: a new page, or with
 % backmatter=continuous on the same page (ADR-16, fom-latex.cls).
+% \fom@requestlists (after the lists): ask biber for the sorted lists the
+% class may print and did not print in this run (the bibliography in the
+% sorting of the style, the court decisions by court and date). Without it
+% the first run asks for none, as no .bbl tells yet which lists have entries;
+% biber then ran a second time once they appeared, their headings reached the
+% contents one run later, and a contents that grew onto a new page by them
+% needed more LuaLaTeX runs than latexmk allows (B-12). So the .bcf names the
+% same lists in the same order in every run: bibliography, court decisions.
+% Only a paper whose first printed list is the one of court decisions (no
+% other source) still needs a second biber run. A printed list is not asked
+% for again: \GenRefcontextData (biblatex) would write it a second time, as
+% it does not recognise the list of \printbibliography. The empty refcontext
+% adds the sorting template fomcourt, which biblatex writes to the .bcf only
+% for a refcontext that was entered.
+\newcommand*\fom@requestlists{%
+  \ifnum0\iffom@itmlegal\iffom@hasitmmain1\fi\iffom@haslaw1\fi
+         \else\iffom@hasprint1\fi\iffom@hasonline1\fi\iffom@hassource1\fi
+           \iffom@itm\iffom@hascourt1\fi\fi\fi>0
+  \else
+    \GenRefcontextData{}%
+  \fi
+  \iffom@hascourt\else
+    \iffom@itmlegal
+      \fom@requestcourts
+    \else\iffom@itm\else\iffom@legalbib\else
+      \fom@requestcourts
+    \fi\fi\fi
+  \fi}
+\newcommand*\fom@requestcourts{%
+  \begin{refcontext}[sorting=fomcourt]\end{refcontext}%
+  \GenRefcontextData{sorting=fomcourt}}
 \newcommand\fom@printbibliography{%
   \iffom@itmlegal
     \iffom@hasitmmain
@@ -395,4 +426,5 @@
       \fom@backbreak
       \printbibliography[check=fom:source, heading=\fom@bibheading, title={\fom@s{sources}}]%
     \fi
-  \fi\fi}
+  \fi\fi
+  \fom@requestlists}

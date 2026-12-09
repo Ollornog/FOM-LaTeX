@@ -109,27 +109,34 @@ requested release … of LaTeX“ ab, ist auch die Distribution zu alt.
 | Distribution | Befehl |
 |---|---|
 | Debian 13 | `sudo apt install texlive-luatex texlive-latex-extra texlive-lang-german texlive-lang-english texlive-bibtex-extra texlive-fonts-recommended texlive-fonts-extra texlive-fonts-extra-links fonts-texgyre-math fonts-adobe-sourcesans3 biber latexmk` |
-| Fedora 44 | `sudo dnf install texlive-collection-luatex texlive-collection-latexrecommended texlive-collection-latexextra texlive-collection-langgerman texlive-collection-langenglish texlive-collection-binextra texlive-biblatex texlive-biblatex-ext texlive-biblatex-ieee texlive-tinos texlive-tex-gyre-math biber latexmk` |
-| Arch | `sudo pacman -S texlive-luatex texlive-latexextra texlive-langgerman texlive-langenglish texlive-bibtexextra texlive-fontsrecommended texlive-fontsextra texlive-binextra biber` |
+| Fedora 44 | `sudo dnf install texlive-collection-luatex texlive-collection-latexrecommended texlive-collection-latexextra texlive-collection-langgerman texlive-collection-langenglish texlive-collection-binextra texlive-biblatex texlive-biblatex-ext texlive-biblatex-ieee texlive-tinos texlive-tex-gyre-math texlive-arimo texlive-carlito texlive-sourcesans texlive-firamath biber latexmk` |
+| Arch | `sudo pacman -S texlive-luatex texlive-latexextra texlive-langgerman texlive-langenglish texlive-bibtexextra texlive-fontsrecommended texlive-fontsextra texlive-binextra adobe-source-sans-fonts biber` |
 
 `texlive-fonts-extra` (Debian) und `texlive-fontsextra` (Arch) sind groß; sie werden für die Schrift
-Tinos gebraucht (siehe [Schrift](#3-schrift)). Unter Debian liegen die Schriftdateien von Tinos in
-`texlive-fonts-extra-links` und die Formelschrift TeX Gyre Termes Math in `fonts-texgyre-math`. Für
-die Option `font` (siehe [Schrift](#3-schrift)): Unter Debian liegt Arimo in
-`texlive-fonts-extra-links`, Carlito und Fira Math in `texlive-fonts-extra`, Source Sans 3 in
-`fonts-adobe-sourcesans3`; unter Arch bringt `texlive-fontsextra` Arimo, Carlito und Fira Math mit.
-Nicht geprüft: Source Sans 3 unter Arch und die vier Schriften unter Fedora; das
-TeX-Live-Installationsprogramm oben hat sie alle.
+Tinos gebraucht (siehe [Schrift](#3-schrift)). Hier liegen die Schriftdateien von Tinos, der Option
+`font` (siehe [Schrift](#3-schrift)) und der Formelschriften:
+
+- **Debian 13:** Tinos und Arimo in `texlive-fonts-extra-links` (Verweise auf die Dateien von
+  `fonts-croscore`, das es mitzieht), Carlito und Fira Math in `texlive-fonts-extra`, Source Sans 3
+  in `fonts-adobe-sourcesans3`, TeX Gyre Termes Math in `fonts-texgyre-math`.
+- **Fedora 44:** ein Paket je Schrift: `texlive-tinos`, `texlive-arimo`, `texlive-carlito`,
+  `texlive-sourcesans`, `texlive-firamath`, `texlive-tex-gyre-math`.
+- **Arch:** Tinos, Arimo, Carlito und Fira Math in `texlive-fontsextra`, TeX Gyre Termes Math in
+  `texlive-fontsrecommended`. Das `texlive-fontsextra` von Arch lässt Source Sans 3 aus; sie kommt
+  mit `adobe-source-sans-fonts`, einer Schrift des Systems, die LuaTeX ebenfalls findet.
 
 Die Paketnamen sind im Dezember 2026 gegen die Paketverzeichnisse geprüft
 ([packages.debian.org](https://packages.debian.org/trixie/), Dateisuche nach biblatex.sty,
 ext-authoryear.bbx, ieee.bbx, tinos.sty, texgyretermes-math.otf, acro.sty, Arimo-Regular.ttf,
 Carlito-Regular.ttf, SourceSans3-Regular.otf, FiraMath-Regular.otf;
-[packages.fedoraproject.org](https://packages.fedoraproject.org/); [archlinux.org/packages](https://archlinux.org/packages/),
-Dateiliste von `texlive-bibtexextra`, „Provides“ von `texlive-binextra` und `texlive-fontsextra`).
-Fedora: Namen für Fedora 43 geprüft, für Fedora 44 nur `texlive-biblatex-ext`; `latexmk` ist
-ein eigenes Paket, das `texlive-collection-binextra` mitzieht. Auf keiner der drei getestet: ein Bau
-nur mit den Paketen der Distribution.
+[packages.fedoraproject.org](https://packages.fedoraproject.org/), Dateilisten der sechs
+Schriftpakete für Fedora 44; [archlinux.org/packages](https://archlinux.org/packages/),
+Dateilisten von `texlive-bibtexextra`, `texlive-fontsextra`, `texlive-fontsrecommended` und
+`adobe-source-sans-fonts`, „Provides“ von `texlive-binextra`). `latexmk` ist unter Fedora ein
+eigenes Paket, das `texlive-collection-binextra` mitzieht. In den offiziellen Container-Abbildern
+(`debian:trixie`, `fedora:44`, `archlinux`) installieren die drei Befehle, LuaTeX findet jede oben
+genannte Schriftdatei, und ein einseitiges Dokument baut mit jeder der vier Schriften. Nicht
+getestet: die Beispiele, nur mit den Paketen der Distribution gebaut.
 
 ## 2. Editor
 

@@ -330,6 +330,12 @@ with tempfile.TemporaryDirectory() as tmp:
     copy_template(work)
     res = build(work)
     r.check("examples build (latexmk, LuaLaTeX + biber)", res.returncode == 0, res.stdout[-400:])
+    # B-12: the first run asks biber for every list the class may print, so biber runs once.
+    runs = res.stdout + res.stderr
+    r.check("examples: one biber run each from a clean folder (B-12)",
+            all(f"Run number 1 of rule 'biber {n}'" in runs and f"Run number 2 of rule 'biber {n}'" not in runs
+                for n in ("thesis", "seminar", "expose")),
+            " | ".join(re.findall(r"Run number \d+ of rule 'biber \w+'", runs)))
     thesis, seminar, expose = work / "thesis.pdf", work / "seminar.pdf", work / "expose.pdf"
     for name in ("thesis", "seminar", "expose"):
         log = (work / f"{name}.log").read_text(encoding="utf-8", errors="replace")
@@ -1466,6 +1472,25 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("\\nocite only, guide=itm: the one list with all four entries (ITM 6.3)",
             re.search(r"Literaturverzeichnis .*BVerfG.*Gesetz über.*Muster, Erika.*Theisen", nct["nocite-itm"])
             is not None, nct["nocite-itm"][-400:])
+
+    # ---- B-12: a contents page that the heading of the list of court decisions moves onto a second
+    # page. Up to 0.3.5 biber ran twice, that heading reached the contents one run later, and latexmk
+    # stopped at its limit of 5 LuaLaTeX runs ("Maximum runs of lualatex reached").
+    ce = work / "contents-edge"
+    ce.mkdir()
+    copy_template(ce)
+    shutil.copy2(FIXTURES / "contents-edge.tex", ce / "contents-edge.tex")
+    ce_res = build(ce, "contents-edge.tex")
+    ce_out = ce_res.stdout + ce_res.stderr
+    ce_pdf = ce / "contents-edge.pdf"
+    ce_p2 = page_text(ce_pdf, 2) if ce_pdf.exists() else ""
+    r.check("contents-edge fixture: the second contents page holds only the Rechtsprechungsverzeichnis",
+            "Rechtsprechungsverzeichnis" in ce_p2 and "Literaturverzeichnis" not in ce_p2
+            and "Abkürzungsverzeichnis" not in ce_p2, flat(ce_p2)[:120])
+    r.check("contents onto a second page by the lists: latexmk settles, one biber run (B-12)",
+            ce_res.returncode == 0 and "Maximum runs" not in ce_out
+            and len(re.findall(r"Run number \d+ of rule 'biber", ce_out)) == 1,
+            " | ".join(re.findall(r"Maximum runs[^\n]*|Run number \d+ of rule '[^']+'", ce_out)))
 
     # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
     wd = work / "wc"
