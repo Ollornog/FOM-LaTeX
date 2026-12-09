@@ -6,6 +6,35 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- Option `titlepage=guide|exam|header` (T-34, ADR-18) for other examinations in a module: term
+  papers, group papers, self-reflections, transfer tasks.
+  - `guide` (default): the title pages of the guides for the type, as before; the examples give the
+    same PDF byte for byte as 0.3.7.
+  - `exam`: the centred page "<kind> als Prüfungsleistung im Rahmen des Moduls <module>" of the
+    exposé, for any type.
+  - `header`: no title page; the module and "semester | supervisor" above the text on page 1.
+- Several authors: `\addauthor[studentid=…, address={…}, email=…, signature=…]{Name}`, one per
+  person; `\author` and `\studentid` stay the first person. Two columns on the `exam` title page
+  (an odd last author centred below), one line each on the guides' title pages, every author in the
+  PDF metadata. The declaration of authorship of a group is in the plural with a signature line per
+  person; the confidentiality clause alike. Address and e-mail appear on the `exam` page only and
+  only if given (the ITM guide advises against contact details).
+- `\subtitle{…}` on a line of its own; `\supervisor[<label>]{…}` for another label than
+  "vorgelegt bei", "Betreuer/-in" or "Erstgutachter/-in".
+- Example `group.tex` with `group/`: a self-reflection of five authors, one chapter per person in a
+  file of its own; a fourth example PDF in the release.
+
+### Changed
+
+- Every empty field drops its line on the title pages: without `\module` no "als Prüfungsleistung
+  im Rahmen des Moduls", with `\degree{}` no "zur Erlangung des …" line, without a date no
+  "Abgabedatum"; below the declaration the place without a comma if the date is empty. To update:
+  replace `fom-latex.cls`, `fom-strings.def` and `latexmkrc` with those of 0.4.0.
+
 ## [0.3.7] - 2026-12-09
 
 ### Changed
@@ -290,7 +319,10 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.5...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.7...v0.4.0
+[0.3.7]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.6...v0.3.7
+[0.3.6]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...v0.3.3

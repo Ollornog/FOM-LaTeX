@@ -7,7 +7,8 @@
 <p align="right"><a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="Lizenz: MIT"></a></p>
 
 Inoffizielle LaTeX-Vorlage für Seminararbeiten, Exposés sowie Bachelor- und Master-Thesen an der FOM
-Hochschule für Oekonomie & Management. **Das ist keine offizielle Vorlage der FOM Hochschule**; sie
+Hochschule für Oekonomie & Management, und für andere Prüfungsleistungen eines Moduls: Hausarbeiten,
+Gruppenarbeiten, Selbstreflexionen, Transferaufgaben. **Das ist keine offizielle Vorlage der FOM Hochschule**; sie
 ist nicht von ihr freigegeben, und das FOM-Logo auf dem Titelblatt ist eine Marke der FOM
 Hochschule ([Hinweise](../NOTICE.md)). Die eigene Arbeit zeigt das Logo allein; der Vermerk
 „LaTeX-Vorlage inoffiziell“ darunter steht nur in den Beispiel-PDFs der Releases.
@@ -29,9 +30,10 @@ ersetzt es das von der Vorlage gesetzte Titelblatt.
 2. **[Overleaf öffnen](https://www.overleaf.com/project)** und anmelden (ein kostenloses Konto reicht).
 3. **New Project** → **Upload Project** → `fom-latex.zip` wählen.
 4. **Menu** → **Compiler**: **LuaLaTeX**. Hauptdokument: `thesis.tex` (Thesis), `seminar.tex`
-   (Seminararbeit) oder `expose.tex` (Exposé).
-5. **Recompile**. Angaben in `metadata.tex` eintragen (Seminararbeit und Exposé: oben in
-   `seminar.tex` bzw. `expose.tex`) und in `chapters/` (`seminar/`, `expose/`) schreiben.
+   (Seminararbeit), `expose.tex` (Exposé) oder `group.tex` (Gruppenarbeit).
+5. **Recompile**. Angaben in `metadata.tex` eintragen (Seminararbeit, Exposé und Gruppenarbeit: oben
+   in `seminar.tex`, `expose.tex` bzw. `group.tex`) und in `chapters/` (`seminar/`, `expose/`,
+   `group/`) schreiben.
 6. Literatur: die Zotero-Bibliothek als `references.bib` exportieren ([Zotero-Anleitung](zotero.de.md)).
 
 Das kostenlose Overleaf-Konto bricht nach einer Zeitgrenze ab; für eine lange Thesis braucht es
@@ -88,6 +90,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
 | `backmatter` | `newpage` (Vorgabe), `continuous` | die Verzeichnisse nach dem Text je auf einer neuen Seite, oder mit `continuous` Rechtsprechungs-, Gesetzes-, Quellen- und KI-Hilfsmittelverzeichnis direkt unter dem Verzeichnis davor; das erste Verzeichnis nach dem Text, der Anhang und die Erklärung beginnen weiter auf einer neuen Seite ([ADR-16](../backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `font` | `times` (Vorgabe), `arial`, `calibri`, `sourcesans` | eine Schrift für die ganze Arbeit, der Schriftgrad angepasst, wie die Leitfäden es verlangen (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, Fußnoten 10 pt; Arial 11,5 pt (`guide=itm`: 11 pt), Fußnoten 9,5 pt; Calibri 12 pt, Fußnoten 10 pt; Source Sans 3 11,5 pt, Fußnoten 10 pt. Ist die Schrift nicht installiert, ihr freier Zwilling aus TeX Live (Tinos, Arimo, Carlito; Source Sans 3 ist selbst frei); Formeln mit den serifenlosen Schriften in Fira Math ([ADR-17](../backlog/ADR-17-font-presets.md)) |
+| `titlepage` | `guide` (Vorgabe), `exam`, `header` | `guide`: das Titelblatt des Leitfadens zum `type` (LF Anhang 3 oder 4, ITM Anhang I, Exposé); `exam`: das zentrierte Blatt „… als Prüfungsleistung im Rahmen des Moduls …“ für jeden `type` (Hausarbeiten, Gruppenarbeiten, Selbstreflexionen); `header`: kein Titelblatt, Modul und „Semester \| Betreuer/-in“ über dem Text (Transferaufgaben) ([ADR-18](../backlog/ADR-18-title-page-layouts-and-group-papers.md)) |
 | `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
 | `unofficial` | – | der Vermerk „LaTeX-Vorlage inoffiziell“ unter dem Logo; für die Beispiel-PDFs der Vorlage, nicht für eine Arbeit (das Release setzt ihn mit `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
@@ -100,6 +103,32 @@ Vorgehen, 4 Vorläufige Gliederung, 5 Zeitplan (als Tabelle), danach Literaturve
 Internetquellen, KI-Hilfsmittelverzeichnis und Eigenständigkeitserklärung als nummerierte Kapitel
 6–9 ([ADR-11](../backlog/ADR-11-expose.md)). Mit `\wordtarget{1500}` meldet
 `scripts/check-thesis.sh` die Wörter und den Bereich von ±15 %.
+
+**Andere Prüfungsleistungen und Gruppenarbeiten** (`titlepage=exam`, `titlepage=header`,
+[ADR-18](../backlog/ADR-18-title-page-layouts-and-group-papers.md)): `group.tex` ist eine
+Selbstreflexion von fünf Personen auf dem zentrierten Titelblatt von `titlepage=exam`, die Personen
+zweispaltig (eine ungerade letzte mittig darunter), ein Kapitel je Person in einer eigenen Datei, eine
+Eigenständigkeitserklärung im Plural mit einer Unterschriftszeile je Person. Jede Person ist ein
+`\addauthor`:
+
+```latex
+\addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
+  email=vorname.nachname@example.org, signature=unterschrift-a]{Vorname Nachname}
+```
+
+Jeder Schlüssel ist freiwillig; `\author` und `\studentid` bleiben die erste Person. Adresse und
+E-Mail stehen nur auf dem Titelblatt `exam` und nur, wenn angegeben: Der ITM-Leitfaden rät von
+Kontaktdaten auf dem Titelblatt ab (ITM 5.1, Fußnote 11). Auf den Titelblättern der Leitfäden stehen
+die Personen untereinander, „Vorname Nachname, Matrikelnummer 123456“. Die PDF-Metadaten nennen alle.
+Weitere Felder für jedes Layout: `\subtitle{…}` (eigene Zeile), `\thesiskind{Hausarbeit}` (Art der
+Arbeit), `\supervisor[eingereicht bei]{…}` (eine andere Bezeichnung als „vorgelegt bei“,
+„Betreuer/-in“ oder „Erstgutachter/-in“). Jedes leere Feld lässt seine Zeile weg: ohne `\module` kein
+„als Prüfungsleistung im Rahmen des Moduls“, mit `\degree{}` kein „zur Erlangung des akademischen
+Grades …“ (die Vorgabe bei `type=seminar`). `titlepage=header` setzt kein Titelblatt: Seite 1 beginnt
+mit dem Modul fett und „Wintersemester 2026/27 | Prof. Dr. …“, dann der Text; für eine kurze Arbeit
+ohne Verzeichnisse `\makefrontmatter` weglassen. Keiner der Leitfäden regelt Gruppenarbeiten; der
+Plural der Erklärung ist der Wortlaut der Leitfäden in der ersten Person Plural, und gibt der
+Prüfungsausschuss einen eigenen Wortlaut vor (ITM 7.2), gilt dieser.
 
 `guide=itm` ändert: Abbildungsbeschriftungen zentriert (`\caption` unter die Abbildung schreiben),
 Sperrvermerk direkt nach dem Titelblatt ohne Seitenzahl, Nachspann in der Reihenfolge
@@ -205,6 +234,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Seminararbeit: Titelblatt im Raster der Leerzeilen von LF Anhang 3, Logo im oberen Rand; Wortzahl | LF Anhang 3, Muster-Seminararbeit, ADR-9 | `\wordsontitle` |
 | Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
 | Exposé: Titelblatt, Gliederung des Moduls, Zeitplan, Nachspann als nummerierte Kapitel; ca. 1.500 Wörter (±15 %) | Modul „Exposé“, ADR-11 | `type=expose`, `expose.tex` |
+| Titelblatt einer Prüfungsleistung im Modul für jeden Typ oder ein Kopf über dem Text; mehrere Personen zweispaltig, Erklärung im Plural mit einer Unterschriftszeile je Person; jedes leere Feld lässt seine Zeile weg | LF 2.1, ITM 5.1, ADR-18 | `titlepage=exam`, `titlepage=header`, `\addauthor`, `group.tex` |
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
 Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen

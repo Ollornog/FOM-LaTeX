@@ -1,8 +1,9 @@
 # AGENTS.md: writing a paper with FOM-LaTeX
 
 Instructions for AI tools with file access (Claude Code, Codex, Cursor, GitHub Copilot and others)
-that help a student in this folder. The folder holds a seminar paper, exposé or bachelor or master
-thesis at FOM Hochschule, written in LaTeX with the unofficial template FOM-LaTeX. The student is
+that help a student in this folder. The folder holds a seminar paper, exposé, bachelor or master
+thesis or another examination in a module (term paper, group paper, self-reflection, transfer task)
+at FOM Hochschule, written in LaTeX with the unofficial template FOM-LaTeX. The student is
 the author; you assist. The paper is German, or English with `language=english`; this file and the code comments are English.
 
 ## Folder layout
@@ -14,6 +15,7 @@ the author; you assist. The paper is German, or English with `language=english`;
 | `chapters/` | text of the thesis | yes |
 | `seminar.tex`, `seminar/` | seminar paper: details at the top of `seminar.tex`, text in `seminar/` | yes |
 | `expose.tex`, `expose/` | exposé: details at the top of `expose.tex`, text in `expose/` | yes |
+| `group.tex`, `group/` | group paper (here a self-reflection of five authors): details at the top of `group.tex`, one file per person in `group/` | yes |
 | `abbreviations.tex` | abbreviations (`\DeclareAcronym`) | yes |
 | `symbols.tex` | symbols of the formulas (`\addsymbol`) | yes |
 | `glossary.tex` | glossary, `guide=itm` only (`\addglossaryterm`) | yes |
@@ -29,7 +31,7 @@ the author; you assist. The paper is German, or English with `language=english`;
 ## Build and check
 
 ```sh
-latexmk thesis.tex                    # builds thesis.pdf next to thesis.tex; seminar.tex, expose.tex alike
+latexmk thesis.tex                    # builds thesis.pdf next to thesis.tex; seminar.tex, expose.tex, group.tex alike
 scripts/check-thesis.sh thesis.tex    # rules of the guide; exit code 1 while a line shows ❌
 ```
 
@@ -43,7 +45,7 @@ scripts/check-thesis.sh thesis.tex    # rules of the guide; exit code 1 while a 
 
 ## Class options
 
-Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
+Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`, `group.tex`):
 `\documentclass[type=bachelor, citestyle=chicago]{fom-latex}`.
 
 | Option | Values |
@@ -57,6 +59,7 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`):
 | `legalsources` | `separate` (default), `bibliography` (court decisions and laws in the bibliography); with `guide=itm` one list unless set |
 | `backmatter` | `newpage` (default), `continuous` (the lists after the bibliography run on below it instead of starting a new page) |
 | `font` | `times` (default), `arial`, `calibri`, `sourcesans`: one font for the whole paper with the size the guides ask for; never `\setmainfont` or a font size in the document |
+| `titlepage` | `guide` (default), `exam`, `header`: the title page of the guide for the type of work, the centred page of an examination in a module for any type, or no title page and a head above the text |
 | `yearparens` | with chicago-short the year in brackets: "Vgl. Theisen (2021), S. 187." |
 | `unofficial` | "LaTeX-Vorlage inoffiziell" below the logo, for the template's own example PDFs; never in a paper |
 
@@ -67,6 +70,13 @@ Other settings in `metadata.tex` or the preamble: `\titlepagepdf{titelblatt.pdf}
 from the Online-Campus instead of the set one), `\confidential` and `\company{…}` (confidentiality
 clause), `\wordtarget{4000}` (scope for the check), `\wordsontitle` (word count on the title page),
 `\makedeclaration` after `\makebackmatter` (declaration of authorship).
+
+Title page fields: `\title`, `\subtitle`, `\author` and `\studentid` (the first person),
+`\addauthor[studentid=…, address={…}, email=…, signature=…]{Name}` (one more person each; group
+papers get two columns on the `exam` title page and one signature line per person), `\thesiskind`,
+`\module`, `\programme`, `\degree` (`\degree{}` drops its line), `\semester`, `\supervisor[label]{…}`,
+`\date`, `\place`. An empty field drops its line. Ask before adding an address or e-mail: the ITM
+guide advises against contact details on the title page.
 
 ## Never change
 

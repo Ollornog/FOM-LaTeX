@@ -7,7 +7,8 @@
 <p align="right"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a></p>
 
 Unofficial LaTeX template for seminar papers, exposés and bachelor or master theses at FOM Hochschule für
-Oekonomie & Management. **This is not an official template of FOM Hochschule**; it is not endorsed
+Oekonomie & Management, and for other examinations in a module: term papers, group papers,
+self-reflections, transfer tasks. **This is not an official template of FOM Hochschule**; it is not endorsed
 by it, and the FOM logo on the title page is a trademark of FOM Hochschule ([notices](NOTICE.md)).
 Your paper shows the logo alone; the mark "LaTeX-Vorlage inoffiziell" below it appears only in the
 example PDFs of the releases.
@@ -29,9 +30,10 @@ template.
 2. **[Open Overleaf](https://www.overleaf.com/project)** and sign in (a free account is enough).
 3. **New Project** → **Upload Project** → choose `fom-latex.zip`.
 4. **Menu** → **Compiler**: **LuaLaTeX**. Main document: `thesis.tex` (thesis), `seminar.tex`
-   (seminar paper) or `expose.tex` (exposé).
-5. **Recompile**. Enter your details in `metadata.tex` (seminar paper and exposé: at the top of
-   `seminar.tex` or `expose.tex`) and write in `chapters/` (`seminar/`, `expose/`).
+   (seminar paper), `expose.tex` (exposé) or `group.tex` (group paper).
+5. **Recompile**. Enter your details in `metadata.tex` (seminar paper, exposé and group paper: at
+   the top of `seminar.tex`, `expose.tex` or `group.tex`) and write in `chapters/` (`seminar/`,
+   `expose/`, `group/`).
 6. References: export your Zotero library as `references.bib` ([Zotero guide](docs/zotero.md)).
 
 The free Overleaf account stops compiling after a time limit; a long thesis may need a licence or
@@ -86,6 +88,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
 | `backmatter` | `newpage` (default), `continuous` | the lists after the text each on a new page, or with `continuous` the court decisions, laws, other sources and the AI tools list running on below the list before; the first list after the text, the appendix and the declaration still start a new page ([ADR-16](backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `font` | `times` (default), `arial`, `calibri`, `sourcesans` | one font for the whole paper, the size adapted as the guides ask (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, footnotes 10 pt; Arial 11.5 pt (`guide=itm`: 11 pt), footnotes 9.5 pt; Calibri 12 pt, footnotes 10 pt; Source Sans 3 11.5 pt, footnotes 10 pt. Without the font installed its free twin of TeX Live (Tinos, Arimo, Carlito; Source Sans 3 is free itself); formulas in Fira Math with the sans-serif fonts ([ADR-17](backlog/ADR-17-font-presets.md)) |
+| `titlepage` | `guide` (default), `exam`, `header` | `guide`: the title page of the guide for the `type` (LF Anhang 3 or 4, ITM Anhang I, exposé); `exam`: the centred page "… als Prüfungsleistung im Rahmen des Moduls …" for any `type` (term papers, group papers, self-reflections); `header`: no title page, the module and "semester \| supervisor" above the text (transfer tasks) ([ADR-18](backlog/ADR-18-title-page-layouts-and-group-papers.md)) |
 | `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
 | `unofficial` | – | the mark "LaTeX-Vorlage inoffiziell" below the logo; for the template's own example PDFs, not for a paper (the release passes it with `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
@@ -97,6 +100,31 @@ Hintergrund und Forschungsstand, 3 Methodisches Vorgehen, 4 Vorläufige Gliederu
 table), then bibliography, Internet sources, AI tools list and declaration as numbered chapters 6–9
 ([ADR-11](backlog/ADR-11-expose.md)). `\wordtarget{1500}`: `scripts/check-thesis.sh` reports the
 words and the range of ±15 %.
+
+**Other examinations and group papers** (`titlepage=exam`, `titlepage=header`,
+[ADR-18](backlog/ADR-18-title-page-layouts-and-group-papers.md)): `group.tex` is a self-reflection of
+five authors on the centred title page of `titlepage=exam`, the authors in two columns (an odd last
+one centred below), one chapter per person in a file of its own, one declaration of authorship in the
+plural with a signature line per person. Every author is one `\addauthor`:
+
+```latex
+\addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
+  email=vorname.nachname@example.org, signature=signature-a]{Vorname Nachname}
+```
+
+Every key is optional; `\author` and `\studentid` stay the first person. Address and e-mail appear on
+the `exam` title page only, and only if given: the ITM guide advises against contact details on the
+title page (ITM 5.1, footnote 11). On the title pages of the guides the authors stand one below the
+other, "Vorname Nachname, Matrikelnummer 123456". The PDF metadata name every author. Further fields
+for every layout: `\subtitle{…}` (a line of its own), `\thesiskind{Hausarbeit}` (the kind of work),
+`\supervisor[eingereicht bei]{…}` (another label than "vorgelegt bei", "Betreuer/-in" or
+"Erstgutachter/-in"). Every empty field drops its line: without `\module` no "als Prüfungsleistung im
+Rahmen des Moduls", with `\degree{}` no "zur Erlangung des akademischen Grades …" (the default of
+`type=seminar`). `titlepage=header` sets no title page: page 1 starts with the module in bold and
+"Wintersemester 2026/27 | Prof. Dr. …", then the text; leave out `\makefrontmatter` for a short paper
+without contents. Neither guide has rules for group papers; the plural of the declaration is the
+wording of the guides in the first person plural, and if the examination board gives a wording of its
+own (ITM 7.2), that one applies.
 
 `guide=itm` changes: figure captions centred (write `\caption` below the figure), confidentiality
 clause right after the title page without page number, back matter in the order bibliography, AI
@@ -199,6 +227,7 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Seminar: title page on the grid of empty lines of LF Anhang 3, logo in the top margin; number of words | LF Anhang 3, Muster Seminararbeit, ADR-9 | `\wordsontitle` |
 | Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
 | Exposé: title page, outline of the module, schedule, back matter as numbered chapters; about 1,500 words (±15 %) | module "Exposé", ADR-11 | `type=expose`, `expose.tex` |
+| Title page of an examination in a module for any type, or a head above the text; several authors in two columns, a declaration in the plural with a signature line each; every empty field drops its line | LF 2.1, ITM 5.1, ADR-18 | `titlepage=exam`, `titlepage=header`, `\addauthor`, `group.tex` |
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
 subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),

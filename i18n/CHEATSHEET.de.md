@@ -15,6 +15,42 @@ Alles hier lässt sich in die Kapiteldateien (`chapters/01-einleitung.tex` usw.)
 - **Andere Schrift:** `font=arial`, `calibri` oder `sourcesans` in `\documentclass`, nie
   `\setmainfont`: die Option setzt auch den Schriftgrad, den die Leitfäden verlangen (ADR-17).
 
+## Titelblatt und mehrere Personen
+
+In der Präambel (ADR-18). Eine Hausarbeit oder Selbstreflexion auf dem zentrierten Titelblatt einer
+Prüfungsleistung im Modul:
+
+```latex
+\documentclass[type=seminar, titlepage=exam]{fom-latex}
+\title{Titel der Arbeit}
+\subtitle{Untertitel}                       % eigene Zeile
+\thesiskind{Hausarbeit}                     % Vorgabe bei type=seminar: Seminararbeit
+\module{Wissenschaftliches Arbeiten}
+\programme{Wirtschaftsinformatik}
+\degree{Bachelor of Science (B.Sc.)}        % weglassen oder \degree{}: keine Zeile zum Grad
+\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[eingereicht bei]{…}: andere Bezeichnung
+```
+
+Gruppenarbeit: ein `\addauthor` je Person, jeder Schlüssel freiwillig; auf dem Titelblatt zweispaltig,
+am Ende eine Erklärung mit einer Unterschriftszeile je Person (`\makedeclaration`). Adresse und
+E-Mail nur, wenn das Modul sie verlangt (ITM, Fußnote 11, rät davon ab):
+
+```latex
+\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
+  email=alex.muster@example.org]{Alex Muster}
+\addauthor[studentid=100002, signature=unterschrift-b]{Bea Beispiel}
+```
+
+Transferaufgabe ohne Titelblatt: `titlepage=header` setzt Modul und „Semester | Betreuer/-in“ über den
+Text auf Seite 1; `\maketitlepage` bleibt stehen, `\makefrontmatter` kann weg:
+
+```latex
+\documentclass[type=seminar, titlepage=header]{fom-latex}
+\module{Wissenschaftliches Arbeiten}
+\semester{Wintersemester 2026/27}
+\supervisor{Prof. Dr. Vorname Nachname}
+```
+
 ## Überschriften
 
 ```latex
