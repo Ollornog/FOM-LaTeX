@@ -290,12 +290,16 @@ with tempfile.TemporaryDirectory() as tmp:
             "in: Zeitschrift für Beispielforschung, 70 (2018), Nr. 4, S. 101–118" in lit)
     r.check("Internet sources listed separately at the end (LF 2.6)",
             lit.find("Internetquellen") > lit.find("Theisen"))
-    r.check("Internet source '<URL> (2015-09-30) [Zugriff 2021-03-17]' (LF 2.6)",
-            "Muster, Erika (Zitierweise, 2015): Beispielseite zur Zitierweise, <https://example.org/zitierweise> "
+    r.check("Internet source 'https://… (2015-09-30) [Zugriff 2021-03-17]' (LF 2.6, B-10)",
+            "Muster, Erika (Zitierweise, 2015): Beispielseite zur Zitierweise, https://example.org/zitierweise "
             "(2015-09-30) [Zugriff 2021-03-17]" in lit)
     r.check("Internet source without a date '(Fragen, o. J.) … (keine Datumsangabe)' (LF 2.6)",
-            "Beispielverein e. V. (Fragen, o. J.): Häufige Fragen, <https://example.org/faq> "
+            "Beispielverein e. V. (Fragen, o. J.): Häufige Fragen, https://example.org/faq "
             "(keine Datumsangabe) [Zugriff 2024-01-15]" in lit)
+    # The guide's "<URL>" is a placeholder: no angle bracket around an address (B-10).
+    brackets = re.findall(r"<\s*https?:|https?://\S*>", lit)
+    r.check("bibliography: no '<' before and no '>' after a URL (LF 2.6 placeholder, B-10)",
+            "https://example.org/zitierweise" in lit and not brackets, f"{brackets[:3]}")
     lw = words(thesis, find_page(thesis, "Theisen, Manuel René", p_lit))
     name = [w for w in lw if w[4] == "Theisen,"]
     cont = [w for w in lw if w[4] == "Erfolgreich"]
@@ -847,8 +851,8 @@ with tempfile.TemporaryDirectory() as tmp:
                       ("Vgl. BVerfG, Urt. v. 15.12.1983, 1 BvR 209/83, BVerfGE 65, 1 (45 f.) = NJW 1984, 419.",
                        "Case: 'p.' dropped, 'f.' kept (T-23)"),
                       (f"Vgl. {court}.", "Case without a page: the pages of the decision"),
-                      ("<https://example.org/interview2026> [Zugriff 2026-05-10]", "Interview: URL and access date "
-                       "of a source that is only online (T-24)"),
+                      (", https://example.org/interview2026 [Zugriff 2026-05-10]", "Interview: URL and access "
+                       "date of a source that is only online, without '<>' (T-24, B-10)"),
                       ("Das regelt § 26 Abs. 1 BDSG.", "Statute: \\citelaw prints the short title"),
                       ("Vgl. Experte, E., Digitalisierung, 2026.", "Interview: interviewee, short title, year"),
                       (f"{court} ", "Case in the Rechtsprechungsverzeichnis"),
@@ -981,7 +985,7 @@ with tempfile.TemporaryDirectory() as tmp:
                       ("in: Herausgeber, Heinz, Zweit, Friedrich (eds.), Investment Banking, 2012, pp. 277–294",
                        "'(eds.)', 'pp.'"),
                       ("in: Zeitschrift für Beispielforschung, 70 (2018), no. 4, pp. 101–118", "'no.' for 'Nr.'"),
-                      ("<https://example.org/faq> (no date) [accessed 2024-01-15]", "'no date', 'accessed'"),
+                      (", https://example.org/faq (no date) [accessed 2024-01-15]", "'no date', 'accessed'"),
                       ("Cf. Anon., Handbuch, 2020, S. 3.", "'Anon.' for 'o. V.'"),
                       ("Anon. (Handbuch, 2020): Anonymes Handbuch, n. p.: Beispielverlag, 2020", "'n. p.' for 'o. O.'"),
                       ("Confidentiality Clause The following assignment contains confidential data relating to "
@@ -1380,7 +1384,7 @@ with tempfile.TemporaryDirectory() as tmp:
             lchk.stdout[-500:] if lchk else "")
 
     # ---- URLs in the bibliography (LF 2.6, B-6): font of the text, no break inside or directly after
-    #      "https://". The entry below put "<https:" at the end of a line up to 0.3.1.
+    #      "https://". The entry below put "<https:" at the end of a line up to 0.3.1; no "<>" since 0.3.3 (B-10).
     ud = work / "urls"
     ud.mkdir()
     copy_template(ud)
@@ -1390,25 +1394,51 @@ with tempfile.TemporaryDirectory() as tmp:
                 "Digitalisierungsindex 2024 (Langfassung)},\n  date = {2024-12},\n  url = {https://www.example.org/"
                 "fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_Digitalisierungsindex_2024_"
                 "Langfassung.pdf},\n  urldate = {2026-12-08},\n}\n")
+        # B-11: URLs whose last part ends at every position of a line, so that for some of them
+        # "(2024-12)" still fits behind the end of the URL but "[Zugriff 2026-12-08]" does not.
+        for n in range(30, 102, 3):
+            f.write(f"\n@online{{blk{n:03d},\n  author = {{Block, Bernd}},\n  shorttitle = {{Block{n:03d}}},\n"
+                    f"  title = {{Blockprobe}},\n  date = {{2024-12}},\n  url = {{https://example.org/{'a' * n}}},\n"
+                    "  urldate = {2026-12-08},\n}\n")
+    blk_keys = [f"blk{n:03d}" for n in range(30, 102, 3)]
     (ud / "urls.tex").write_text("\\documentclass{fom-latex}\n\\addbibresource{references.bib}\n\\begin{document}\n"
                                  "\\mainmatter\n\\chapter{Adressen}\nText.\\citecf{lange_url} Text.\\citecf{muster_2015}\n"
-                                 "\\makebackmatter\n\\end{document}\n", encoding="utf-8")
+                                 + "".join(f"Text.\\citecf{{{k}}}\n" for k in blk_keys)
+                                 + "\\makebackmatter\n\\end{document}\n", encoding="utf-8")
     res = build(ud, "urls.tex")
     upd = ud / "urls.pdf"
     r.check("URL fixture builds", res.returncode == 0, res.stdout[-300:])
     p_url = find_page(upd, "Literaturverzeichnis") if res.returncode == 0 else 0
-    lines = subprocess.run(["pdftotext", "-layout", "-f", str(p_url), "-l", str(p_url), str(upd), "-"],
+    lines = subprocess.run(["pdftotext", "-layout", "-f", str(p_url), str(upd), "-"],
                            capture_output=True, text=True).stdout.splitlines() if p_url else []
     ends = [ln.rstrip() for ln in lines if re.search(r"https?:/{0,2}$", ln.rstrip())]
     r.check("URL: no line ends with 'https:', 'https:/' or 'https://' (B-6)",
             any("example.org/fileadmin" in ln for ln in lines) and not ends, " | ".join(ends or lines[-12:]))
-    r.check("URL: the whole address in the text and in the link ('<https://www.example.org/…pdf>')",
-            "<https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"
-            "Digitalisierungsindex_2024_Langfassung.pdf>" in "".join(pdf_flat(upd).split()) if p_url else False)
+    ujoin = "".join(pdf_flat(upd).split()) if p_url else ""
+    r.check("URL: the whole address in the text, without '<>' ('2024),https://www.example.org/…pdf(…)[Zugriff')",
+            "),https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"
+            "Digitalisierungsindex_2024_Langfassung.pdf(" in ujoin, ujoin[-300:])
     links = subprocess.run(["pdfinfo", "-url", str(upd)], capture_output=True, text=True).stdout if p_url else ""
     r.check("URL: the link of the entry points to the whole address",
             "https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"
             "Digitalisierungsindex_2024_Langfassung.pdf" in links, links[-300:])
+    # B-11, ADR-15: the URL begins a line of its own in the entry; "(Datum) [Zugriff …]" is never split.
+    blines = [re.sub(r"\s+", " ", ln).strip() for ln in subprocess.run(
+        ["pdftotext", "-layout", "-f", str(p_url), str(upd), "-"], capture_output=True,
+        text=True).stdout.splitlines()] if p_url else []
+    with_url = [ln for ln in blines if "https://" in ln]
+    mid = [ln for ln in with_url if not ln.startswith("https://")]
+    r.check("URL: every URL in the bibliography starts a line of its own (B-11)",
+            len(with_url) >= len(blk_keys) + 2 and not mid, " | ".join(mid[:3] or with_url[:3]))
+    block = "(2024-12) [Zugriff 2026-12-08]"
+    whole = sum(block in ln for ln in blines)
+    torn = [ln for ln in blines if re.search(r"\(2024-12\)$|^\[?Zugriff|\[Zugriff$|Zugriff 2026-?$|^\d\d(-\d\d)?\]", ln)]
+    r.check("URL: '(2024-12) [Zugriff 2026-12-08]' never split over two lines (B-11)",
+            whole == len(blk_keys) + 1 and not torn, f"{whole} of {len(blk_keys) + 1}: {' | '.join(torn[:4])}")
+    r.check("URL: '(keine Datumsangabe) [Zugriff 2024-01-15]' on one line (B-11)",
+            any("https://example.org/faq (keine Datumsangabe) [Zugriff 2024-01-15]" in ln
+                for ln in [re.sub(r"\s+", " ", x) for x in subprocess.run(
+                    ["pdftotext", "-layout", str(thesis), "-"], capture_output=True, text=True).stdout.splitlines()]))
     fonts = subprocess.run(["pdffonts", "-f", str(p_url), "-l", str(p_url), str(upd)], capture_output=True,
                            text=True).stdout if p_url else ""
     r.check("URL: in the font of the text, no typewriter font on the page (LF 2.6, Word)",

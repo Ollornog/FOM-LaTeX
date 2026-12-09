@@ -18,3 +18,5 @@ interview or archive record that only exists online lost its address.
 "…, <https://…> [Zugriff 2026-05-10]" at the end of the entry. Literature (books, articles,
 contributions) still prints no URL (LF 2.6 lists none). Zotero guide updated; tests on the Better
 BibTeX fixture and a book with a URL.
+
+*Corrected 2026-12-09 (B-10, 0.3.3):* the URL is set without "<>"; the guide's "<URL>" is a placeholder.
