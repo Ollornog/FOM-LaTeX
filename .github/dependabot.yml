@@ -4,16 +4,16 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     cooldown:
+      exclude: ["Ollornog/*"]
       default-days: 3
     schedule:
       interval: monthly
     commit-message:
       prefix: "ci"
-    # The pin of this action belongs to the repokit template (dependabot-auto-merge.yml);
-    # it arrives with `repokit sync`, a bump here would diverge from the template.
-    ignore:
-      - dependency-name: "actions/create-github-app-token"
     groups:
+      # Ollornog/repokit-workflows: auto-merge, nightly gate and compare in one PR (kit 0.96.0).
+      repokit-workflows:
+        patterns: ["Ollornog/repokit-workflows/*"]
       small:
         patterns: ["*"]
         update-types: ["patch", "minor"]
