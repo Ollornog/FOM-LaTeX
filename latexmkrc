@@ -1,9 +1,10 @@
 # latexmk settings: LuaLaTeX and biber. `latexmk` builds the examples
-# thesis.tex, seminar.tex and expose.tex; `latexmk thesis.tex` only the thesis.
+# thesis.tex, seminar.tex, expose.tex and group.tex; `latexmk thesis.tex` only
+# the thesis.
 # pdf_mode 4 = lualatex; $pdflatex is set too, so that editors which call
 # latexmk -pdf still use LuaLaTeX.
 $pdf_mode = 4;
-@default_files = ('thesis.tex', 'seminar.tex', 'expose.tex');
+@default_files = ('thesis.tex', 'seminar.tex', 'expose.tex', 'group.tex');
 $lualatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $pdflatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $bibtex_use = 2;

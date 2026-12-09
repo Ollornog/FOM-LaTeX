@@ -14,6 +14,7 @@ fom-strings.def
 thesis.tex
 seminar.tex
 expose.tex
+group.tex
 metadata.tex
 abbreviations.tex
 symbols.tex
@@ -23,6 +24,7 @@ latexmkrc
 chapters
 seminar
 expose
+group
 appendix
 assets
 scripts/check-thesis.sh

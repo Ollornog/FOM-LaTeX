@@ -1,0 +1,51 @@
+% Group paper at FOM Hochschule (unofficial template), here a self-reflection of
+% five authors on a joint piece of work: the centred title page of an
+% examination in a module (titlepage=exam, ADR-18) with the authors in two
+% columns, one chapter per person, one declaration signed by everyone.
+% The same title page for a seminar or term paper of one person: \author and
+% \studentid instead of \addauthor, \thesiskind{Hausarbeit} or the default of
+% type=seminar ("Seminararbeit").
+% titlepage=header instead: no title page, the module and "semester |
+% supervisor" above the text (transfer tasks).
+\documentclass[type=seminar, titlepage=exam, citestyle=chicago]{fom-latex}
+
+\title{Titel der Ausarbeitung}
+\subtitle{Untertitel der Ausarbeitung}
+% One \addauthor per person; every key is optional. Address and e-mail only if
+% the module asks for them: the ITM guide advises against contact details on
+% the title page (ITM footnote 11).
+\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
+  email=alex.muster@example.org]{Alex Muster}
+\addauthor[studentid=100002, address={Musterstraße 2, 12345 Musterstadt},
+  email=bea.beispiel@example.org]{Bea Beispiel}
+\addauthor[studentid=100003, address={Musterstraße 3, 12345 Musterstadt},
+  email=chris.probe@example.org]{Chris Probe}
+\addauthor[studentid=100004, address={Musterstraße 4, 12345 Musterstadt},
+  email=dana.test@example.org]{Dana Test}
+\addauthor[studentid=100005, address={Musterstraße 5, 12345 Musterstadt},
+  email=eli.platzhalter@example.org]{Eli Platzhalter}
+\thesiskind{Selbstreflexion zur Ausarbeitung}   % default with type=seminar: Seminararbeit
+\module{Wissenschaftliches Arbeiten}
+\degree{Bachelor of Science (B.Sc.)}            % \degree{} or none: no degree line
+\programme{Wirtschaftsinformatik}
+\supervisor{Prof. Dr. Vorname Nachname}         % \supervisor[eingereicht bei]{…}: another label
+\date{1. März 2027}
+\place{Musterstadt}
+
+\addbibresource{references.bib}
+
+\begin{document}
+\maketitlepage
+\makefrontmatter
+
+\mainmatter
+\input{group/01-einleitung}
+\input{group/02-person-a}   % one file per person: each writes their own part
+\input{group/03-person-b}
+\input{group/04-person-c}
+\input{group/05-person-d}
+\input{group/06-person-e}
+
+\makebackmatter
+\makedeclaration   % one declaration in the plural, a signature line per person
+\end{document}

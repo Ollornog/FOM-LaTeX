@@ -39,7 +39,7 @@ REQUIRED = [
     "fom-cite-harvard.def", "fom-cite-ieee.def", "fom-cite-legal.def", "fom-formulas.def", "symbols.tex",
     "fom-lists.def", "fom-strings.def", "glossary.tex",
     "thesis.tex",
-    "seminar.tex", "expose.tex", "metadata.tex",
+    "seminar.tex", "expose.tex", "group.tex", "metadata.tex",
     "references.bib", "abbreviations.tex", "latexmkrc", "assets/fom-logo.pdf",
     "docs/zotero.md", "i18n/zotero.de.md",
     "scripts/check.sh", "scripts/check-thesis.sh", "scripts/_residue_check.sh", ".githooks/pre-push",
@@ -106,7 +106,7 @@ r.check(f"release ZIP contains every module and input file ({len(_inputs)})", bo
         " | ".join(_missing_zip))
 
 # ---- The three examples and their chapter folders are in the release ZIP and its example PDFs
-_examples = ["thesis", "seminar", "expose"]
+_examples = ["thesis", "seminar", "expose", "group"]
 _dirs = sorted({d for e in _examples for d in re.findall(r"\\input\{([a-z]+)/", (ROOT / f"{e}.tex").read_text(
     encoding="utf-8"))})
 _zip_missing = [x for x in [f"{e}.tex" for e in _examples] + _dirs
@@ -119,7 +119,7 @@ r.check(f"release: examples {', '.join(_examples)} and folders {', '.join(_dirs)
 # build passes the option, the start files that students copy never set it.
 _flagged = [e for e in _examples if re.search(r"\\documentclass\[[^\]]*\bunofficial\b",
                                               (ROOT / f"{e}.tex").read_text(encoding="utf-8"))]
-r.check("start files thesis.tex, seminar.tex, expose.tex do not set the option unofficial", not _flagged,
+r.check("start files thesis.tex, seminar.tex, expose.tex, group.tex do not set the option unofficial", not _flagged,
         " | ".join(_flagged))
 r.check("release builds the example PDFs with the option unofficial (mark below the logo)",
         re.search(r"latexmk -usepretex='\\PassOptionsToClass\{unofficial\}\{fom-latex\}'", _release_yml)

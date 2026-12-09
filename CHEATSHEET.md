@@ -16,6 +16,42 @@ example text in the snippets is German, like the paper.
 - **Another font:** `font=arial`, `calibri` or `sourcesans` in `\documentclass`, never
   `\setmainfont`: the option also sets the size the guides ask for (ADR-17).
 
+## Title page and several authors
+
+In the preamble (ADR-18). A term paper or self-reflection on the centred title page of an
+examination in a module:
+
+```latex
+\documentclass[type=seminar, titlepage=exam]{fom-latex}
+\title{Titel der Arbeit}
+\subtitle{Untertitel}                       % a line of its own
+\thesiskind{Hausarbeit}                     % default with type=seminar: Seminararbeit
+\module{Wissenschaftliches Arbeiten}
+\programme{Wirtschaftsinformatik}
+\degree{Bachelor of Science (B.Sc.)}        % none or \degree{}: no degree line
+\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[eingereicht bei]{…}: another label
+```
+
+Group paper: one `\addauthor` per person, every key optional; on the title page two columns, at the
+end one declaration with a signature line each (`\makedeclaration`). Address and e-mail only if the
+module asks for them (ITM footnote 11 advises against them):
+
+```latex
+\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
+  email=alex.muster@example.org]{Alex Muster}
+\addauthor[studentid=100002, signature=unterschrift-b]{Bea Beispiel}
+```
+
+Transfer task without title page: `titlepage=header` puts the module and "semester | supervisor"
+above the text on page 1; `\maketitlepage` stays, `\makefrontmatter` can go:
+
+```latex
+\documentclass[type=seminar, titlepage=header]{fom-latex}
+\module{Wissenschaftliches Arbeiten}
+\semester{Wintersemester 2026/27}
+\supervisor{Prof. Dr. Vorname Nachname}
+```
+
 ## Headings
 
 ```latex

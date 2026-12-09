@@ -49,6 +49,7 @@ jobs:
           cp build/thesis.pdf "dist/fom-latex-$TAG-thesis-example.pdf"
           cp build/seminar.pdf "dist/fom-latex-$TAG-seminar-example.pdf"
           cp build/expose.pdf "dist/fom-latex-$TAG-expose-example.pdf"
+          cp build/group.pdf "dist/fom-latex-$TAG-group-example.pdf"
           # No folder inside the ZIP: Overleaf ("Upload Project") expects the .tex files at the top.
           # The file list is .github/release_files (checked by tests/test_docs.py).
           mapfile -t files < <(grep -v -e '^#' -e '^$' .github/release_files)

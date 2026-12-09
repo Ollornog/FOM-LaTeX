@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.3.7 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.4.0 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -62,7 +62,13 @@
 %                                                        paper, sizes adapted
 %                                                        (LF 1.2 (2), ITM 5.2.2;
 %                                                        ADR-17)
+%   titlepage = guide (default) | exam | header          title page of the guides,
+%                                                        the centred page of an
+%                                                        examination in a module,
+%                                                        or a head above the text
+%                                                        (ADR-18)
 \newcommand*\fom@type{bachelor}
+\newcommand*\fom@titlepage{guide}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
 \newcommand*\fom@language{german}
@@ -97,6 +103,8 @@
   backmatter.usage = load,
   font.store = \fom@fontkey,
   font.usage = load,
+  titlepage.store = \fom@titlepage,
+  titlepage.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -124,6 +132,12 @@
 \fom@checkoption{type}{\fom@type}{seminar,bachelor,master,expose}{bachelor}
 \newif\iffom@expose
 \Ifstr{\fom@type}{expose}{\fom@exposetrue}{}
+% Title page (ADR-18): guide, the title pages of the guides for the type
+% (LF Anhang 3, LF Anhang 4 and ITM Anhang I, the exposé page of ADR-11); exam,
+% the centred page "als Prüfungsleistung im Rahmen des Moduls" for every type
+% (seminar papers, term papers, group papers, self-reflections); header, no
+% title page, a head of two lines above the text (transfer tasks).
+\fom@checkoption{titlepage}{\fom@titlepage}{guide,exam,header}{guide}
 \fom@checkoption{citestyle}{\fom@citestyle}{chicago,chicago-short,harvard,ieee}{chicago}
 \fom@checkoption{guide}{\fom@guide}{general,itm}{general}
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
@@ -740,10 +754,23 @@
 \newcommand*\fom@wordtarget{}
 \newif\iffom@wordsontitle
 
+\newcommand*\fom@subtitle{}
+\newcommand*\fom@address{}
+\newcommand*\fom@email{}
+\newcommand*\fom@supervisorlabel{}
+\newif\iffom@authorset
+
 \renewcommand*\title[1]{\renewcommand*\fom@title{#1}}
-\renewcommand*\author[1]{\renewcommand*\fom@author{#1}}
+% A subtitle on a line of its own below the title (ADR-18).
+\renewcommand*\subtitle[1]{\renewcommand*\fom@subtitle{#1}}
+\renewcommand*\author[1]{\global\fom@authorsettrue\renewcommand*\fom@author{#1}}
 \newcommand*\studentid[1]{\renewcommand*\fom@studentid{#1}}
-\newcommand*\supervisor[1]{\renewcommand*\fom@supervisor{#1}}
+% \supervisor[<label>]{<name>}: the label replaces "Betreuer/-in",
+% "Erstgutachter/-in" or "vorgelegt bei" of the title page (ADR-18).
+\newcommand*\supervisor[2][]{\renewcommand*\fom@supervisorlabel{#1}%
+  \renewcommand*\fom@supervisor{#2}}
+\newcommand*\fom@svlabel[1]{%
+  \ifx\fom@supervisorlabel\@empty\fom@s{#1}\else\fom@supervisorlabel\fi}
 \newcommand*\secondsupervisor[1]{\renewcommand*\fom@secondsupervisor{#1}}
 \newcommand*\studycentre[1]{\renewcommand*\fom@studycentre{#1}}
 \newcommand*\programme[1]{\renewcommand*\fom@programme{#1}}
@@ -783,8 +810,68 @@
 % (ADR-11: the outline of the module counts them on, "6 Literaturverzeichnis").
 \newcommand\fom@backchap[1]{\iffom@expose\chapter{#1}\else\addchap{#1}\fi}
 
+% Several authors (group papers, ADR-18):
+%   \addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
+%     email=vorname.nachname@example.org, signature=<image>]{Vorname Nachname}
+% adds one person; every key is optional. \author, \studentid and \signature
+% are the first person, as before; without \author the first \addauthor is.
+% Address and e-mail appear on the title page titlepage=exam only: ITM
+% (footnote 11) advises against them, LF Anhang 3 and 4 show none.
+\DeclareKeys[fom@person]{
+  studentid.store = \fom@p@studentid,
+  address.store = \fom@p@address,
+  email.store = \fom@p@email,
+  signature.store = \fom@p@signature,
+}
+\newcommand*\fom@authors{}
+\NewDocumentCommand\addauthor{O{}m}{%
+  \begingroup
+  \def\fom@p@studentid{}\def\fom@p@address{}\def\fom@p@email{}\def\fom@p@signature{}%
+  \SetKeys[fom@person]{#1}%
+  \xdef\fom@authors{\unexpanded\expandafter{\fom@authors}%
+    \noexpand\fom@person{\unexpanded{#2}}{\unexpanded\expandafter{\fom@p@studentid}}%
+    {\unexpanded\expandafter{\fom@p@address}}{\unexpanded\expandafter{\fom@p@email}}%
+    {\unexpanded\expandafter{\fom@p@signature}}}%
+  \endgroup}
+% At \begin{document}: the first \addauthor becomes the first person if
+% \author is not set; \fom@allauthors lists every person as
+% \fom@person{<name>}{<student ID>}{<address>}{<e-mail>}{<signature>}, the
+% layouts define \fom@person and run it; \iffom@group: more than one person.
+\newif\iffom@group
+\newcount\fom@nauthors
+\newcount\fom@i
+\def\fom@popfirst\fom@person#1#2#3#4#5#6\@nil{%
+  \renewcommand*\fom@author{#1}\renewcommand*\fom@studentid{#2}%
+  \renewcommand*\fom@address{#3}\renewcommand*\fom@email{#4}%
+  \renewcommand*\fom@signature{#5}\renewcommand*\fom@authors{#6}}
+\newcommand\fom@setupauthors{%
+  \iffom@authorset\else\ifx\fom@authors\@empty\else
+    \expandafter\fom@popfirst\fom@authors\@nil
+  \fi\fi
+  \ifx\fom@authors\@empty\else\global\fom@grouptrue\fi
+  \xdef\fom@allauthors{\noexpand\fom@person{\unexpanded\expandafter{\fom@author}}%
+    {\unexpanded\expandafter{\fom@studentid}}{\unexpanded\expandafter{\fom@address}}%
+    {\unexpanded\expandafter{\fom@email}}{\unexpanded\expandafter{\fom@signature}}%
+    \unexpanded\expandafter{\fom@authors}}%
+  \begingroup
+  \gdef\fom@pdfauthors{}\global\fom@nauthors\z@
+  \def\fom@person##1##2##3##4##5{\global\advance\fom@nauthors\@ne
+    \ifnum\fom@nauthors>\@ne\g@addto@macro\fom@pdfauthors{, }\fi
+    \g@addto@macro\fom@pdfauthors{##1}}%
+  \fom@allauthors
+  \endgroup}
+% \fom@ifempty{<text>}{<empty>}{<else>}: for the fields of a person.
+\newcommand\fom@ifempty[1]{\def\fom@tmp{#1}%
+  \ifx\fom@tmp\@empty\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+% "Vorname Nachname, Matrikelnummer 123456" on the title pages of the guides.
+\newcommand\fom@nameid[2]{#1\fom@ifempty{#2}{}{, \fom@s{studentid}~#2}}
+
+% PDF metadata: title (with the subtitle) and every author.
 \AtBeginDocument{%
+  \fom@setupauthors
   \hypersetup{pdftitle={\fom@title}, pdfauthor={\fom@author}}%
+  \ifx\fom@subtitle\@empty\else\hypersetup{pdftitle={\fom@title: \fom@subtitle}}\fi
+  \iffom@group\hypersetup{pdfauthor={\fom@pdfauthors}}\fi
 }
 
 % ------------------------------------------------------------ title page --
@@ -836,14 +923,29 @@
   \fom@titleemptylines{4}%
   \textbf{\fom@kind\ifx\fom@module\@empty\else\ \fom@s{kindin} \fom@module\fi}\par
   \fom@titleemptylines{2}%
-  \textbf{\fom@title}\par
+  \ifx\fom@title\@empty\else\textbf{\fom@title}\par\fi
+  \ifx\fom@subtitle\@empty\else\textbf{\fom@subtitle}\par\fi
   \fom@titleemptylines{2}%
   \vspace{6bp}\setlength{\parskip}{0pt}% details: lines without 6 pt between (LF Anhang 3)
-  \ifx\fom@supervisor\@empty\else \fom@s{supervisor}: \fom@supervisor\par\fi
-  \fom@s{author}: \fom@author\par
-  \ifx\fom@studentid\@empty\else \fom@s{studentid}: \fom@studentid\par\fi
-  \fom@s{submission}: \fom@date\par
+  \ifx\fom@supervisor\@empty\else \fom@svlabel{supervisor}: \fom@supervisor\par\fi
+  \iffom@group
+    \fom@seminarauthors
+  \else
+    \ifx\fom@author\@empty\else\fom@s{author}: \fom@author\par\fi
+    \ifx\fom@studentid\@empty\else \fom@s{studentid}: \fom@studentid\par\fi
+  \fi
+  \ifx\fom@date\@empty\else\fom@s{submission}: \fom@date\par\fi
   \iffom@wordsontitle \fom@s{words}: \fom@wordsonly\par\fi
+  \endgroup}
+% Several authors on the seminar title page: one line each below the label,
+% "Vorname Nachname, Matrikelnummer 123456" (ADR-18).
+\newcommand\fom@seminarauthors{%
+  \begingroup
+  \settowidth\dimen@{\fom@s{authors}:\ }%
+  \leftskip\dimen@
+  \noindent\llap{\fom@s{authors}:\ }%
+  \def\fom@person##1##2##3##4##5{\fom@nameid{##1}{##2}\par}%
+  \fom@allauthors
   \endgroup}
 
 % Title page of a thesis (LF Anhang 4, ITM Anhang I): centred, the logo
@@ -857,63 +959,144 @@
   \ifx\fom@studycentre\@empty\else
     \vspace{6pt}{\fom@textsingle\fom@studycentre\par}\fi
   \vspace{2cm}%
-  {\fom@fontat{14}\bfseries\fom@kind\par}%
+  \ifx\fom@kind\@empty\else{\fom@fontat{14}\bfseries\fom@kind\par}\fi
   \ifx\fom@programme\@empty\else
     \vspace{6pt}{\fom@textsingle\fom@s{programme} \fom@programme\par}\fi
-  \vspace{1.2cm}%
-  {\fom@textsingle\fom@s{degreeof}\par}%
-  \vspace{6pt}{\fom@fontat{14}\fom@degree\par}%
+  \ifx\fom@degree\@empty\else
+    \vspace{1.2cm}%
+    {\fom@textsingle\fom@s{degreeof}\par}%
+    \vspace{6pt}{\fom@fontat{14}\fom@degree\par}%
+  \fi
   \vspace{1.2cm}%
   {\fom@textsingle\fom@s{subject}\par}%
-  \vspace{6pt}{\fom@fontat{14}\bfseries\fom@title\par}%
+  \ifx\fom@title\@empty\else\vspace{6pt}{\fom@fontat{14}\bfseries\fom@title\par}\fi
+  \ifx\fom@subtitle\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@subtitle\par}\fi
   \vspace{1.5cm}%
-  {\fom@textsingle\fom@s{by}\par\vspace{6pt}\fom@author\par}%
+  \iffom@group
+    % Several authors (ADR-18): one line each, with the student ID.
+    {\fom@textsingle\fom@s{by}\par
+      \def\fom@person##1##2##3##4##5{\vspace{6pt}\fom@nameid{##1}{##2}\par}%
+      \fom@allauthors}%
+  \else
+    \ifx\fom@author\@empty\else{\fom@textsingle\fom@s{by}\par\vspace{6pt}\fom@author\par}\fi
+  \fi
   \vfill
   {\fom@font{\fom@sz}{\fpeval{1.25*\fom@single}}\raggedright
     \begin{tabular}{@{}ll@{}}
-      \ifx\fom@supervisor\@empty\else \fom@s{firstexaminer} & \fom@supervisor\\\fi
+      \ifx\fom@supervisor\@empty\else \fom@svlabel{firstexaminer} & \fom@supervisor\\\fi
       \ifx\fom@secondsupervisor\@empty\else \fom@s{secondexaminer} & \fom@secondsupervisor\\\fi
-      \ifx\fom@studentid\@empty\else \fom@s{studentid} & \fom@studentid\\\fi
-      \fom@s{submission} & \fom@date
+      \iffom@group\else\ifx\fom@studentid\@empty\else \fom@s{studentid} & \fom@studentid\\\fi\fi
+      \ifx\fom@date\@empty\else\fom@s{submission} & \fom@date\fi
     \end{tabular}\par}%
   \endgroup}
 
-% Title page of an exposé (module "Exposé", preparing the thesis): centred
-% like the title page of a thesis; title, author and student ID first, then
-% "Exposé zur Bachelor-Thesis als Prüfungsleistung im Rahmen des Moduls …",
-% degree, programme, university, date and the supervisor at the bottom.
-\newcommand\fom@exposetitle{%
+% Title page of an examination in a module (titlepage=exam, ADR-18; the
+% exposé with titlepage=guide, ADR-11): centred like the title page of a
+% thesis; title, subtitle, the authors with student ID (address and e-mail if
+% given), then "<kind> als Prüfungsleistung im Rahmen des Moduls <module>",
+% degree, programme, university, date and the supervisor at the bottom. Every
+% empty field drops its line: no module, no "als Prüfungsleistung …"; an empty
+% \degree{}, no "zur Erlangung des akademischen Grades …".
+% \fom@gap: 6 pt before a line of a block, not before its first line.
+\newcommand\fom@examtitle{%
   \begingroup
   \fom@nocounthere
   \centering
   \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
-  {\fom@fontat{14}\bfseries\fom@title\par}%
-  \vspace{1.5cm}%
-  {\fom@textsingle\fom@author\par
-    \ifx\fom@studentid\@empty\else\vspace{6pt}\fom@s{studentid}: \fom@studentid\par\fi}%
-  \vspace{2cm}%
-  {\fom@fontat{14}\bfseries\fom@kind\par}%
-  \vspace{6pt}{\fom@textsingle\fom@s{examination}\par}%
-  \ifx\fom@module\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@module\par}\fi
-  \vspace{1.2cm}%
-  {\fom@textsingle\fom@s{academicdegree} \fom@degree\par
-    \ifx\fom@programme\@empty\else\vspace{6pt}\fom@s{programme} \fom@programme\par\fi
-    \vspace{6pt}\fom@s{ofuniversity}\par
+  \ifx\fom@title\@empty\else{\fom@fontat{14}\bfseries\fom@title\par}\fi
+  \ifx\fom@subtitle\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@subtitle\par}\fi
+  \fom@examgap{1.5cm}{1cm}%
+  \iffom@group
+    \fom@examauthors
+  \else
+    {\fom@textsingle\def\fom@gap{}%
+      \ifx\fom@author\@empty\else\fom@author\par\def\fom@gap{\vspace{6pt}}\fi
+      \ifx\fom@studentid\@empty\else\fom@gap\fom@s{studentid}: \fom@studentid\par\fi
+      \ifx\fom@address\@empty\else\vspace{6pt}\fom@address\par\fi
+      \ifx\fom@email\@empty\else\vspace{6pt}\fom@email\par\fi}%
+  \fi
+  \fom@examgap{2cm}{1.2cm}%
+  \ifx\fom@kind\@empty\else{\fom@fontat{14}\bfseries\fom@kind\par}\fi
+  \ifx\fom@module\@empty\else
+    \vspace{6pt}{\fom@textsingle\fom@s{examination}\par}%
+    \vspace{6pt}{\fom@fontat{14}\fom@module\par}%
+  \fi
+  \fom@examgap{1.2cm}{0.8cm}%
+  {\fom@textsingle\def\fom@gap{}%
+    \ifx\fom@degree\@empty\else
+      \fom@s{academicdegree} \fom@degree\par\def\fom@gap{\vspace{6pt}}\fi
+    \ifx\fom@programme\@empty\else
+      \fom@gap\fom@s{programme} \fom@programme\par\def\fom@gap{\vspace{6pt}}\fi
+    \fom@gap\fom@s{ofuniversity}\par
     \ifx\fom@studycentre\@empty\else\vspace{6pt}\fom@studycentre\par\fi}%
-  \vspace{1.2cm}%
-  {\fom@textsingle\fom@date\par}%
+  \ifx\fom@date\@empty\else
+    \fom@examgap{1.2cm}{0.8cm}%
+    {\fom@textsingle\fom@date\par}%
+  \fi
   \vfill
   \ifx\fom@supervisor\@empty\else
-    {\fom@textsingle\fom@s{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
+    {\fom@textsingle\fom@svlabel{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
   \endgroup}
+% Several authors on the exam title page: two columns, each person centred
+% in a column of 45 % of the text width (name, student ID, address, e-mail,
+% single-spaced); an odd last person centred below; 12 pt between the rows.
+% The gaps around them are smaller than with one author, so that five
+% persons, the logo and every line fit on the page (ADR-18).
+\newcommand\fom@examperson[4]{%
+  \begin{minipage}[t]{0.45\linewidth}\centering
+    #1\par
+    \fom@ifempty{#2}{}{\fom@s{studentid}: #2\par}%
+    \fom@ifempty{#3}{}{#3\par}%
+    \fom@ifempty{#4}{}{#4\par}%
+  \end{minipage}}
+\newcommand*\fom@examgap[2]{\vspace{\iffom@group#2\else#1\fi}}
+\newcommand\fom@examauthors{%
+  \begingroup
+  \fom@textsingle
+  \fom@i\z@
+  \def\fom@person##1##2##3##4##5{%
+    \global\advance\fom@i\@ne
+    \ifodd\fom@i
+      \ifnum\fom@i=\fom@nauthors
+        \par\fom@examperson{##1}{##2}{##3}{##4}\par
+      \else
+        \par\noindent\fom@examperson{##1}{##2}{##3}{##4}\hfill
+      \fi
+    \else
+      \fom@examperson{##1}{##2}{##3}{##4}\par
+      \ifnum\fom@i<\fom@nauthors\vspace{12pt}\fi
+    \fi}%
+  \fom@allauthors
+  \endgroup}
+
+% titlepage=header (ADR-18): no title page; above the text on its first page
+% (Arabic 1, printed by \mainmatter) the module in bold, below it the
+% semester and the supervisor, "Wintersemester 2026/27 | Prof. Dr. …", then
+% the text after one empty line. An empty field drops its part. The names of
+% the authors are in the PDF metadata.
+\newif\iffom@headerpending
+\newcommand\fom@headerblock{%
+  \begingroup
+  \fom@nocounthere
+  \fom@textsingle\raggedright
+  \ifx\fom@module\@empty\else{\bfseries\fom@module\par}\fi
+  \ifx\fom@semester\@empty
+    \ifx\fom@supervisor\@empty\else\fom@supervisor\par\fi
+  \else
+    \fom@semester\ifx\fom@supervisor\@empty\else\ \textbar\ \fom@supervisor\fi\par
+  \fi
+  \endgroup
+  \vspace{\fom@onehalf bp}}
 
 \newcommand\maketitlepage{%
   \clearpage
   \ifx\fom@titlepagepdf\@empty
-    \thispagestyle{empty}%
-    \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{%
-      \iffom@expose\fom@exposetitle\else\fom@thesistitle\fi}%
-    \clearpage
+    \Ifstr{\fom@titlepage}{header}{\global\fom@headerpendingtrue}{%
+      \thispagestyle{empty}%
+      \Ifstr{\fom@titlepage}{exam}{\fom@examtitle}{%
+        \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{%
+          \iffom@expose\fom@examtitle\else\fom@thesistitle\fi}}%
+      \clearpage}%
   \else
     \includepdf[pages=1]{\fom@titlepagepdf}%
   \fi
@@ -930,10 +1113,36 @@
 %   the contents (ITM 7.2). \confidential in metadata.tex switches it on.
 \newif\iffom@confidential
 \newcommand*\confidential{\fom@confidentialtrue}
+% "<place>, <date>" below the text of the confidentiality clause and of the
+% declaration; without a date only the place.
+\newcommand*\fom@placedate{%
+  \ifx\fom@place\@empty\else\fom@place\ifx\fom@date\@empty\else, \fi\fi\fom@date}
+% Several authors (ADR-18): one signature line each, 1 cm apart: place and
+% date, a line to sign on (with the image of \signature or of the key
+% signature above it) and the name; the labels once below the last line.
+% Five persons fit below the declaration on its page.
+\newcommand\fom@groupsignatures[3]{%
+  \vspace{2\baselineskip}%
+  {\fom@textsingle\setlength{\parskip}{0pt}\raggedright
+    \fom@i\z@
+    \def\fom@person##1##2##3##4##5{%
+      \global\advance\fom@i\@ne
+      \noindent\makebox[5.2cm][l]{\fom@placedate}%
+      \makebox[5.4cm][l]{\rlap{\fom@ifempty{##5}{}{\smash{%
+        \includegraphics[height=0.9cm, width=5cm, keepaspectratio]{##5}}}}%
+        \rule[-2pt]{5cm}{0.4pt}}%
+      ##1\par
+      \ifnum\fom@i<\fom@nauthors\vspace{\dimexpr1cm-\baselineskip\relax}\fi}%
+    \fom@allauthors
+    \noindent\makebox[5.2cm][l]{#1}\makebox[5.4cm][l]{#2}#3\par}}
 \newcommand\fom@confidentialitysignature{%
+  \iffom@group
+    \fom@groupsignatures{\fom@s{confplacedate}}{\fom@s{confsignature}}{\fom@s{confname}}%
+  \else\fom@confidentialitysignatureone\fi}
+\newcommand\fom@confidentialitysignatureone{%
   \vspace{2\baselineskip}%
   {\fom@textsingle\noindent
-    \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
+    \makebox[7.5cm][l]{\fom@placedate}%
     \ifx\fom@signature\@empty\else
       \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
     \fi\par
@@ -987,6 +1196,7 @@
   \clearpage
   \pagenumbering{arabic}%
   \directlua{fom.counting = true}%
+  \iffom@headerpending\global\fom@headerpendingfalse\fom@headerblock\fi
 }
 
 % ------------------------------------------------------------ appendix --
@@ -1069,6 +1279,9 @@
   \begingroup
   \fom@nocounthere
   \iffom@expose\chapter{Eigenständigkeitserklärung}\else\addchap*{Eigenständigkeitserklärung}\fi
+  \iffom@group
+    \fom@groupdeclaration
+  \else
   Hiermit versichere ich, dass ich die angemeldete Prüfungsleistung in allen
   Teilen eigenständig ohne Hilfe von Dritten anfertigen und keine anderen als
   die in der Prüfungsleistung angegebenen Quellen und zugelassenen Hilfsmittel
@@ -1090,13 +1303,39 @@
   dar.\par
   \vspace{2\baselineskip}%
   {\fom@textsingle\noindent
-    \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
+    \makebox[7.5cm][l]{\fom@placedate}%
     \ifx\fom@signature\@empty\else
       \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
     \fi\par
     \noindent\makebox[7.5cm][l]{Ort, Datum}Unterschrift\par}%
+  \fi
   \endgroup
 }
+% The declaration of a group (ADR-18): neither guide gives a wording for
+% several authors (LF 2.10, Anhang 8; ITM 7.2: the examination board may set
+% it). The wording of the guides in the first person plural, then one
+% signature line per person with the name below it.
+\newcommand\fom@groupdeclaration{%
+  Hiermit versichern wir, dass wir die angemeldete Prüfungsleistung in allen
+  Teilen eigenständig ohne Hilfe von Dritten anfertigen und keine anderen als
+  die in der Prüfungsleistung angegebenen Quellen und zugelassenen Hilfsmittel
+  verwenden werden. Sämtliche wörtlichen und sinngemäßen Übernahmen inklusive
+  KI-generierter Inhalte werden wir kenntlich machen.\par
+  Diese Prüfungsleistung hat zum Zeitpunkt der Abgabe weder in gleicher noch in
+  ähnlicher Form, auch nicht auszugsweise, bereits einer Prüfungsbehörde zur
+  Prüfung vorgelegen; hiervon ausgenommen sind Prüfungsleistungen, für die in
+  der Modulbeschreibung ausdrücklich andere Regelungen festgelegt sind.\par
+  Uns ist bekannt, dass die Zuwiderhandlung gegen den Inhalt dieser Erklärung
+  einen Täuschungsversuch darstellt, der das Nichtbestehen der Prüfung zur Folge
+  hat und daneben strafrechtlich gem. § 156 StGB verfolgt werden kann. Darüber
+  hinaus ist uns bekannt, dass wir bei schwerwiegender Täuschung exmatrikuliert
+  und mit einer Geldbuße bis zu 50.000 EUR nach der für uns gültigen
+  Rahmenprüfungsordnung belegt werden können.\par
+  Wir erklären uns damit einverstanden, dass diese Prüfungsleistung zwecks
+  Plagiatsprüfung auf die Server externer Anbieter hochgeladen werden darf. Die
+  Plagiatsprüfung stellt keine Zurverfügungstellung für die Öffentlichkeit
+  dar.\par
+  \fom@groupsignatures{Ort, Datum}{Unterschrift}{Name}}
 
 % ------------------------------------------------------------ word count --
 % Words of the text (LF 1.2 (10a): seminar papers e.g. 4,000 words; the scope

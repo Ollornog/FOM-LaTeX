@@ -30,6 +30,7 @@
 \fom@defstr{parttime}{Berufsbegleitender Studiengang zum}{Part-time degree programme}
 \fom@defstr{supervisor}{Betreuer/-in}{Supervisor}
 \fom@defstr{author}{Autor/-in}{Author}
+\fom@defstr{authors}{Autor/-innen}{Authors}% several authors (ADR-18)
 \fom@defstr{studentid}{Matrikelnummer}{Matriculation number}
 \fom@defstr{submission}{Abgabedatum}{Submission date}
 \fom@defstr{words}{Anzahl Wörter}{Number of words}
@@ -79,6 +80,7 @@
   published with the prior written consent of the company.}
 \fom@defstr{confplacedate}{(Ort, Datum)}{(Location, date)}
 \fom@defstr{confsignature}{(Eigenhändige Unterschrift)}{(genuine signature)}
+\fom@defstr{confname}{(Name)}{(name)}% several authors (ADR-18)
 
 % ------------------------------------------------------ citations --
 \fom@defstr{source}{Quelle}{Source}
