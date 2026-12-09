@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.3.4 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.3.5 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -57,6 +57,11 @@
 %                                                        below the logo; only for
 %                                                        the template's own example
 %                                                        PDFs (ADR-5, B-3)
+%   font      = times (default) | arial | calibri | sourcesans
+%                                                        one font for the whole
+%                                                        paper, sizes adapted
+%                                                        (LF 1.2 (2), ITM 5.2.2;
+%                                                        ADR-17)
 \newcommand*\fom@type{bachelor}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
@@ -64,6 +69,7 @@
 \newcommand*\fom@onlinestyle{full}
 \newcommand*\fom@legalsources{}
 \newcommand*\fom@backmatter{newpage}
+\newcommand*\fom@fontkey{times}
 \newif\iffom@ibid
 \newif\iffom@yearparens
 \newif\iffom@unofficial
@@ -89,6 +95,8 @@
   legalsources.usage = load,
   backmatter.store = \fom@backmatter,
   backmatter.usage = load,
+  font.store = \fom@fontkey,
+  font.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
 \ProcessKeyOptions[fom]
@@ -161,6 +169,8 @@
 \fom@checkoption{backmatter}{\fom@backmatter}{newpage,continuous}{newpage}
 \newif\iffom@backcontinuous
 \Ifstr{\fom@backmatter}{continuous}{\fom@backcontinuoustrue}{}
+% Font presets: see "Font" in the layout part below (ADR-17).
+\fom@checkoption{font}{\fom@fontkey}{times,arial,calibri,sourcesans}{times}
 % chicago-short with the year in brackets, "Vgl. Name (2018), S. 39", the
 % example of ITM 6.2.1 (T-26, ADR-10).
 \iffom@yearparens\Ifstr{\fom@citestyle}{chicago-short}{}{%
@@ -199,18 +209,136 @@
 
 % ----------------------------------------------------------------- Layout --
 
-% Font: Times New Roman 12 pt (LF 1.2 (2a), ITM 5.2.2, Word). Times New Roman
-% is used if installed, otherwise the metrically identical Tinos shipped with
-% TeX Live (same line breaks).
-\IfFontExistsTF{Times New Roman}{%
-  \setmainfont{Times New Roman}%
-}{%
-  \setmainfont{Tinos}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
-    ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]%
+% Font (ADR-17): one font for the whole paper, "eine Schriftart ..., die
+% durchgängig verwendet wird" (ITM 5.2.2). The reference is Times New Roman
+% 12 pt (LF 1.2 (2a), ITM 5.2.2, Word); another font gets the size that holds
+% about as much text on a page: "z. B. Arial in 11,5 pt" (LF 1.2 (2a)),
+% "z. B. Arial in 11 pt ... ungefähr 37 Zeilen mit je ungefähr 60 Zeichen
+% bzw. 2.200 Zeichen pro Seite" (ITM 5.2.2); footnotes 10 pt Times New Roman
+% or 9.5 pt Arial (LF 1.2 (2c), ITM 5.2.2). Every size that is the size of
+% the text in the Word template (headings, captions, lists, header) follows
+% the size of the text. Each preset is one entry of the table below:
+%   font          the font as installed (Windows and macOS have the first
+%                 three); used if present
+%   substitute    otherwise a free font of TeX Live with the same widths
+%                 (same line breaks), files <substitute>-<face><extension>
+%   package       the TeX Live package of the substitute
+%   size, sizeitm text size in bp with guide=general and with guide=itm
+%   footnote      footnote size in bp
+%   upm, ascent, descent, linegap
+%                 vertical metrics as Word uses them: usWinAscent,
+%                 usWinDescent and the part of the hhea line gap beyond them,
+%                 in units per em. A single line in Word is
+%                 (ascent + descent + linegap) / upm x size, 13.8 bp for
+%                 Times New Roman 12 pt; 1.5 lines are 1.5 times that
+%                 (ADR-1, ADR-9).
+%   math, mathpackage
+%                 the formula font (OpenType math) and its TeX Live package
+%   linespread    Times only: the value up to 0.3.4 (1.4374), so that a
+%                 paper in Times is set exactly as before; computed for the
+%                 others (below)
+% Another font: a new entry, its key in the list of the option font (above),
+% its packages in .github/tl_packages and docs/local-install.md.
+\newcommand*\fom@fontpreset[2]{\@namedef{fom@fontpreset@#1}{\SetKeys[fom@font]{#2}}}
+\DeclareKeys[fom@font]{
+  font.store = \fom@f@font,         substitute.store = \fom@f@sub,
+  package.store = \fom@f@package,   extension.store = \fom@f@ext,
+  regular.store = \fom@f@regular,   bold.store = \fom@f@bold,
+  italic.store = \fom@f@italic,     bolditalic.store = \fom@f@bolditalic,
+  size.store = \fom@f@size,         sizeitm.store = \fom@f@sizeitm,
+  footnote.store = \fom@f@footnote, upm.store = \fom@f@upm,
+  ascent.store = \fom@f@ascent,     descent.store = \fom@f@descent,
+  linegap.store = \fom@f@linegap,   math.store = \fom@f@math,
+  mathpackage.store = \fom@f@mathpackage, linespread.store = \fom@f@linespread,
 }
-% Formulas in a Times-like font (TeX Gyre Termes Math, part of TeX Live).
-\setmathfont{texgyretermes-math.otf}
-% Characters missing in Times New Roman/Tinos that reference managers such as
+% Times New Roman, Tinos: metrics of both measured from the font files (the
+% same values). TeX Gyre Termes Math: a Times-like formula font.
+\fom@fontpreset{times}{font=Times New Roman, substitute=Tinos, package=tinos,
+  extension=.ttf, size=12, sizeitm=12, footnote=10,
+  upm=2048, ascent=1825, descent=443, linegap=87,
+  math=texgyretermes-math.otf, mathpackage=tex-gyre-math, linespread=1.4374}
+% Arial, Arimo: the sizes the guides name; LF 1.2 (2a) and ITM 5.2.2 differ.
+% Fira Math: a sans-serif formula font for the sans-serif presets (ADR-17).
+\fom@fontpreset{arial}{font=Arial, substitute=Arimo, package=arimo,
+  extension=.ttf, size=11.5, sizeitm=11, footnote=9.5,
+  upm=2048, ascent=1854, descent=434, linegap=67,
+  math=FiraMath-Regular.otf, mathpackage=firamath}
+% Calibri, Carlito: sizes measured against Times New Roman 12 pt (ADR-17).
+\fom@fontpreset{calibri}{font=Calibri, substitute=Carlito, package=carlito,
+  extension=.ttf, size=12, sizeitm=12, footnote=10,
+  upm=2048, ascent=1950, descent=550, linegap=0,
+  math=FiraMath-Regular.otf, mathpackage=firamath}
+% Source Sans 3 (free, SIL Open Font License): the font itself is in TeX
+% Live; sizes measured against Times New Roman 12 pt (ADR-17).
+\fom@fontpreset{sourcesans}{font=Source Sans 3, substitute=SourceSans3, package=sourcesans,
+  extension=.otf, italic=RegularIt, bolditalic=BoldIt, size=11.5, sizeitm=11.5, footnote=10,
+  upm=1000, ascent=1000, descent=326, linegap=0,
+  math=FiraMath-Regular.otf, mathpackage=firamath}
+% Read the entry of the chosen preset.
+\def\fom@f@regular{Regular}\def\fom@f@bold{Bold}
+\def\fom@f@italic{Italic}\def\fom@f@bolditalic{BoldItalic}
+\def\fom@f@linespread{}
+\@nameuse{fom@fontpreset@\fom@fontkey}
+% The sizes used throughout the class, in bp (numbers without unit):
+%   \fom@sz       text            \fom@single    single line of the text
+%   \fom@fnsz     footnotes       \fom@onehalf   1.5 lines of the text
+%   \fom@fnline   single line of a footnote
+%   \fom@halfline 1.5 lines minus a single line (Word puts it below a
+%                 1.5-line paragraph; ADR-9)
+% \fom@fontat{<size>}: that size with single line spacing (title pages).
+\edef\fom@sz{\iffom@itm\fom@f@sizeitm\else\fom@f@size\fi}
+\edef\fom@fnsz{\fom@f@footnote}
+\edef\fom@k{\fpeval{(\fom@f@ascent+\fom@f@descent+\fom@f@linegap)/\fom@f@upm}}
+\edef\fom@single{\fpeval{round(\fom@k*\fom@sz,2)}}
+\edef\fom@onehalf{\fpeval{round(1.5*\fom@k*\fom@sz,2)}}
+\edef\fom@halfline{\fpeval{\fom@onehalf-\fom@single}}
+\edef\fom@fnline{\fpeval{round(\fom@k*\fom@fnsz,2)}}
+\newcommand*\fom@fontat[1]{\fom@font{#1}{\fpeval{round(\fom@k*#1,2)}}}
+% The size of the text for KOMA-Script (\normalsize and the sizes derived
+% from it); 12 bp is set when the class is loaded. The space around a figure
+% or table placed here (\intextsep) stays that of 12 bp: the guides give the
+% space at captions in pt, whatever the font (LF 1.2 (2b), ITM 5.2.2).
+\Ifstr{\fom@sz}{12}{}{%
+  \edef\fom@intextsep{\the\intextsep}%
+  \KOMAoptions{fontsize=\fom@sz bp}%
+  \setlength{\intextsep}{\fom@intextsep}}
+% \fom@iffontfile{<file>}{<true>}{<false>}: whether a font file is in TeX Live
+% or known to luaotfload (fonts of the system), without loading it, so that a
+% paper in Times New Roman keeps the fonts of 0.3.4 in the same order.
+\newcommand*\fom@iffontfile[1]{%
+  \ifnum\directlua{
+    local f = "\luaescapestring{#1}"
+    local found = kpse.find_file(f, "opentype fonts") or kpse.find_file(f, "truetype fonts")
+    if not found and fonts and fonts.names and fonts.names.lookup_font_file then
+      local _, _, ok = fonts.names.lookup_font_file(f)
+      found = ok
+    end
+    tex.sprint(found and "1" or "0")}=1
+    \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\IfFontExistsTF{\fom@f@font}{%
+  \setmainfont{\fom@f@font}%
+}{%
+  \fom@iffontfile{\fom@f@sub-\fom@f@regular\fom@f@ext}{%
+    \setmainfont{\fom@f@sub}[Extension=\fom@f@ext, UprightFont=*-\fom@f@regular,
+      BoldFont=*-\fom@f@bold, ItalicFont=*-\fom@f@italic,
+      BoldItalicFont=*-\fom@f@bolditalic]%
+  }{%
+    \ClassError{fom-latex}{%
+      Font `\fom@f@font' not found, nor its substitute `\fom@f@sub'.\MessageBreak
+      Install the TeX Live package `\fom@f@package' (docs/local-install.md)}{%
+      Option font=\fom@fontkey\space needs the font or the TeX Live package
+      \fom@f@package.}%
+  }%
+}
+\fom@iffontfile{\fom@f@math}{%
+  \setmathfont{\fom@f@math}%
+}{%
+  \ClassError{fom-latex}{%
+    Formula font `\fom@f@math' not found.\MessageBreak
+    Install the TeX Live package `\fom@f@mathpackage' (docs/local-install.md)}{%
+    Option font=\fom@fontkey\space needs the TeX Live package \fom@f@mathpackage.}%
+}
+% Characters missing in the font that reference managers such as
 % Zotero often export: map them to available glyphs. Any other missing glyph
 % is reported as "Missing character" (checked by scripts/check-thesis.sh).
 \newunicodechar{^^^^2010}{-}% hyphen
@@ -220,14 +348,23 @@
 \tracinglostchars=2
 
 % Font size with an exact line pitch, independent of \linespread.
-% Word "single" = 1.15 x size (Times New Roman), "1.5 lines" = 1.725 x size.
+% Word "single" = 1.15 x size (Times New Roman), "1.5 lines" = 1.725 x size;
+% for the other fonts the factor of their metrics (\fom@single, \fom@onehalf).
 % All sizes and distances of the Word template are in Word points, which are
 % PostScript points: bp in TeX (1 bp = 1.00375 pt).
 \newcommand*\fom@font[2]{\linespread{1}\fontsize{#1bp}{#2bp}\selectfont}
+% Size and lines of the text, single and 1.5 lines.
+\newcommand*\fom@textsingle{\fom@font{\fom@sz}{\fom@single}}
+\newcommand*\fom@textonehalf{\fom@font{\fom@sz}{\fom@onehalf}}
 
 % Body text (Word "Standard", LF 1.2 (2a), (3)): 12 pt, 1.5 lines (20.7 pt),
 % justified, 0 pt before and 6 pt after a paragraph, no first-line indent.
-\linespread{1.4374}% 14.454 pt (KOMA, 12 bp) x 1.4374 = 20.776 pt = 20.7 bp
+% Times: 14.454 pt (KOMA, 12 bp) x 1.4374 = 20.776 pt = 20.7 bp; the other
+% fonts: 1.5 lines over the \baselineskip of KOMA's \normalsize.
+\ifx\fom@f@linespread\@empty
+  \edef\fom@f@linespread{\fpeval{\fom@onehalf*1.00375/\strip@pt\baselineskip}}
+\fi
+\linespread{\fom@f@linespread}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6bp plus 1bp}
 % No single first or last line of a paragraph at a page break (ITM 5.3).
@@ -241,13 +378,19 @@
 % 11.34 bp below the edge of its area: the ascent (10.69 bp) and the line gap
 % (0.51 bp) of Times New Roman 12 pt, measured in the guide's own PDF (LF
 % Anhang 12) and in the Muster Seminararbeit (ADR-9). headsep and topskip
-% reproduce it (tests/test_template.py).
+% reproduce it (tests/test_template.py). Another font: the 11.34 bp scaled by
+% its size and by its ascent and line gap against those of Times New Roman
+% (1825 + 87 units of 2048); no Word document in such a font was measured
+% (ADR-17).
+\edef\fom@topskip{\fpeval{round(11.34*\fom@sz/12
+  *(\fom@f@ascent+\fom@f@linegap)/\fom@f@upm*2048/1912,2)}}
+\edef\fom@headsep{\fpeval{45.36+11.34-\fom@topskip}}
 \geometry{
   a4paper,
   left=4cm, right=2cm, top=4cm, bottom=2cm,
-  headheight=21pt, headsep=45.36bp, footskip=28pt,
+  headheight=21pt, headsep=\fom@headsep bp, footskip=28pt,
 }
-\setlength{\topskip}{11.34bp}
+\setlength{\topskip}{\fom@topskip bp}
 % The footer is empty; the bottom margin of 2 cm holds no text.
 
 % Page numbers (LF 1.2 (10), ITM 5.1, Word): in the header, centred over the
@@ -257,7 +400,7 @@
 % 1.9 bp on some pages (measured, tests/test_template.py).
 \def\ps@fom{%
   \def\@oddhead{\fom@iflandscapepage\fom@landscapehead
-    {\hfil{\fom@nocounthere\fom@font{12}{13.8}\thepage}\hfil}}%
+    {\hfil{\fom@nocounthere\fom@textsingle\thepage}\hfil}}%
   \let\@evenhead\@oddhead
   \def\@oddfoot{}\let\@evenfoot\@oddfoot}
 \pagestyle{fom}
@@ -277,22 +420,22 @@
 \RedeclareSectionCommand[
   style=section, level=0, indent=0pt,
   beforeskip=12bp, afterskip=1sp,
-  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  font=\fom@nocounthere\fom@textonehalf\bfseries,
   tocindent=0pt, tocnumwidth=1cm,
 ]{chapter}
 \RedeclareSectionCommand[
   beforeskip=12bp, afterskip=1sp,
-  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  font=\fom@nocounthere\fom@textonehalf\bfseries,
   tocindent=0.42cm, tocnumwidth=1.2cm,
 ]{section}
 \RedeclareSectionCommand[
   beforeskip=12bp, afterskip=1sp,
-  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  font=\fom@nocounthere\fom@textonehalf\bfseries,
   tocindent=0.85cm, tocnumwidth=1.4cm,
 ]{subsection}
 \RedeclareSectionCommand[
   beforeskip=12bp, afterskip=1sp,
-  font=\fom@nocounthere\fom@font{12}{20.7}\bfseries,
+  font=\fom@nocounthere\fom@textonehalf\bfseries,
   tocindent=1.27cm, tocnumwidth=1.6cm,
 ]{subsubsection}
 % Numbering up to four levels (ITM 5.2.3: "Auf Nummerierung kann ab einer
@@ -321,7 +464,7 @@
 % single-spaced line starts 20.7 + 6 bp below the heading's baseline (LF Anhang
 % 12, Muster Seminararbeit); TeX's \baselineskip of the list would give
 % 13.8 + 6 bp. The difference, 6.9 bp, is added after the heading (ADR-9).
-\newcommand*\fom@singleafterheading{\vspace{6.9bp}}
+\newcommand*\fom@singleafterheading{\vspace{\fom@halfline bp}}
 
 % Lists of figures and tables (Word "Abbildungsverzeichnis", LF 2.3):
 % "Abbildung 1: Title ........ 8", 1.5 lines, no space between entries.
@@ -359,7 +502,7 @@
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
 \counterwithout{footnote}{chapter}
-\DeclareCaptionFont{fom}{\fom@nocounthere\fom@font{12}{13.8}\bfseries}
+\DeclareCaptionFont{fom}{\fom@nocounthere\fom@textsingle\bfseries}
 \iffom@itm
   \captionsetup{font=fom, labelfont=bf, labelsep=colon, justification=centering,
     singlelinecheck=false, skip=6bp}
@@ -378,19 +521,22 @@
 % the line before it, so the distance changed with the text ("Abbildung" has
 % a "g": 2.4 bp more); the kern takes the depth of that line out and adds the
 % space still missing (#1). Like the space before a heading it vanishes at
-% the top of a page.
+% the top of a page. Another font (ADR-17): 1.5 lines of its size + 12 bp;
+% the 1.65 bp of Times change by its 1.5 lines and by the strut of the caption
+% line (0.7 of a single line) against those of Times (20.7 and 13.8 bp).
 \newcommand*\fom@abovecaption[1]{%
   \par
   \ifdim\prevdepth>-1000\p@\kern\dimexpr#1-\prevdepth\relax\else\kern#1\relax\fi}
+\edef\fom@captionkern{\fpeval{1.65+\fom@onehalf-20.7-0.7*(\fom@single-13.8)}}
 \iffom@itm
-  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
+  \AddToHook{env/table/before}{\fom@abovecaption{\fom@captionkern bp}}
 \else
-  \AddToHook{env/figure/before}{\fom@abovecaption{1.65bp}}
-  \AddToHook{env/table/before}{\fom@abovecaption{1.65bp}}
+  \AddToHook{env/figure/before}{\fom@abovecaption{\fom@captionkern bp}}
+  \AddToHook{env/table/before}{\fom@abovecaption{\fom@captionkern bp}}
 \fi
 % Inside floats: single line spacing, centred content (ITM 5.7).
-\g@addto@macro\@floatboxreset{\centering\fom@font{12}{13.8}\let\ac\acs\let\acp\acsp}
-\AddToHook{env/longtable/begin}{\fom@font{12}{13.8}}
+\g@addto@macro\@floatboxreset{\centering\fom@textsingle\let\ac\acs\let\acp\acsp}
+\AddToHook{env/longtable/begin}{\fom@textsingle}
 
 % Landscape figures and tables (B-7): \begin{landscapefigure} ...
 % \end{landscapefigure}, likewise landscapetable, with \caption, \label and
@@ -446,7 +592,7 @@
   \rlap{\kern-\headsep\lower\dimexpr\headsep+.5\textheight\relax\hbox{%
     \pdfextension save\relax
     \pdfextension setmatrix{0 1 -1 0}\relax
-    \hbox to\z@{\hss\fom@nocounthere\fom@font{12}{13.8}\thepage\hss}%
+    \hbox to\z@{\hss\fom@nocounthere\fom@textsingle\thepage\hss}%
     \pdfextension restore\relax}}%
   \hfil}
 \newsavebox\fom@landscapebox
@@ -472,7 +618,7 @@
 \newcommand*\fom@beforesource{\vspace{4bp}}% other below a formula (fom-formulas.def)
 \NewDocumentCommand\source{+m}{%
   \par\fom@beforesource
-  {\fom@nocounthere\fom@font{12}{13.8}\raggedright \fom@s{source}: #1\par}}
+  {\fom@nocounthere\fom@textsingle\raggedright \fom@s{source}: #1\par}}
 
 % Column type L{<width>}: fixed width, left-aligned (narrow cells look odd
 % when justified).
@@ -485,7 +631,7 @@
   \par\addvspace{6bp}%
   \begingroup
   \leftskip=1cm\relax
-  \fom@font{12}{13.8}\noindent\ignorespaces
+  \fom@textsingle\noindent\ignorespaces
 }{%
   \par\endgroup
   \addvspace{6bp}%
@@ -494,7 +640,7 @@
 % Footnotes (LF 1.2 (2c), (6), ITM 5.4, Word "Fußnotentext"): 10 pt, single
 % line spacing, separated by a rule, numbered through, left-aligned
 % (LF: "Empfehlung: Fußnote linksbündig formatieren").
-\setkomafont{footnote}{\fom@nocounthere\fom@font{10}{11.5}}
+\setkomafont{footnote}{\fom@nocounthere\fom@font{\fom@fnsz}{\fom@fnline}}
 \deffootnote[0.45cm]{0.45cm}{0pt}{\makebox[0.45cm][l]{\textsuperscript{\thefootnotemark}}}
 \let\fom@makefntext\@makefntext
 % Left-aligned: ragged right without \raggedright, which would reset the
@@ -667,7 +813,7 @@
 % empty line, the programme, two empty lines, the semester, four, the kind of
 % work, two, the title, two, the details line by line (ADR-9). The logo stands
 % in the top margin, so that it does not move the grid.
-\newcommand*\fom@titleemptylines[1]{\vspace{\dimexpr 26.7bp*#1\relax}}
+\newcommand*\fom@titleemptylines[1]{\vspace{\dimexpr \fpeval{\fom@onehalf+6}bp*#1\relax}}
 % A box of zero width at the start of the first line: the logo ends at the
 % right margin whatever the length of the line (the English name of the
 % university fills it, and the logo broke to a line of its own, B-3).
@@ -679,7 +825,7 @@
 \newcommand\fom@seminartitle{%
   \begingroup
   \fom@nocounthere
-  \fom@font{12}{20.7}\raggedright
+  \fom@textonehalf\raggedright
   \fom@logoinmargin\textbf{\fom@s{university}}\par
   \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
   \fom@titleemptylines{1}%
@@ -707,23 +853,23 @@
   \fom@nocounthere
   \centering
   \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
-  {\fom@font{16}{18.4}\fom@s{university}\par}%
+  {\fom@fontat{16}\fom@s{university}\par}%
   \ifx\fom@studycentre\@empty\else
-    \vspace{6pt}{\fom@font{12}{13.8}\fom@studycentre\par}\fi
+    \vspace{6pt}{\fom@textsingle\fom@studycentre\par}\fi
   \vspace{2cm}%
-  {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
+  {\fom@fontat{14}\bfseries\fom@kind\par}%
   \ifx\fom@programme\@empty\else
-    \vspace{6pt}{\fom@font{12}{13.8}\fom@s{programme} \fom@programme\par}\fi
+    \vspace{6pt}{\fom@textsingle\fom@s{programme} \fom@programme\par}\fi
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}\fom@s{degreeof}\par}%
-  \vspace{6pt}{\fom@font{14}{16.1}\fom@degree\par}%
+  {\fom@textsingle\fom@s{degreeof}\par}%
+  \vspace{6pt}{\fom@fontat{14}\fom@degree\par}%
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}\fom@s{subject}\par}%
-  \vspace{6pt}{\fom@font{14}{16.1}\bfseries\fom@title\par}%
+  {\fom@textsingle\fom@s{subject}\par}%
+  \vspace{6pt}{\fom@fontat{14}\bfseries\fom@title\par}%
   \vspace{1.5cm}%
-  {\fom@font{12}{13.8}\fom@s{by}\par\vspace{6pt}\fom@author\par}%
+  {\fom@textsingle\fom@s{by}\par\vspace{6pt}\fom@author\par}%
   \vfill
-  {\fom@font{12}{17.25}\raggedright
+  {\fom@font{\fom@sz}{\fpeval{1.25*\fom@single}}\raggedright
     \begin{tabular}{@{}ll@{}}
       \ifx\fom@supervisor\@empty\else \fom@s{firstexaminer} & \fom@supervisor\\\fi
       \ifx\fom@secondsupervisor\@empty\else \fom@s{secondexaminer} & \fom@secondsupervisor\\\fi
@@ -741,24 +887,24 @@
   \fom@nocounthere
   \centering
   \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
-  {\fom@font{14}{16.1}\bfseries\fom@title\par}%
+  {\fom@fontat{14}\bfseries\fom@title\par}%
   \vspace{1.5cm}%
-  {\fom@font{12}{13.8}\fom@author\par
+  {\fom@textsingle\fom@author\par
     \ifx\fom@studentid\@empty\else\vspace{6pt}\fom@s{studentid}: \fom@studentid\par\fi}%
   \vspace{2cm}%
-  {\fom@font{14}{16.1}\bfseries\fom@kind\par}%
-  \vspace{6pt}{\fom@font{12}{13.8}\fom@s{examination}\par}%
-  \ifx\fom@module\@empty\else\vspace{6pt}{\fom@font{14}{16.1}\fom@module\par}\fi
+  {\fom@fontat{14}\bfseries\fom@kind\par}%
+  \vspace{6pt}{\fom@textsingle\fom@s{examination}\par}%
+  \ifx\fom@module\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@module\par}\fi
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}\fom@s{academicdegree} \fom@degree\par
+  {\fom@textsingle\fom@s{academicdegree} \fom@degree\par
     \ifx\fom@programme\@empty\else\vspace{6pt}\fom@s{programme} \fom@programme\par\fi
     \vspace{6pt}\fom@s{ofuniversity}\par
     \ifx\fom@studycentre\@empty\else\vspace{6pt}\fom@studycentre\par\fi}%
   \vspace{1.2cm}%
-  {\fom@font{12}{13.8}\fom@date\par}%
+  {\fom@textsingle\fom@date\par}%
   \vfill
   \ifx\fom@supervisor\@empty\else
-    {\fom@font{12}{13.8}\fom@s{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
+    {\fom@textsingle\fom@s{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
   \endgroup}
 
 \newcommand\maketitlepage{%
@@ -786,7 +932,7 @@
 \newcommand*\confidential{\fom@confidentialtrue}
 \newcommand\fom@confidentialitysignature{%
   \vspace{2\baselineskip}%
-  {\fom@font{12}{13.8}\noindent
+  {\fom@textsingle\noindent
     \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
     \ifx\fom@signature\@empty\else
       \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%
@@ -884,7 +1030,7 @@
     \fom@backbreak
     \iffom@itm\fom@backchap{\fom@s{aitoolsitm}}\else\fom@backchap{\fom@s{aitools}}\fi
     \fom@singleafterheading
-    {\fom@font{12}{13.8}\setlength{\parskip}{6bp}\fom@aitools}%
+    {\fom@textsingle\setlength{\parskip}{6bp}\fom@aitools}%
   \fi}
 
 % ------------------------------------------------------------ back matter --
@@ -943,7 +1089,7 @@
   Plagiatsprüfung stellt keine Zurverfügungstellung für die Öffentlichkeit
   dar.\par
   \vspace{2\baselineskip}%
-  {\fom@font{12}{13.8}\noindent
+  {\fom@textsingle\noindent
     \makebox[7.5cm][l]{\ifx\fom@place\@empty\else\fom@place, \fi\fom@date}%
     \ifx\fom@signature\@empty\else
       \includegraphics[height=1.4cm, width=5cm, keepaspectratio]{\fom@signature}%

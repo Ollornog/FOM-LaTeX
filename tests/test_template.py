@@ -11,6 +11,7 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -128,6 +129,199 @@ def variant(work: Path, name: str, **subs: str) -> Path:
             t = t.replace(old, new)
         p.write_text(t, encoding="utf-8")
     return d
+
+
+def build_with(workdir: Path, options: str, *files: str) -> subprocess.CompletedProcess:
+    """Build with class options passed before the document (as the release passes unofficial)."""
+    return subprocess.run(["latexmk", f"-usepretex=\\PassOptionsToClass{{{options}}}{{fom-latex}}", *files],
+                          cwd=workdir, capture_output=True, text=True)
+
+
+# Font presets (ADR-17): the values of the guides and of the measurement in ADR-17, kept here apart
+# from the table in the class. names: the PostScript names pdffonts shows for the font or its
+# substitute; file: the font file in TeX Live whose metrics give Word's line height; size: text size
+# per guide (LF 1.2 (2a): Arial 11.5 pt, ITM 5.2.2: Arial 11 pt); footnote: footnote size (LF 1.2
+# (2c), ITM 5.2.2: 9.5 pt Arial); math: the formula font.
+FONT_PRESETS = {
+    "times": {"names": ("TimesNewRoman", "Tinos"), "file": "Tinos-Regular.ttf",
+              "size": {"general": 12, "itm": 12}, "footnote": 10, "math": "TeXGyreTermesMath"},
+    "arial": {"names": ("Arial", "Arimo"), "file": "Arimo-Regular.ttf",
+              "size": {"general": 11.5, "itm": 11}, "footnote": 9.5, "math": "FiraMath"},
+    "calibri": {"names": ("Calibri", "Carlito"), "file": "Carlito-Regular.ttf",
+                "size": {"general": 12, "itm": 12}, "footnote": 10, "math": "FiraMath"},
+    "sourcesans": {"names": ("SourceSans3",), "file": "SourceSans3-Regular.otf",
+                   "size": {"general": 11.5, "itm": 11.5}, "footnote": 10, "math": "FiraMath"},
+}
+FONT_RUNS = [("times", "general"), ("arial", "general"), ("arial", "itm"), ("calibri", "general"),
+             ("sourcesans", "general")]
+# ITM 5.2.2: "ungefähr 37 Zeilen mit je ungefähr 60 Zeichen bzw. 2.200 Zeichen pro Seite".
+ITM_CHARS_PAGE = 2200
+
+
+def word_metrics(font_file: str) -> tuple[float, float]:
+    """Word's vertical metrics of a font file in TeX Live, per unit of size: the single line
+    (usWinAscent + usWinDescent + the hhea line gap beyond them) and ascent + that line gap."""
+    path = subprocess.run(["kpsewhich", font_file], capture_output=True, text=True).stdout.strip()
+    data = Path(path).read_bytes()
+    tables = {}
+    for i in range(struct.unpack(">H", data[4:6])[0]):
+        tag, _, off, _ = struct.unpack(">4sIII", data[12 + 16 * i:28 + 16 * i])
+        tables[tag] = off
+    upm = struct.unpack(">H", data[tables[b"head"] + 18:tables[b"head"] + 20])[0]
+    asc, desc, gap = struct.unpack(">hhh", data[tables[b"hhea"] + 4:tables[b"hhea"] + 10])
+    win_asc, win_desc = struct.unpack(">HH", data[tables[b"OS/2"] + 74:tables[b"OS/2"] + 78])
+    extra = max(0, gap - ((win_asc + win_desc) - (asc - desc)))
+    return (win_asc + win_desc + extra) / upm, (win_asc + extra) / upm
+
+
+def density(pdf: Path) -> dict[str, float]:
+    """Lines and characters per page of tests/fixtures/density.tex: the full pages of the text (the
+    last one is not full) and the full lines of the block in the size of the footnotes after it.
+    A line's characters: its words and the spaces between them."""
+    rows_per_page = []
+    for p in range(1, page_count(pdf) + 1):
+        rows: dict[float, list] = {}
+        for w in words(pdf, p):
+            if w[1] > TOP - 10:
+                rows.setdefault(round(w[3], 1), []).append(w)
+        rows_per_page.append([(y, len(" ".join(x[4] for x in sorted(ws, key=lambda x: x[0]))),
+                               max(x[2] for x in ws)) for y, ws in sorted(rows.items())])
+
+    def pitch(rows: list) -> float:
+        gaps = sorted(round(b[0] - a[0], 2) for a, b in zip(rows, rows[1:]))
+        return max(set(gaps), key=gaps.count) if gaps else 0.0
+
+    text = [rows for rows in rows_per_page if pitch(rows) > 17]
+    small = [rows for rows in rows_per_page if 0 < pitch(rows) <= 17]
+    full = text[:-1]
+    full_lines = [row[1] for rows in full for row in rows if row[2] > RIGHT - 1]
+    small_lines = [row[1] for rows in small for row in rows if row[2] > RIGHT - 1]
+    return {"pages": len(full),
+            "lines": sum(len(rows) for rows in full) / max(len(full), 1),
+            "chars": sum(row[1] for rows in full for row in rows) / max(len(full), 1),
+            "line chars": sum(full_lines) / max(len(full_lines), 1),
+            "small line chars": sum(small_lines) / max(len(small_lines), 1),
+            "pitch": pitch(full[0]) if full else 0.0,
+            "small pitch": pitch(small[0]) if small else 0.0}
+
+
+def font_checks(work: Path, thesis: Path) -> None:
+    """Every preset: builds, its font and no second text font, embedded; Word's line heights from the
+    font's metrics; the first baseline and the caption distance; lines and characters per page
+    against Times New Roman 12 pt and the 2,200 characters of ITM 5.2.2."""
+    t_k, t_asc = word_metrics(FONT_PRESETS["times"]["file"])
+    dirs = {}
+    for key, guide in FONT_RUNS:
+        d = work / f"font-{key}-{guide}"
+        d.mkdir()
+        copy_template(d)
+        for f in ("density.tex", "calibrate.tex", "floats.tex"):
+            shutil.copy2(FIXTURES / f, d / f)
+        dirs[key, guide] = d
+
+    def run(item):
+        (key, guide), d = item
+        opts = f"font={key},guide={guide}"
+        return [build_with(d, opts, f) for f in ("thesis.tex", "density.tex", "calibrate.tex", "floats.tex")]
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results = dict(zip(dirs, pool.map(run, dirs.items())))
+    measured = {}
+    for (key, guide), d in dirs.items():
+        preset = FONT_PRESETS[key]
+        size, fn = preset["size"][guide], preset["footnote"]
+        k, asc = word_metrics(preset["file"])
+        single, onehalf, fnline = round(k * size, 2), round(1.5 * k * size, 2), round(k * fn, 2)
+        label = f"font={key}, guide={guide}"
+        res_thesis, res_density, res_cal, res_floats = results[key, guide]
+        log = (d / "thesis.log").read_text(encoding="utf-8", errors="replace") if res_thesis.returncode == 0 else ""
+        r.check(f"{label}: the example thesis builds without warnings and missing glyphs",
+                res_thesis.returncode == 0 and not warnings_of(log) and "Missing character" not in log,
+                res_thesis.stdout[-300:] + " | ".join(warnings_of(log)[:3]))
+        fonts = subprocess.run(["pdffonts", str(d / "thesis.pdf")], capture_output=True,
+                               text=True).stdout.splitlines()[2:] if res_thesis.returncode == 0 else []
+        names = [ln.split()[0].split("+")[-1] for ln in fonts]
+        text_fonts = [n for n in names if preset["math"] not in n and "Mono" not in n]
+        family = [n for n in text_fonts if n.startswith(preset["names"])]
+        r.check(f"{label}: the text in {' or '.join(preset['names'])} only, regular, bold and italic; no "
+                f"second text font (ITM 5.2.2: one font throughout)",
+                bool(text_fonts) and family == text_fonts and len(family) >= 3, f"{names}")
+        r.check(f"{label}: formulas in {preset['math']}, every font embedded (ITM 5.1)",
+                any(preset["math"] in n for n in names) and bool(fonts)
+                and all(ln.split()[-5] == "yes" for ln in fonts), " | ".join(fonts))
+        if key == "times":
+            def body(pdf: Path) -> str:
+                """Every word and its box; without the head, which holds the build time."""
+                out = subprocess.run(["pdftotext", "-bbox", str(pdf), "-"], capture_output=True, text=True).stdout
+                return out[out.find("<body>"):]
+            r.check("font=times sets the example thesis exactly as the default (every word at the same place)",
+                    res_thesis.returncode == 0 and "<word" in body(thesis)
+                    and body(d / "thesis.pdf") == body(thesis))
+        # First baseline: the 11.34 bp of Word with Times New Roman 12 pt (ADR-9), scaled by the size and
+        # by ascent and line gap of the font (ADR-17).
+        cal = words(d / "calibrate.pdf", 1) if res_cal.returncode == 0 else []
+        mark = next((w for w in cal if w[4] == "X"), None)
+        bold = next((w for w in cal if w[4] == "B"), None)
+        first = next((w for w in cal if w[4] == "Text."), None)
+        box, box_bold = (100 - mark[1] if mark else 0.0), (100 - bold[1] if bold else 0.0)
+        topskip = round(11.34 * size / 12 * asc / t_asc, 2)
+        r.check(f"{label}: first baseline {topskip} bp below the top margin (11.34 bp scaled, ADR-9, ADR-17)",
+                first is not None and near(first[1] + box, TOP + topskip, 0.3), f"{first} {box}")
+        dens = density(d / "density.pdf") if res_density.returncode == 0 else {}
+        measured[key, guide] = dens
+        r.check(f"{label}: text {size} pt at 1.5 lines of Word, {onehalf} bp apart (single line {single} bp "
+                f"from the font's metrics)", bool(dens) and near(dens["pitch"], onehalf, 0.05), f"{dens}")
+        r.check(f"{label}: footnote size {fn} pt, single line {fnline} bp (LF 1.2 (2c), ITM 5.2.2)",
+                bool(dens) and near(dens["small pitch"], fnline, 0.05), f"{dens}")
+        fw = words(d / "floats.pdf", find_page(d / "floats.pdf", "Unterlängen")) if res_floats.returncode == 0 else []
+        pre = [w for w in fw if w[4] == "Textzeile"]
+        caps = [w for w in fw if w[4] == "Tabelle"]
+        gap = caps[0][1] + box_bold - (pre[1][1] + box) if len(pre) > 1 and caps else 0.0
+        r.check(f"{label}: caption {round(onehalf + 12, 2)} bp below the text line, 1.5 lines + 12 pt "
+                f"(LF 1.2 (2b), ITM 5.2.2)", near(gap, onehalf + 12, 0.1), f"{gap:.2f}")
+    # Amount of text: each page against Times New Roman 12 pt measured in the same run, and against
+    # the 2,200 characters of ITM 5.2.2. The 37 lines of 60 characters are not reached by any font on
+    # the page of the guides (4 + 2 cm margins, 1.5 lines): Times New Roman 12 pt gives about 31 lines
+    # of 85 characters, about the same 2,200 characters (ADR-17).
+    ref = measured.get(("times", "general"), {})
+    for (key, guide), dens in measured.items():
+        label = f"font={key}, guide={guide}"
+        ok = bool(dens and ref) and dens["pages"] >= 5
+        detail = (f"{dens.get('lines', 0):.1f} lines, {dens.get('line chars', 0):.1f} characters a line, "
+                  f"{dens.get('chars', 0):.0f} a page; Times New Roman 12 pt: {ref.get('lines', 0):.1f}, "
+                  f"{ref.get('line chars', 0):.1f}, {ref.get('chars', 0):.0f}")
+        r.check(f"{label}: characters a line and a page within 10 % of Times New Roman 12 pt (ITM 5.2.2)",
+                ok and abs(dens["line chars"] / ref["line chars"] - 1) <= 0.10
+                and abs(dens["chars"] / ref["chars"] - 1) <= 0.10, detail)
+        r.check(f"{label}: about 2,200 characters a page, within 20 % (ITM 5.2.2)",
+                ok and abs(dens["chars"] / ITM_CHARS_PAGE - 1) <= 0.20, detail)
+        r.check(f"{label}: footnote lines within 6 % of Times New Roman 10 pt (LF 1.2 (2c), ITM 5.2.2)",
+                ok and abs(dens["small line chars"] / ref["small line chars"] - 1) <= 0.06,
+                f"{dens.get('small line chars', 0):.1f} against {ref.get('small line chars', 0):.1f}")
+    # A preset whose font and substitute are both missing ends the build with a clear message; an
+    # unknown preset is an error, too.
+    md = work / "font-missing"
+    md.mkdir()
+    copy_template(md)
+    cls = (md / "fom-latex.cls").read_text(encoding="utf-8")
+    (md / "fom-latex.cls").write_text(cls.replace("font=Arial, substitute=Arimo",
+                                                  "font=No Such Sans, substitute=NoSuchSans"), encoding="utf-8")
+    res = build_with(md, "font=arial", "thesis.tex")
+    # TeX wraps the lines of the log at 79 characters
+    mlog = (md / "thesis.log").read_text(encoding="utf-8", errors="replace").replace("\n", "") \
+        if (md / "thesis.log").exists() else ""
+    r.check("font missing with its substitute: the build fails and says which TeX Live package to install",
+            cls.count("font=Arial, substitute=Arimo") == 1 and res.returncode != 0
+            and "Font `No Such Sans' not found, nor its substitute `NoSuchSans'" in mlog
+            and "Install the TeX Live package `arimo'" in mlog, mlog[-600:])
+    ud = work / "font-unknown"
+    ud.mkdir()
+    copy_template(ud)
+    res = build_with(ud, "font=comicsans", "thesis.tex")
+    mlog = (ud / "thesis.log").read_text(encoding="utf-8", errors="replace").replace("\n", "") \
+        if (ud / "thesis.log").exists() else ""
+    r.check("unknown font preset: an error that lists the presets",
+            res.returncode != 0 and "Unknown value `comicsans' for option font" in mlog, mlog[-400:])
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -1523,6 +1717,13 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("URL: in the font of the text, no typewriter font on the page (LF 2.6, Word)",
             bool(fonts) and ("TimesNewRoman" in fonts or "Tinos" in fonts)
             and not re.search(r"Mono|Courier", fonts), fonts)
+
+    # ---- Font presets (ADR-17, T-31): one font for the whole paper (ITM 5.2.2), its size adapted so
+    #      that a page holds about as much text as Times New Roman 12 pt (LF 1.2 (2a), ITM 5.2.2: about
+    #      37 lines of about 60 characters, 2,200 characters a page). The expected values come from the
+    #      guides and the measurement in ADR-17, the line heights from the font files themselves, not
+    #      from the class.
+    font_checks(work, thesis)
 
 
 sys.exit(r.done())

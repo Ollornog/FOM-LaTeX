@@ -71,7 +71,7 @@
   \iffom@hasglossary
     \clearpage
     \begingroup
-    \fom@nocounthere\fom@font{12}{13.8}\setlength{\parskip}{6bp}%
+    \fom@nocounthere\fom@textsingle\setlength{\parskip}{6bp}%
     \printacronyms[include=glossary, template=fomglossary, heading=addchap, name=\fom@s{glossary}]%
     \endgroup
   \fi}
@@ -100,8 +100,8 @@
 \captionsetup[algorithm]{listformat=fomalgorithm, position=above, justification=raggedright}
 \AddToHook{env/algorithm/begin}{\fom@nocounthere\raggedright}
 \lstdefinestyle{pseudocode}{
-  basicstyle=\fom@font{12}{13.8},
-  numberstyle=\fom@font{10}{13.8}, numbersep=0.5cm, xleftmargin=1cm,
+  basicstyle=\fom@textsingle,
+  numberstyle=\fom@font{\fom@fnsz}{\fom@single}, numbersep=0.5cm, xleftmargin=1cm,
   columns=fullflexible, keepspaces=true, mathescape=true, extendedchars=true,
   aboveskip=6bp, belowskip=0pt,
 }

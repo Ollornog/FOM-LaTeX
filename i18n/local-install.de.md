@@ -18,7 +18,7 @@ und die [Hinweise für KI-Assistenten](#hinweise-für-ki-assistenten) am Ende di
 |---|---|---|
 | TeX-Distribution | LuaLaTeX, biber und latexmk bauen das PDF | Windows: MiKTeX oder TeX Live · macOS: MacTeX · Linux: TeX Live |
 | Editor | schreiben und bauen | TeXstudio, oder VS Code mit LaTeX Workshop |
-| Schrift | Times New Roman wie im Leitfaden | Times New Roman, falls installiert, sonst Tinos (gleiche Laufweiten) |
+| Schrift | Times New Roman wie im Leitfaden | Times New Roman, falls installiert, sonst Tinos (gleiche Laufweiten); andere Schriften: [Schrift](#3-schrift) |
 | Literaturverwaltung | Quellen sammeln, `references.bib` exportieren | Zotero mit Better BibTeX |
 | Bash (optional) | führt `scripts/check-thesis.sh` aus | unter Linux und macOS vorhanden; Windows: Git Bash |
 
@@ -90,11 +90,11 @@ Dann die Pakete der Vorlage installieren:
 <!-- tl-packages: start (same list as .github/tl_packages without scheme-basic; checked by tests/test_docs.py) -->
 ```sh
 tlmgr install collection-luatex collection-langgerman koma-script biblatex biblatex-ext \
-  biblatex-ieee biber csquotes fontspec unicode-math tex-gyre-math tinos microtype caption \
-  geometry tabularx booktabs xcolor hyperref latexmk enumitem etoolbox float longtable tools \
-  graphics graphics-def amsmath acro translations l3packages l3kernel hyphen-german babel-german \
-  babel-english hyphen-english selnolig newunicodechar needspace xpatch xstring listings pdfpages \
-  eso-pic
+  biblatex-ieee biber csquotes fontspec unicode-math tex-gyre-math tinos arimo carlito sourcesans \
+  firamath microtype caption geometry tabularx booktabs xcolor hyperref latexmk enumitem etoolbox \
+  float longtable tools graphics graphics-def amsmath acro translations l3packages l3kernel \
+  hyphen-german babel-german babel-english hyphen-english selnolig newunicodechar needspace xpatch \
+  xstring listings pdfpages eso-pic
 ```
 <!-- tl-packages: end -->
 
@@ -108,17 +108,23 @@ requested release … of LaTeX“ ab, ist auch die Distribution zu alt.
 
 | Distribution | Befehl |
 |---|---|
-| Debian 13 | `sudo apt install texlive-luatex texlive-latex-extra texlive-lang-german texlive-lang-english texlive-bibtex-extra texlive-fonts-recommended texlive-fonts-extra texlive-fonts-extra-links fonts-texgyre-math biber latexmk` |
+| Debian 13 | `sudo apt install texlive-luatex texlive-latex-extra texlive-lang-german texlive-lang-english texlive-bibtex-extra texlive-fonts-recommended texlive-fonts-extra texlive-fonts-extra-links fonts-texgyre-math fonts-adobe-sourcesans3 biber latexmk` |
 | Fedora 44 | `sudo dnf install texlive-collection-luatex texlive-collection-latexrecommended texlive-collection-latexextra texlive-collection-langgerman texlive-collection-langenglish texlive-collection-binextra texlive-biblatex texlive-biblatex-ext texlive-biblatex-ieee texlive-tinos texlive-tex-gyre-math biber latexmk` |
 | Arch | `sudo pacman -S texlive-luatex texlive-latexextra texlive-langgerman texlive-langenglish texlive-bibtexextra texlive-fontsrecommended texlive-fontsextra texlive-binextra biber` |
 
 `texlive-fonts-extra` (Debian) und `texlive-fontsextra` (Arch) sind groß; sie werden für die Schrift
 Tinos gebraucht (siehe [Schrift](#3-schrift)). Unter Debian liegen die Schriftdateien von Tinos in
-`texlive-fonts-extra-links` und die Formelschrift TeX Gyre Termes Math in `fonts-texgyre-math`.
+`texlive-fonts-extra-links` und die Formelschrift TeX Gyre Termes Math in `fonts-texgyre-math`. Für
+die Option `font` (siehe [Schrift](#3-schrift)): Unter Debian liegt Arimo in
+`texlive-fonts-extra-links`, Carlito und Fira Math in `texlive-fonts-extra`, Source Sans 3 in
+`fonts-adobe-sourcesans3`; unter Arch bringt `texlive-fontsextra` Arimo, Carlito und Fira Math mit.
+Nicht geprüft: Source Sans 3 unter Arch und die vier Schriften unter Fedora; das
+TeX-Live-Installationsprogramm oben hat sie alle.
 
 Die Paketnamen sind im Dezember 2026 gegen die Paketverzeichnisse geprüft
 ([packages.debian.org](https://packages.debian.org/trixie/), Dateisuche nach biblatex.sty,
-ext-authoryear.bbx, ieee.bbx, tinos.sty, texgyretermes-math.otf, acro.sty;
+ext-authoryear.bbx, ieee.bbx, tinos.sty, texgyretermes-math.otf, acro.sty, Arimo-Regular.ttf,
+Carlito-Regular.ttf, SourceSans3-Regular.otf, FiraMath-Regular.otf;
 [packages.fedoraproject.org](https://packages.fedoraproject.org/); [archlinux.org/packages](https://archlinux.org/packages/),
 Dateiliste von `texlive-bibtexextra`, „Provides“ von `texlive-binextra` und `texlive-fontsextra`).
 Fedora: Namen für Fedora 43 geprüft, für Fedora 44 nur `texlive-biblatex-ext`; `latexmk` ist
@@ -163,6 +169,21 @@ TeX Gyre Termes Math, einer Times-ähnlichen Schrift aus TeX Live. Du musst nich
   Installieren einer Systemschrift einmal `luaotfload-tool --update` ausführen.
 - Welche Schrift das PDF nutzt: die Dokumenteigenschaften im PDF-Betrachter, oder
   `pdffonts thesis.pdf`.
+
+Eine andere Schrift für die ganze Arbeit (LF 1.2 (2a), ITM 5.2.2): die Option `font` in
+`\documentclass` setzt die Schrift und den Schriftgrad, den die Leitfäden verlangen
+([ADR-17](../backlog/ADR-17-font-presets.md)).
+
+| Option | Schrift, Grad | Fehlt die Schrift | TeX-Live-Pakete |
+|---|---|---|---|
+| `font=times` (Vorgabe) | Times New Roman 12 pt | Tinos | `tinos`, `tex-gyre-math` |
+| `font=arial` | Arial 11,5 pt (`guide=itm`: 11 pt) | Arimo | `arimo`, `firamath` |
+| `font=calibri` | Calibri 12 pt | Carlito | `carlito`, `firamath` |
+| `font=sourcesans` | Source Sans 3 11,5 pt | – (frei, in TeX Live) | `sourcesans`, `firamath` |
+
+Windows und macOS haben Arial; Calibri bringen Windows und Microsoft Office mit. Die Ersatzschriften
+haben dieselben Laufweiten, die Zeilenumbrüche bleiben also gleich. Formeln stehen mit den drei
+serifenlosen Schriften in Fira Math.
 
 ## 4. Literatur
 
@@ -213,7 +234,8 @@ lualatex thesis
 | `Compiler must be LuaLaTeX` | mit pdfLaTeX oder XeLaTeX gebaut | Compiler auf LuaLaTeX stellen, oder mit `latexmk` bauen |
 | `File 'ext-authoryear.bbx' not found`, `File 'listings.sty' not found` | Paket fehlt | TeX Live: `tlmgr install biblatex-ext listings`; MiKTeX: die Installation erlauben, oder das Paket in der MiKTeX Console installieren |
 | `Found biblatex control file version …, expected version …` | biber und biblatex passen nicht zusammen | beide aktualisieren: `tlmgr update --self --all` oder MiKTeX Console → Updates; Distributionspakete nicht mit TeX Live mischen |
-| `The font "Tinos" cannot be found` | weder Times New Roman noch Tinos installiert | `tlmgr install tinos` (Linux-Pakete: siehe Tabelle oben), dann `luaotfload-tool --update` |
+| ``Font `Times New Roman' not found, nor its substitute `Tinos'`` (ebenso Arial und Arimo, Calibri und Carlito, Source Sans 3) | weder die Schrift noch ihr Ersatz installiert | das TeX-Live-Paket installieren, das die Meldung nennt, z. B. `tlmgr install tinos` (Linux-Pakete: siehe Tabelle oben), dann `luaotfload-tool --update` |
+| ``Formula font `FiraMath-Regular.otf' not found`` | die Formelschrift der serifenlosen Schriften (`font=arial`, `calibri`, `sourcesans`) fehlt | `tlmgr install firamath` |
 | `You have requested release '2024/06/01' of LaTeX`, danach ein undefinierter Befehl | TeX-Distribution älter als 2024 | aktualisieren, oder das aktuelle TeX Live wie oben installieren |
 | Ein Zitat erscheint als fetter Schlüssel | biber lief nicht | mit `latexmk` bauen, oder im Editor Biber ausführen und zweimal neu bauen |
 | `Permission denied` bei `scripts/check-thesis.sh` | die Datei hat ihr Ausführungsrecht verloren | `bash scripts/check-thesis.sh thesis.tex` |

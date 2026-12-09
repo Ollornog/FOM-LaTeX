@@ -1,10 +1,12 @@
-% Fixture: an "X" in the body font at 12 bp with its baseline exactly 100 bp
-% below the top edge; tests/test_template.py reads where pdftotext puts the
-% top of its box and uses the offset for the vertical measurements; a bold
-% "B" on the same baseline calibrates the bold face of the captions.
+% Fixture: an "X" in the body font at the size of the text (12 bp in Times
+% New Roman) with its baseline exactly 100 bp below the top edge;
+% tests/test_template.py reads where pdftotext puts the top of its box and
+% uses the offset for the vertical measurements; a bold "B" on the same
+% baseline calibrates the bold face of the captions. The font presets
+% (ADR-17) build it with font=<preset>.
 \documentclass{fom-latex}
 \makeatletter
-\AddToHook{shipout/background}{\put(0,-100bp){\fom@font{12}{13.8}\hspace{200bp}X\hspace{100bp}\bfseries B}}
+\AddToHook{shipout/background}{\put(0,-100bp){\fom@textsingle\hspace{200bp}X\hspace{100bp}\bfseries B}}
 \makeatother
 \begin{document}
 \mainmatter

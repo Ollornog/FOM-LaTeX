@@ -11,6 +11,10 @@ fontspec
 unicode-math
 tex-gyre-math
 tinos
+arimo
+carlito
+sourcesans
+firamath
 microtype
 caption
 geometry

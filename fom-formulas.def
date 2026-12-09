@@ -24,13 +24,16 @@
 \counterwithout{equation}{chapter}
 % Text line to formula line: \baselineskip (20.7 bp) + 12.9 bp = 33.6 bp.
 % Lines of an aligned formula: \baselineskip + \jot = 20.7 + 6.9 = 27.6 bp.
+% That is two single lines (27.6 bp) and the 6 pt after a paragraph; with
+% another font (ADR-17) the same from its single and 1.5 lines.
 % \normalsize resets the display skips, so they are set after it.
+\edef\fom@displayskip{\fpeval{2*\fom@single+6-\fom@onehalf}}
 \newcommand*\fom@formulaskips{%
-  \setlength{\abovedisplayskip}{12.9bp}%
-  \setlength{\belowdisplayskip}{12.9bp}%
-  \setlength{\abovedisplayshortskip}{12.9bp}%
-  \setlength{\belowdisplayshortskip}{12.9bp}%
-  \setlength{\jot}{6.9bp}}
+  \setlength{\abovedisplayskip}{\fom@displayskip bp}%
+  \setlength{\belowdisplayskip}{\fom@displayskip bp}%
+  \setlength{\abovedisplayshortskip}{\fom@displayskip bp}%
+  \setlength{\belowdisplayshortskip}{\fom@displayskip bp}%
+  \setlength{\jot}{\fpeval{2*\fom@single-\fom@onehalf}bp}}
 \apptocmd{\normalsize}{\fom@formulaskips}{}{%
   \ClassError{fom-latex}{Cannot patch \string\normalsize}{fom-formulas.def}}
 \AtBeginDocument{\fom@formulaskips}
@@ -74,16 +77,16 @@
 % fom-latex.cls, T-25). The caption has no skip above it, so 6 bp more than
 % for figures and tables stand outside the float box.
 \NewDocumentEnvironment{formula}{o +m}{%
-  \fom@abovecaption{7.65bp}%
+  \fom@abovecaption{\fpeval{\fom@captionkern+6}bp}%
   \begin{fomformula}%
   \fom@nocounthere
   % inside the float box: the layout of the text, not the single spacing of
   % figures (\@floatboxreset), so that the formula lines keep 27.6 bp
-  \raggedright\fom@font{12}{20.7}\fom@formulaskips\setlength{\parskip}{0pt}%
+  \raggedright\fom@textonehalf\fom@formulaskips\setlength{\parskip}{0pt}%
   % the source line 33.6 bp below the last formula line: its distance is
   % computed as if the line had the 20.7 bp of the text (lines of a formula
   % have struts of 0.3 x 20.7 bp depth)
-  \def\fom@beforesource{\prevdepth=\dimexpr\prevdepth-6.9bp\relax}%
+  \def\fom@beforesource{\prevdepth=\dimexpr\prevdepth-\fom@halfline bp\relax}%
   % a display directly after the caption: no empty line before it
   \fom@informulatrue
   \setcounter{fomformula}{\value{equation}}%
@@ -132,7 +135,7 @@
     \interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp
     \ifnum\fom@totalformulas>0 \listoftoc*{lfo}\fi
     \ifx\fom@symbols\@empty\else
-      \ifnum\fom@totalformulas>0 \par\vspace{20.7bp}\fi
+      \ifnum\fom@totalformulas>0 \par\vspace{\fom@onehalf bp}\fi
       \fom@symbols
     \fi
     \endgroup
