@@ -6,6 +6,25 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-09
+
+### Fixed
+
+- latexmk stopped with "Maximum runs of lualatex reached without getting stable files" when the
+  headings of the lists after the text moved the contents onto a new page (B-12; found with
+  Source Sans 3 at 12 pt, but any font or text could reach it). The first run asks biber for
+  every list the class may print, so biber runs once instead of twice and the lists reach the
+  contents one run earlier. To update: replace `fom-cite-common.def` and `fom-latex.cls` with
+  those of 0.3.6.
+
+### Changed
+
+- Installation guide (T-32): the packages of the fonts checked against the package indexes and
+  installed in the official container images of Debian 13, Fedora 44 and Arch. Fedora needs
+  `texlive-arimo`, `texlive-carlito`, `texlive-sourcesans` and `texlive-firamath`, Arch
+  `adobe-source-sans-fonts` (its `texlive-fontsextra` leaves out Source Sans 3); both added to the
+  commands.
+
 ## [0.3.5] - 2026-12-09
 
 ### Added

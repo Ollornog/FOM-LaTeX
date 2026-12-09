@@ -75,6 +75,11 @@ Roman 12 pt; the footnote size with the characters a line nearest to Times New R
 The same rule gives 11.5 pt for Arial, the value of LF. Calibri and Source Sans 3 have taller lines
 in Word than Times (the factors above), so at the same width a page holds fewer lines.
 
+Source Sans 3 at 12 pt also did not build the example thesis: latexmk stopped at its limit of
+LuaLaTeX runs. The cause was the class, not the size (B-12, fixed in 0.3.6: biber ran twice, and the
+headings of the lists after the text moved the contents onto a second page one run late). The
+choice of 11.5 pt rests on the measurement above alone.
+
 **The 37 lines of 60 characters** of ITM 5.2.2 are not reached by any font on the page both guides
 prescribe (margins 4 / 2 / 4 / 2 cm, 1.5 lines, 6 pt after a paragraph): Times New Roman 12 pt
 gives about 31 lines of about 85 characters. The product, about 2,200 characters a page, fits:

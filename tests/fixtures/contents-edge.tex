@@ -1,0 +1,26 @@
+% Fixture: a contents page that is full before the lists after the text
+% appear; the heading of the list of court decisions is the line that moves
+% the last entries onto a second page (B-12, tests/test_template.py). Every
+% page after it then moves by one, and so do the pages of the abbreviations
+% recorded by acro. The build must still settle within the LuaLaTeX runs that
+% latexmk allows (5), with one biber run.
+\documentclass{fom-latex}
+\DeclareAcronym{KMU}{short = KMU, long = kleine und mittlere Unternehmen}
+\addbibresource{references.bib}
+\providecommand\fixsections{21}
+\newcount\fixn
+\begin{document}
+\makefrontmatter
+\mainmatter
+\chapter{Text}
+Einleitender Satz über \ac{KMU}.\citecf[S.~1]{theisen_2021}
+\fixn=0
+\loop
+  \advance\fixn by 1
+  \section{Abschnitt \the\fixn}
+  Ein Satz im Abschnitt über \ac{KMU}.
+\ifnum\fixn<\fixsections\relax\repeat
+\chapter{Recht}
+Ein Satz mit einer Gerichtsentscheidung.\citecf{bverfg_1979}
+\makebackmatter
+\end{document}
