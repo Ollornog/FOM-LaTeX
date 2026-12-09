@@ -43,7 +43,7 @@ hochladen (bezahlte Overleaf-Tarife können Zotero direkt verbinden).
 | Datum | `date` | ohne Datum „o. J.“ |
 | Ort | `location` | ohne Ort „o. O.“ |
 | Auflage | `edition` | „3. Aufl.“ (erst ab der zweiten Auflage) |
-| URL, Zugriff | `url`, `urldate` | Internetquellen: „<https://…> [Zugriff 2021-03-17]“; mit `onlinestyle=url` „https://…, Zugriff am 17.03.2021“. Interviews, Archivalien, Videos und andere Quellen ohne Verlag behalten sie ebenfalls; Bücher und Aufsätze zeigen keine URL (LF 2.6) |
+| URL, Zugriff | `url`, `urldate` | Internetquellen: „https://… (2015-09-30) [Zugriff 2021-03-17]“, ohne „<>“ (das „<URL>“ des Leitfadens ist ein Platzhalter); mit `onlinestyle=url` „https://…, Zugriff am 17.03.2021“. Interviews, Archivalien, Videos und andere Quellen ohne Verlag behalten sie ebenfalls; Bücher und Aufsätze zeigen keine URL (LF 2.6) |
 
 - Bücher: Eintragsart **Buch**; Beiträge in Sammelwerken: **Buchteil** mit den Herausgebenden und
   dem Titel des Sammelwerks. Das Sammelwerk steht als eigener Eintrag im Verzeichnis (LF 2.6).
@@ -85,7 +85,7 @@ den Eintrag.
 | Extra `tex.howpublished: Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]` | `howpublished` | die Beschreibung (LF 2.6) |
 | Interviewer | ebenfalls `author` | nur „Interview mit“ als Beitragende eintragen; den Interviewer bei Bedarf in der Beschreibung nennen |
 | Medium | nicht exportiert | in die Beschreibung schreiben |
-| URL, Zugriff | `url`, `urldate` | ein Interview, das nur online vorliegt: „…, <https://…> [Zugriff 2026-05-10]“ nach der Beschreibung (T-24) |
+| URL, Zugriff | `url`, `urldate` | ein Interview, das nur online vorliegt: „…, https://… [Zugriff 2026-05-10]“ nach der Beschreibung (T-24) |
 
 Beispiel für das Feld Extra einer Gerichtsentscheidung:
 

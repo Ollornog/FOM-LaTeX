@@ -41,7 +41,7 @@ changes (paid Overleaf plans can link Zotero directly).
 | Date | `date` | without date "o. J." |
 | Place | `location` | without place "o. O." |
 | Edition | `edition` | "3. Aufl." (only from the second edition) |
-| URL, Accessed | `url`, `urldate` | Internet sources: "<https://…> [Zugriff 2021-03-17]"; with `onlinestyle=url` "https://…, Zugriff am 17.03.2021". Interviews, archive records, videos and other sources without a publisher keep them, too; books and articles print no URL (LF 2.6) |
+| URL, Accessed | `url`, `urldate` | Internet sources: "https://… (2015-09-30) [Zugriff 2021-03-17]", without "<>" (the guide's "<URL>" is a placeholder); with `onlinestyle=url` "https://…, Zugriff am 17.03.2021". Interviews, archive records, videos and other sources without a publisher keep them, too; books and articles print no URL (LF 2.6) |
 
 - Books: item type **Book**; contributions in edited volumes: **Book Section** with the editors and
   the title of the volume. The edited volume is listed as an entry of its own (LF 2.6).
@@ -82,7 +82,7 @@ line, as `tex.<field>: <value>`; Better BibTeX copies such a line into the entry
 | Extra `tex.howpublished: Interview vom 04.~Mai 2026 in Essen [Transkript im Anhang]` | `howpublished` | the description (LF 2.6) |
 | Interviewer | `author` as well | enter only the interviewee as a creator; name the interviewer in the description if needed |
 | Medium | not exported | write it into the description |
-| URL, Accessed | `url`, `urldate` | an interview that is only online: "…, <https://…> [Zugriff 2026-05-10]" after the description (T-24) |
+| URL, Accessed | `url`, `urldate` | an interview that is only online: "…, https://… [Zugriff 2026-05-10]" after the description (T-24) |
 
 Example of the field Extra of a case:
 

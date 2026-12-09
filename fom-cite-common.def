@@ -27,11 +27,12 @@
 \setlength{\bibhang}{1cm}
 \setlength{\bibitemsep}{6bp}
 \setlength{\bibinitsep}{32.7bp}% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt)
-% URLs (LF 2.6: "<URL>"; B-6): in the font of the text, as the guide's Word
-% examples, not in a typewriter font. A URL breaks preferably after "/", ".",
+% URLs (LF 2.6; B-6): in the font of the text, as the guide's Word
+% examples, not in a typewriter font, and without the "<>" of the guide's
+% placeholder "<URL>" (B-10). A URL breaks preferably after "/", ".",
 % "-" or "_", after a letter or digit only if a part does not fit on a line,
 % and never inside "https://" or directly after it: biblatex's big break
-% after ":" put "<https:" at the end of a line, and its stretchable space
+% after ":" put "https:" at the end of a line, and its stretchable space
 % there read as "https: //" on a phone.
 \urlstyle{same}
 \setcounter{biburlnumpenalty}{9000}
@@ -112,22 +113,28 @@
 \DeclareFieldFormat*{shorttitle}{#1}
 
 % Internet sources (LF 2.6): Verfasser (Stichwort, Jahr): Titel,
-% <URL> (Datum der Version) [Zugriff JJJJ-MM-TT].
+% URL (Datum der Version) [Zugriff JJJJ-MM-TT]. The guide's "<URL>" is a
+% placeholder; the angle brackets are not set (B-10).
+% Layout of the address (B-11, ADR-15; the guide says nothing about it): the
+% URL starts a line of its own within the entry (a line break, not a new
+% paragraph, so the hanging indent stays), and "(Datum) [Zugriff …]" is one
+% unbreakable block that follows the end of the URL or, if it does not fit
+% there, goes to the next line as a whole.
 \xpatchbibdriver{online}
   {\usebibmacro{organization+location+date}\newunit\newblock}
   {}
   {}{}
-\DeclareFieldFormat[online]{date}{\mkbibparens{#1}}
-\DeclareFieldFormat{urldate}{\mkbibbrackets{\fom@s{accessed}\addspace#1}}
-\DeclareFieldFormat{url}{<\fom@url{#1}>}
+\DeclareFieldFormat[online]{date}{\mbox{\mkbibparens{#1}}}
+\DeclareFieldFormat{urldate}{\mbox{\mkbibbrackets{\fom@s{accessed}\addnbspace#1}}}
+\DeclareFieldFormat{url}{\newline\fom@url{#1}}
 \renewbibmacro*{url+urldate}{%
   \usebibmacro{url}%
   \ifentrytype{online}
     {\setunit*{\addspace}%
      \iffieldundef{year}
-       {\printtext{(\fom@s{nodatelong})}}
+       {\printtext{\mbox{(\fom@s{nodatelong})}}}
        {\usebibmacro{date}}%
-     \setunit*{\addspace}%
+     \setunit*{\addnbspace}%
      \usebibmacro{urldate}}%
     {\iffieldundef{url}{}{\setunit*{\addspace}\usebibmacro{urldate}}}}
 

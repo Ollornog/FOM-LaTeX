@@ -6,6 +6,25 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-09
+
+### Changed
+
+- In the bibliography every URL begins a line of its own within its entry (a line break, the hanging
+  indent stays), and "(Datum) [Zugriff JJJJ-MM-TT]" or "(keine Datumsangabe) [Zugriff …]" is never
+  split: it follows the end of the URL or goes to the next line as a whole (B-11, ADR-15). The guide
+  says nothing about these breaks; the template sets them for readability. To update: replace
+  `fom-cite-common.def` with the one of 0.3.3.
+
+### Fixed
+
+- Internet sources and other entries with a URL (B-10): the bibliography sets the address without
+  angle brackets, "https://… (2015-09-30) [Zugriff 2021-03-17]". The "<URL>" of the guide (LF 2.6)
+  is a placeholder; up to 0.3.2 the template printed "<https://…>". Order, date of the page,
+  "(keine Datumsangabe)", access date in brackets, font, line breaks and link stay as in 0.3.2;
+  `onlinestyle=url` set the URL without brackets already, IEEE keeps its own format. To update:
+  replace `fom-cite-common.def` with the one of 0.3.3.
+
 ## [0.3.2] - 2026-12-09
 
 ### Added
@@ -211,7 +230,8 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.2.0...v0.3.0
