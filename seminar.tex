@@ -1,17 +1,25 @@
-% Seminar paper at FOM Hochschule (unofficial template), LF Anhang 3.
+% Seminar paper at FOM Hochschule (unofficial template): the title page of a
+% thesis with the module in place of the degree and "Betreuer/-in" in the
+% table (ADR-19). The same page for a term paper or another examination in a
+% module: \thesiskind{Hausarbeit}; for a group paper see group.tex.
 \documentclass[type=seminar, citestyle=chicago]{fom-latex}
 
 \title{Titel der Seminararbeit}
+% \subtitle{Untertitel der Seminararbeit}
 \author{Vorname Nachname}
 \studentid{123456}
 \studycentre{Hochschulzentrum Musterstadt}
-\programme{Bachelor of Science (B.Sc.) Wirtschaftsinformatik}
-\semester{2. Semester}
+\programme{Wirtschaftsinformatik}
+% \thesiskind{Hausarbeit}   % default with type=seminar: Seminararbeit
 \module{Wissenschaftliches Arbeiten}
-\supervisor{Prof. Dr. Vorname Nachname}
+\semester{Wintersemester 2026/27}
+\supervisor{Prof. Dr. Vorname Nachname}   % \supervisor[Dozent/-in]{…}: another label
 \date{1. März 2027}
-\wordtarget{4000}   % scope given by the module (LF 1.2 (10a))
-\wordsontitle       % print the word count on the title page
+% Scope of the module (LF 1.2 (10a)), checked by scripts/check-thesis.sh as a frame
+% 4,000 ± tolerance; the guides name no tolerance (default 0): enter the one of the
+% module description, e.g. \wordtarget[tolerance=10]{4000} for 3,600 to 4,400 words.
+\wordtarget{4000}
+\wordsontitle       % "Anzahl Wörter 3.912 (Vorgabe 4.000)" on the title page
 
 \DeclareAcronym{ERP}{short = ERP, long = Enterprise Resource Planning}
 \addbibresource{references.bib}

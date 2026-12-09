@@ -15,7 +15,7 @@ the author; you assist. The paper is German, or English with `language=english`;
 | `chapters/` | text of the thesis | yes |
 | `seminar.tex`, `seminar/` | seminar paper: details at the top of `seminar.tex`, text in `seminar/` | yes |
 | `expose.tex`, `expose/` | exposé: details at the top of `expose.tex`, text in `expose/` | yes |
-| `group.tex`, `group/` | group paper (here a self-reflection of five authors): details at the top of `group.tex`, one file per person in `group/` | yes |
+| `group.tex`, `group/` | group paper (here a self-reflection of six authors): details at the top of `group.tex`, one file per person in `group/` | yes |
 | `abbreviations.tex` | abbreviations (`\DeclareAcronym`) | yes |
 | `symbols.tex` | symbols of the formulas (`\addsymbol`) | yes |
 | `glossary.tex` | glossary, `guide=itm` only (`\addglossaryterm`) | yes |
@@ -59,7 +59,6 @@ Set in the first line of `thesis.tex` (`seminar.tex`, `expose.tex`, `group.tex`)
 | `legalsources` | `separate` (default), `bibliography` (court decisions and laws in the bibliography); with `guide=itm` one list unless set |
 | `backmatter` | `newpage` (default), `continuous` (the lists after the bibliography run on below it instead of starting a new page) |
 | `font` | `times` (default), `arial`, `calibri`, `sourcesans`: one font for the whole paper with the size the guides ask for; never `\setmainfont` or a font size in the document |
-| `titlepage` | `guide` (default), `exam`, `header`: the title page of the guide for the type of work, the centred page of an examination in a module for any type, or no title page and a head above the text |
 | `yearparens` | with chicago-short the year in brackets: "Vgl. Theisen (2021), S. 187." |
 | `unofficial` | "LaTeX-Vorlage inoffiziell" below the logo, for the template's own example PDFs; never in a paper |
 
@@ -68,15 +67,19 @@ module or the supervisor. `\IfGuideITM{…}{…}` includes a part with `guide=it
 
 Other settings in `metadata.tex` or the preamble: `\titlepagepdf{titelblatt.pdf}` (title page PDF
 from the Online-Campus instead of the set one), `\confidential` and `\company{…}` (confidentiality
-clause), `\wordtarget{4000}` (scope for the check), `\wordsontitle` (word count on the title page),
+clause), `\wordtarget[tolerance=10, margin=2]{4000}` (scope of the module as a range of target ±
+tolerance in percent; `scripts/check-thesis.sh` shows ✅ inside, ⚠️ near an edge, ❌ outside; the
+guides name no tolerance, the default is 0, with `type=expose` 15: take the tolerance from the module
+description, never guess it), `\wordsontitle` (word count on the title page),
 `\makedeclaration` after `\makebackmatter` (declaration of authorship).
 
-Title page fields: `\title`, `\subtitle`, `\author` and `\studentid` (the first person),
-`\addauthor[studentid=…, address={…}, email=…, signature=…]{Name}` (one more person each; group
-papers get two columns on the `exam` title page and one signature line per person), `\thesiskind`,
+Every kind of work has the same title page, the one of a thesis; a paper with `\module` names its
+module where a thesis names its degree. Title page fields: `\title`, `\subtitle`, `\author` and
+`\studentid` (the first person), `\addauthor[studentid=…, signature=…]{Name}` (one more person each,
+up to six in all; two columns on the title page, one signature line per person), `\thesiskind`,
 `\module`, `\programme`, `\degree` (`\degree{}` drops its line), `\semester`, `\supervisor[label]{…}`,
-`\date`, `\place`. An empty field drops its line. Ask before adding an address or e-mail: the ITM
-guide advises against contact details on the title page.
+`\date`, `\place`. An empty field drops its line. No address or e-mail on the title page (ITM
+footnote 11); there is no field for them.
 
 ## Never change
 

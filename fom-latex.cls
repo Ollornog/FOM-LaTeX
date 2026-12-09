@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.4.0 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.5.0 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of
@@ -62,13 +62,9 @@
 %                                                        paper, sizes adapted
 %                                                        (LF 1.2 (2), ITM 5.2.2;
 %                                                        ADR-17)
-%   titlepage = guide (default) | exam | header          title page of the guides,
-%                                                        the centred page of an
-%                                                        examination in a module,
-%                                                        or a head above the text
-%                                                        (ADR-18)
+% One title page for every kind of work (ADR-19): the option titlepage of
+% 0.4.0 was removed in 0.5.0 and stops with an error.
 \newcommand*\fom@type{bachelor}
-\newcommand*\fom@titlepage{guide}
 \newcommand*\fom@citestyle{chicago}
 \newcommand*\fom@guide{general}
 \newcommand*\fom@language{german}
@@ -103,7 +99,13 @@
   backmatter.usage = load,
   font.store = \fom@fontkey,
   font.usage = load,
-  titlepage.store = \fom@titlepage,
+  % Removed in 0.5.0 (ADR-19): an error, not the KOMA option of the same name.
+  titlepage.code = \ClassError{fom-latex}{%
+    Option titlepage=#1 was removed in FOM-LaTeX 0.5.0.\MessageBreak
+    Every kind of work now has the same title page:\MessageBreak
+    delete the option. Die Option titlepage gibt es seit 0.5.0\MessageBreak
+    nicht mehr, jede Arbeit hat dasselbe Titelblatt}{%
+    Seminar paper: type=seminar. Group paper: one \string\addauthor\space per person (up to 6).},
   titlepage.usage = load,
   unknown.code = \PassOptionsToClass{\CurrentOption}{scrreprt},
 }
@@ -132,12 +134,6 @@
 \fom@checkoption{type}{\fom@type}{seminar,bachelor,master,expose}{bachelor}
 \newif\iffom@expose
 \Ifstr{\fom@type}{expose}{\fom@exposetrue}{}
-% Title page (ADR-18): guide, the title pages of the guides for the type
-% (LF Anhang 3, LF Anhang 4 and ITM Anhang I, the exposé page of ADR-11); exam,
-% the centred page "als Prüfungsleistung im Rahmen des Moduls" for every type
-% (seminar papers, term papers, group papers, self-reflections); header, no
-% title page, a head of two lines above the text (transfer tasks).
-\fom@checkoption{titlepage}{\fom@titlepage}{guide,exam,header}{guide}
 \fom@checkoption{citestyle}{\fom@citestyle}{chicago,chicago-short,harvard,ieee}{chicago}
 \fom@checkoption{guide}{\fom@guide}{general,itm}{general}
 \Ifstr{\fom@guide}{itm}{\fom@itmtrue}{}
@@ -752,11 +748,11 @@
 \newcommand*\fom@signature{}
 \newcommand*\fom@logo{fom-logo}
 \newcommand*\fom@wordtarget{}
+\newcommand*\fom@wordtolerance{0}
+\newcommand*\fom@wordmargin{2}
 \newif\iffom@wordsontitle
 
 \newcommand*\fom@subtitle{}
-\newcommand*\fom@address{}
-\newcommand*\fom@email{}
 \newcommand*\fom@supervisorlabel{}
 \newif\iffom@authorset
 
@@ -765,8 +761,9 @@
 \renewcommand*\subtitle[1]{\renewcommand*\fom@subtitle{#1}}
 \renewcommand*\author[1]{\global\fom@authorsettrue\renewcommand*\fom@author{#1}}
 \newcommand*\studentid[1]{\renewcommand*\fom@studentid{#1}}
-% \supervisor[<label>]{<name>}: the label replaces "Betreuer/-in",
-% "Erstgutachter/-in" or "vorgelegt bei" of the title page (ADR-18).
+% \supervisor[<label>]{<name>}: the label replaces "Erstgutachter/-in"
+% (thesis), "Betreuer/-in" (seminar) or "vorgelegt bei" (exposé) of the title
+% page (ADR-18, ADR-19).
 \newcommand*\supervisor[2][]{\renewcommand*\fom@supervisorlabel{#1}%
   \renewcommand*\fom@supervisor{#2}}
 \newcommand*\fom@svlabel[1]{%
@@ -792,74 +789,105 @@
 \newcommand*\fom@titlepagepdf{}
 \newcommand*\titlepagepdf[1]{\renewcommand*\fom@titlepagepdf{#1}}
 \AtEndPreamble{\ifx\fom@titlepagepdf\@empty\else\RequirePackage{pdfpages}\fi}
-% Seminar papers: number of words the module asks for (LF 1.2 (10a),
-% e.g. 4,000), checked by scripts/check-thesis.sh; \wordsontitle prints the
-% word count on the title page (Muster Seminararbeit: "Anzahl Wörter").
-\newcommand*\wordtarget[1]{\renewcommand*\fom@wordtarget{#1}}
+% Scope in words. LF 1.2 (10) a (p. 4): "Seminararbeiten/Assignments: In
+% Abhängigkeit von der jeweiligen Modulbeschreibung z. B. 4.000 Worte", as the
+% "Mindest- und Höchstumfang"; LF p. 5 below it: "Der genaue Umfang der Arbeit
+% sollte mit dem jeweiligen Erstgutachter abgesprochen werden", the numbers
+% refer to the text without figures, tables, formulas, appendix and lists. No
+% tolerance is given. ITM names no scope; ITM 7.1: "Vielfach definieren
+% Prüfende individuell Vorgaben, etwa zum Umfang der Ausarbeitung […] Weichen
+% diese Vorgaben vom Leitfaden ab, dann genießen sie Vorrang" (ADR-19).
+% \wordtarget[tolerance=<percent>, margin=<percent>]{n}, for any type: the
+% scope of the module (e.g. 2,000 or 4,000 words) as a frame n ± tolerance.
+% scripts/check-thesis.sh: ✅ inside, ⚠️ within margin (percent of n) of an
+% edge, ❌ below or above. Defaults: tolerance 0, as neither guide names one
+% (enter the one of the module description); with type=expose 15, the ±15 %
+% of the module "Exposé" (ADR-11); margin 2. The build warns above the frame
+% (see "word count" at the end). \wordsontitle prints the word count on the
+% title page, with the target: "Anzahl Wörter 3.912 (Vorgabe 4.000)".
+\DeclareKeys[fom@words]{
+  tolerance.store = \fom@wordtolerance,
+  margin.store = \fom@wordmargin,
+}
+\NewDocumentCommand\wordtarget{O{}m}{%
+  \SetKeys[fom@words]{#1}\renewcommand*\fom@wordtarget{#2}}
 \newcommand*\wordsontitle{\fom@wordsontitletrue}
 
-% Default kind of work and degree from the class option type.
-\Ifstr{\fom@type}{seminar}{\renewcommand*\fom@kind{\fom@s{seminar}}}{}
+% Default kind of work, degree and label of the supervisor in the table of
+% the title page from the class option type.
+\newcommand*\fom@svkey{firstexaminer}
+\Ifstr{\fom@type}{seminar}{\renewcommand*\fom@kind{\fom@s{seminar}}%
+  \renewcommand*\fom@svkey{supervisor}}{}
 \Ifstr{\fom@type}{bachelor}{\renewcommand*\fom@kind{\fom@s{bachelor}}%
   \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
 \Ifstr{\fom@type}{master}{\renewcommand*\fom@kind{\fom@s{master}}%
   \renewcommand*\fom@degree{Master of Science (M.Sc.)}}{}
 \Ifstr{\fom@type}{expose}{\renewcommand*\fom@kind{\fom@s{expose}}%
-  \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}}{}
+  \renewcommand*\fom@degree{Bachelor of Science (B.Sc.)}%
+  \renewcommand*\fom@wordtolerance{15}}{}
 % Parts after the text: unnumbered (LF 1.1), numbered chapters in an exposé
 % (ADR-11: the outline of the module counts them on, "6 Literaturverzeichnis").
 \newcommand\fom@backchap[1]{\iffom@expose\chapter{#1}\else\addchap{#1}\fi}
 
-% Several authors (group papers, ADR-18):
-%   \addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
-%     email=vorname.nachname@example.org, signature=<image>]{Vorname Nachname}
+% Several authors (group papers, ADR-18, ADR-19):
+%   \addauthor[studentid=123456, signature=<image>]{Vorname Nachname}
 % adds one person; every key is optional. \author, \studentid and \signature
 % are the first person, as before; without \author the first \addauthor is.
-% Address and e-mail appear on the title page titlepage=exam only: ITM
-% (footnote 11) advises against them, LF Anhang 3 and 4 show none.
+% Up to six persons (\fom@maxauthors): with them, the logo, a title of two
+% lines, a subtitle and the full table the title page is still one page.
+% The keys address and email of 0.4.0 were removed with the exam title page
+% (ITM footnote 11 advises against contact details); they stop with an error.
+\newcommand*\fom@removedkey[1]{\ClassError{fom-latex}{%
+  \string\addauthor: key #1 was removed in FOM-LaTeX 0.5.0}{%
+  The title page shows name and student ID only (ITM 5.1, footnote 11).}}
 \DeclareKeys[fom@person]{
   studentid.store = \fom@p@studentid,
-  address.store = \fom@p@address,
-  email.store = \fom@p@email,
   signature.store = \fom@p@signature,
+  address.code = \fom@removedkey{address},
+  email.code = \fom@removedkey{email},
 }
 \newcommand*\fom@authors{}
 \NewDocumentCommand\addauthor{O{}m}{%
   \begingroup
-  \def\fom@p@studentid{}\def\fom@p@address{}\def\fom@p@email{}\def\fom@p@signature{}%
+  \def\fom@p@studentid{}\def\fom@p@signature{}%
   \SetKeys[fom@person]{#1}%
   \xdef\fom@authors{\unexpanded\expandafter{\fom@authors}%
     \noexpand\fom@person{\unexpanded{#2}}{\unexpanded\expandafter{\fom@p@studentid}}%
-    {\unexpanded\expandafter{\fom@p@address}}{\unexpanded\expandafter{\fom@p@email}}%
     {\unexpanded\expandafter{\fom@p@signature}}}%
   \endgroup}
 % At \begin{document}: the first \addauthor becomes the first person if
 % \author is not set; \fom@allauthors lists every person as
-% \fom@person{<name>}{<student ID>}{<address>}{<e-mail>}{<signature>}, the
-% layouts define \fom@person and run it; \iffom@group: more than one person.
+% \fom@person{<name>}{<student ID>}{<signature>}, the layouts define
+% \fom@person and run it; \iffom@group: more than one person.
 \newif\iffom@group
 \newcount\fom@nauthors
 \newcount\fom@i
-\def\fom@popfirst\fom@person#1#2#3#4#5#6\@nil{%
+\newcommand*\fom@maxauthors{6}
+\def\fom@popfirst\fom@person#1#2#3#4\@nil{%
   \renewcommand*\fom@author{#1}\renewcommand*\fom@studentid{#2}%
-  \renewcommand*\fom@address{#3}\renewcommand*\fom@email{#4}%
-  \renewcommand*\fom@signature{#5}\renewcommand*\fom@authors{#6}}
+  \renewcommand*\fom@signature{#3}\renewcommand*\fom@authors{#4}}
 \newcommand\fom@setupauthors{%
   \iffom@authorset\else\ifx\fom@authors\@empty\else
     \expandafter\fom@popfirst\fom@authors\@nil
   \fi\fi
   \ifx\fom@authors\@empty\else\global\fom@grouptrue\fi
   \xdef\fom@allauthors{\noexpand\fom@person{\unexpanded\expandafter{\fom@author}}%
-    {\unexpanded\expandafter{\fom@studentid}}{\unexpanded\expandafter{\fom@address}}%
-    {\unexpanded\expandafter{\fom@email}}{\unexpanded\expandafter{\fom@signature}}%
+    {\unexpanded\expandafter{\fom@studentid}}{\unexpanded\expandafter{\fom@signature}}%
     \unexpanded\expandafter{\fom@authors}}%
   \begingroup
   \gdef\fom@pdfauthors{}\global\fom@nauthors\z@
-  \def\fom@person##1##2##3##4##5{\global\advance\fom@nauthors\@ne
+  \def\fom@person##1##2##3{\global\advance\fom@nauthors\@ne
     \ifnum\fom@nauthors>\@ne\g@addto@macro\fom@pdfauthors{, }\fi
     \g@addto@macro\fom@pdfauthors{##1}}%
   \fom@allauthors
-  \endgroup}
+  \endgroup
+  \ifnum\fom@nauthors>\fom@maxauthors\relax
+    \ClassError{fom-latex}{%
+      \the\fom@nauthors\space authors, at most \fom@maxauthors\space fit on the title page.\MessageBreak
+      Höchstens \fom@maxauthors\space Personen passen auf das Titelblatt}{%
+      The title page lists every person; more do not fit on one page.\MessageBreak
+      A title page of your own: \string\titlepagepdf{<file.pdf>}.}%
+  \fi}
 % \fom@ifempty{<text>}{<empty>}{<else>}: for the fields of a person.
 \newcommand\fom@ifempty[1]{\def\fom@tmp{#1}%
   \ifx\fom@tmp\@empty\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
@@ -892,65 +920,21 @@
     \end{minipage}%
   \fi}
 
-% Title page of a seminar paper (LF Anhang 3, Muster Seminararbeit):
-% left-aligned, the lines naming the university, programme, semester, kind of
-% work and title bold. The lines sit on the grid of empty Word paragraphs
-% (1.5 lines + 6 pt = 26.7 bp) as in LF Anhang 3: the university in the first
-% line of the text area, the study centre right below it (Muster), then one
-% empty line, the programme, two empty lines, the semester, four, the kind of
-% work, two, the title, two, the details line by line (ADR-9). The logo stands
-% in the top margin, so that it does not move the grid.
-\newcommand*\fom@titleemptylines[1]{\vspace{\dimexpr \fpeval{\fom@onehalf+6}bp*#1\relax}}
-% A box of zero width at the start of the first line: the logo ends at the
-% right margin whatever the length of the line (the English name of the
-% university fills it, and the logo broke to a line of its own, B-3).
-\newcommand\fom@logoinmargin{%
-  \ifx\fom@logo\@empty\else
-    \leavevmode\rlap{\hbox to\linewidth{\hfill
-      \smash{\raisebox{\dimexpr\topskip+1.2cm\relax}{\fom@logoblock}}}}%
-  \fi}
-\newcommand\fom@seminartitle{%
-  \begingroup
-  \fom@nocounthere
-  \fom@textonehalf\raggedright
-  \fom@logoinmargin\textbf{\fom@s{university}}\par
-  \ifx\fom@studycentre\@empty\else\textbf{\fom@studycentre}\par\fi
-  \fom@titleemptylines{1}%
-  \ifx\fom@programme\@empty\else
-    \textbf{\fom@s{parttime} \fom@programme}\par\fi
-  \fom@titleemptylines{2}%
-  \ifx\fom@semester\@empty\else\textbf{\fom@semester}\par\fi
-  \fom@titleemptylines{4}%
-  \textbf{\fom@kind\ifx\fom@module\@empty\else\ \fom@s{kindin} \fom@module\fi}\par
-  \fom@titleemptylines{2}%
-  \ifx\fom@title\@empty\else\textbf{\fom@title}\par\fi
-  \ifx\fom@subtitle\@empty\else\textbf{\fom@subtitle}\par\fi
-  \fom@titleemptylines{2}%
-  \vspace{6bp}\setlength{\parskip}{0pt}% details: lines without 6 pt between (LF Anhang 3)
-  \ifx\fom@supervisor\@empty\else \fom@svlabel{supervisor}: \fom@supervisor\par\fi
-  \iffom@group
-    \fom@seminarauthors
-  \else
-    \ifx\fom@author\@empty\else\fom@s{author}: \fom@author\par\fi
-    \ifx\fom@studentid\@empty\else \fom@s{studentid}: \fom@studentid\par\fi
-  \fi
-  \ifx\fom@date\@empty\else\fom@s{submission}: \fom@date\par\fi
-  \iffom@wordsontitle \fom@s{words}: \fom@wordsonly\par\fi
-  \endgroup}
-% Several authors on the seminar title page: one line each below the label,
-% "Vorname Nachname, Matrikelnummer 123456" (ADR-18).
-\newcommand\fom@seminarauthors{%
-  \begingroup
-  \settowidth\dimen@{\fom@s{authors}:\ }%
-  \leftskip\dimen@
-  \noindent\llap{\fom@s{authors}:\ }%
-  \def\fom@person##1##2##3##4##5{\fom@nameid{##1}{##2}\par}%
-  \fom@allauthors
-  \endgroup}
-
-% Title page of a thesis (LF Anhang 4, ITM Anhang I): centred, the logo
-% above the name of the university; details at the bottom in two columns.
-\newcommand\fom@thesistitle{%
+% The title page of every kind of work (ADR-19): the page of a thesis (LF
+% Anhang 4, ITM Anhang I), centred, the logo above the name of the university,
+% details at the bottom in two columns. A thesis gives the degree ("zur
+% Erlangung des Grades eines …"), a seminar paper, term paper or group paper
+% the module ("im Modul …") in the same form; both if both are set. Up to six
+% authors in two columns below "von" (\fom@groupauthors). The table: supervisor ("Erstgutachter/-in", with type=seminar
+% "Betreuer/-in"), second examiner, student ID (one author), semester, date,
+% word count (\wordsontitle, with \wordtarget "3.912 (Vorgabe 4.000)"). Every
+% empty field drops its line. The gaps between the blocks may shrink to a
+% quarter, the one above the table to half (glue "minus"): TeX uses that only
+% when the page would overflow, with six authors, a title of two lines, degree
+% and module and the full table (it then needs about 85 % of the shrink); a
+% page with room keeps the gaps of the guides, the \vfill takes the rest. A thesis without
+% \module, \semester and \wordsontitle is set as up to 0.4.0, byte for byte.
+\newcommand\fom@maintitle{%
   \begingroup
   \fom@nocounthere
   \centering
@@ -958,70 +942,116 @@
   {\fom@fontat{16}\fom@s{university}\par}%
   \ifx\fom@studycentre\@empty\else
     \vspace{6pt}{\fom@textsingle\fom@studycentre\par}\fi
-  \vspace{2cm}%
+  \vspace{2cm minus 1.5cm}%
   \ifx\fom@kind\@empty\else{\fom@fontat{14}\bfseries\fom@kind\par}\fi
   \ifx\fom@programme\@empty\else
     \vspace{6pt}{\fom@textsingle\fom@s{programme} \fom@programme\par}\fi
   \ifx\fom@degree\@empty\else
-    \vspace{1.2cm}%
+    \vspace{1.2cm minus 0.9cm}%
     {\fom@textsingle\fom@s{degreeof}\par}%
     \vspace{6pt}{\fom@fontat{14}\fom@degree\par}%
   \fi
-  \vspace{1.2cm}%
+  \ifx\fom@module\@empty\else
+    \vspace{1.2cm minus 0.9cm}%
+    {\fom@textsingle\fom@s{inmodule}\par}%
+    \vspace{6pt}{\fom@fontat{14}\fom@module\par}%
+  \fi
+  \vspace{1.2cm minus 0.9cm}%
   {\fom@textsingle\fom@s{subject}\par}%
   \ifx\fom@title\@empty\else\vspace{6pt}{\fom@fontat{14}\bfseries\fom@title\par}\fi
   \ifx\fom@subtitle\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@subtitle\par}\fi
-  \vspace{1.5cm}%
+  \vspace{1.5cm minus 1.125cm}%
   \iffom@group
-    % Several authors (ADR-18): one line each, with the student ID.
-    {\fom@textsingle\fom@s{by}\par
-      \def\fom@person##1##2##3##4##5{\vspace{6pt}\fom@nameid{##1}{##2}\par}%
-      \fom@allauthors}%
+    {\fom@textsingle\fom@s{by}\par\vspace{6pt}\fom@groupauthors}%
   \else
     \ifx\fom@author\@empty\else{\fom@textsingle\fom@s{by}\par\vspace{6pt}\fom@author\par}\fi
   \fi
+  % At least 1 cm above the table (0.5 cm on a full page); with room the
+  % \vfill below takes it, nothing moves.
+  \vspace{1cm minus 0.5cm}%
   \vfill
   {\fom@font{\fom@sz}{\fpeval{1.25*\fom@single}}\raggedright
     \begin{tabular}{@{}ll@{}}
-      \ifx\fom@supervisor\@empty\else \fom@svlabel{firstexaminer} & \fom@supervisor\\\fi
-      \ifx\fom@secondsupervisor\@empty\else \fom@s{secondexaminer} & \fom@secondsupervisor\\\fi
-      \iffom@group\else\ifx\fom@studentid\@empty\else \fom@s{studentid} & \fom@studentid\\\fi\fi
-      \ifx\fom@date\@empty\else\fom@s{submission} & \fom@date\fi
+      \fom@tabrow\fom@supervisor{\fom@svlabel{\fom@svkey} & \fom@supervisor\\}%
+      \fom@tabrow\fom@secondsupervisor{\fom@s{secondexaminer} & \fom@secondsupervisor\\}%
+      \iffom@group\else\fom@tabrow\fom@studentid{\fom@s{studentid} & \fom@studentid\\}\fi
+      \fom@tabrow\fom@semester{\fom@s{semester} & \fom@semester\\}%
+      \fom@tabrow\fom@date{\fom@s{submission} & \fom@date\iffom@wordsontitle\\\fi}%
+      \iffom@wordsontitle\expandafter\@firstofone\else\expandafter\@gobble\fi
+        {\fom@s{words} & \fom@wordsfield}%
     \end{tabular}\par}%
   \endgroup}
+% \fom@tabrow<field>{<row>}: the row unless the field is empty. The row is an
+% argument in braces: an & in the text a false \if skips inside a cell (the
+% word count after the date) ends the cell and stops the build ("Incomplete
+% \iffalse"); in braces it is never seen.
+\newcommand\fom@tabrow[1]{%
+  \ifx#1\@empty\expandafter\@gobble\else\expandafter\@firstofone\fi}
+% Several authors (ADR-19): two columns of 45 % of the text width, each person
+% centred in its column, the name and below it "Matrikelnummer 100001"; an
+% odd last person centred below; 6 pt between the rows. Three rows for six
+% persons: the block stays compact and the gaps of the page keep most of their
+% size (one line per person was rendered as well and needed twice the
+% shrinking, the last name touching the table, ADR-19).
+\newcommand\fom@groupperson[2]{%
+  \begin{minipage}[t]{0.45\linewidth}\centering
+    #1\par
+    \fom@ifempty{#2}{}{\fom@s{studentid}~#2\par}%
+  \end{minipage}}
+\newcommand\fom@groupauthors{%
+  \fom@i\z@
+  \def\fom@person##1##2##3{%
+    \global\advance\fom@i\@ne
+    \ifodd\fom@i
+      \ifnum\fom@i=\fom@nauthors
+        \par\fom@groupperson{##1}{##2}\par
+      \else
+        \par\noindent\fom@groupperson{##1}{##2}\hfill
+      \fi
+    \else
+      \fom@groupperson{##1}{##2}\par
+      \ifnum\fom@i<\fom@nauthors\vspace{6pt}\fi
+    \fi}%
+  \fom@allauthors}
+% "3.912 (Vorgabe 4.000)": the word count of the last run (.aux) and the
+% target without the tolerance,
+% with the thousands separator of the language.
+\newcommand*\fom@groupdigits[1]{%
+  \directlua{tex.sprint(fom.groupdigits("\luaescapestring{#1}", "\fom@s{thousandsep}"))}}
+\newcommand*\fom@wordsfield{%
+  \fom@groupdigits{\fom@wordsonly}%
+  \ifx\fom@wordtarget\@empty\else\ (\fom@s{wordstarget}~\fom@groupdigits{\fom@wordtarget})\fi}
 
-% Title page of an examination in a module (titlepage=exam, ADR-18; the
-% exposé with titlepage=guide, ADR-11): centred like the title page of a
-% thesis; title, subtitle, the authors with student ID (address and e-mail if
-% given), then "<kind> als Prüfungsleistung im Rahmen des Moduls <module>",
-% degree, programme, university, date and the supervisor at the bottom. Every
-% empty field drops its line: no module, no "als Prüfungsleistung …"; an empty
-% \degree{}, no "zur Erlangung des akademischen Grades …".
+% Title page of the exposé (ADR-11), kept as it is: centred; title, subtitle,
+% the author with student ID, then "<kind> als Prüfungsleistung im Rahmen des
+% Moduls <module>", degree, programme, university, date and the supervisor at
+% the bottom. Every empty field drops its line: no module, no "als
+% Prüfungsleistung …"; an empty \degree{}, no "zur Erlangung des akademischen
+% Grades …". Several authors one line each, as on the title page above.
 % \fom@gap: 6 pt before a line of a block, not before its first line.
-\newcommand\fom@examtitle{%
+\newcommand\fom@exposetitle{%
   \begingroup
   \fom@nocounthere
   \centering
   \ifx\fom@logo\@empty\else\fom@logoblock\par\vspace{0.6cm}\fi
   \ifx\fom@title\@empty\else{\fom@fontat{14}\bfseries\fom@title\par}\fi
   \ifx\fom@subtitle\@empty\else\vspace{6pt}{\fom@fontat{14}\fom@subtitle\par}\fi
-  \fom@examgap{1.5cm}{1cm}%
-  \iffom@group
-    \fom@examauthors
-  \else
-    {\fom@textsingle\def\fom@gap{}%
+  \vspace{1.5cm}%
+  {\fom@textsingle\def\fom@gap{}%
+    \iffom@group
+      \def\fom@person##1##2##3{\fom@gap\fom@nameid{##1}{##2}\par\def\fom@gap{\vspace{6pt}}}%
+      \fom@allauthors
+    \else
       \ifx\fom@author\@empty\else\fom@author\par\def\fom@gap{\vspace{6pt}}\fi
       \ifx\fom@studentid\@empty\else\fom@gap\fom@s{studentid}: \fom@studentid\par\fi
-      \ifx\fom@address\@empty\else\vspace{6pt}\fom@address\par\fi
-      \ifx\fom@email\@empty\else\vspace{6pt}\fom@email\par\fi}%
-  \fi
-  \fom@examgap{2cm}{1.2cm}%
+    \fi}%
+  \vspace{2cm}%
   \ifx\fom@kind\@empty\else{\fom@fontat{14}\bfseries\fom@kind\par}\fi
   \ifx\fom@module\@empty\else
     \vspace{6pt}{\fom@textsingle\fom@s{examination}\par}%
     \vspace{6pt}{\fom@fontat{14}\fom@module\par}%
   \fi
-  \fom@examgap{1.2cm}{0.8cm}%
+  \vspace{1.2cm}%
   {\fom@textsingle\def\fom@gap{}%
     \ifx\fom@degree\@empty\else
       \fom@s{academicdegree} \fom@degree\par\def\fom@gap{\vspace{6pt}}\fi
@@ -1030,73 +1060,20 @@
     \fom@gap\fom@s{ofuniversity}\par
     \ifx\fom@studycentre\@empty\else\vspace{6pt}\fom@studycentre\par\fi}%
   \ifx\fom@date\@empty\else
-    \fom@examgap{1.2cm}{0.8cm}%
+    \vspace{1.2cm}%
     {\fom@textsingle\fom@date\par}%
   \fi
   \vfill
   \ifx\fom@supervisor\@empty\else
     {\fom@textsingle\fom@svlabel{submittedto}\par\vspace{6pt}\fom@supervisor\par}\fi
   \endgroup}
-% Several authors on the exam title page: two columns, each person centred
-% in a column of 45 % of the text width (name, student ID, address, e-mail,
-% single-spaced); an odd last person centred below; 12 pt between the rows.
-% The gaps around them are smaller than with one author, so that five
-% persons, the logo and every line fit on the page (ADR-18).
-\newcommand\fom@examperson[4]{%
-  \begin{minipage}[t]{0.45\linewidth}\centering
-    #1\par
-    \fom@ifempty{#2}{}{\fom@s{studentid}: #2\par}%
-    \fom@ifempty{#3}{}{#3\par}%
-    \fom@ifempty{#4}{}{#4\par}%
-  \end{minipage}}
-\newcommand*\fom@examgap[2]{\vspace{\iffom@group#2\else#1\fi}}
-\newcommand\fom@examauthors{%
-  \begingroup
-  \fom@textsingle
-  \fom@i\z@
-  \def\fom@person##1##2##3##4##5{%
-    \global\advance\fom@i\@ne
-    \ifodd\fom@i
-      \ifnum\fom@i=\fom@nauthors
-        \par\fom@examperson{##1}{##2}{##3}{##4}\par
-      \else
-        \par\noindent\fom@examperson{##1}{##2}{##3}{##4}\hfill
-      \fi
-    \else
-      \fom@examperson{##1}{##2}{##3}{##4}\par
-      \ifnum\fom@i<\fom@nauthors\vspace{12pt}\fi
-    \fi}%
-  \fom@allauthors
-  \endgroup}
-
-% titlepage=header (ADR-18): no title page; above the text on its first page
-% (Arabic 1, printed by \mainmatter) the module in bold, below it the
-% semester and the supervisor, "Wintersemester 2026/27 | Prof. Dr. …", then
-% the text after one empty line. An empty field drops its part. The names of
-% the authors are in the PDF metadata.
-\newif\iffom@headerpending
-\newcommand\fom@headerblock{%
-  \begingroup
-  \fom@nocounthere
-  \fom@textsingle\raggedright
-  \ifx\fom@module\@empty\else{\bfseries\fom@module\par}\fi
-  \ifx\fom@semester\@empty
-    \ifx\fom@supervisor\@empty\else\fom@supervisor\par\fi
-  \else
-    \fom@semester\ifx\fom@supervisor\@empty\else\ \textbar\ \fom@supervisor\fi\par
-  \fi
-  \endgroup
-  \vspace{\fom@onehalf bp}}
 
 \newcommand\maketitlepage{%
   \clearpage
   \ifx\fom@titlepagepdf\@empty
-    \Ifstr{\fom@titlepage}{header}{\global\fom@headerpendingtrue}{%
-      \thispagestyle{empty}%
-      \Ifstr{\fom@titlepage}{exam}{\fom@examtitle}{%
-        \Ifstr{\fom@type}{seminar}{\fom@seminartitle}{%
-          \iffom@expose\fom@examtitle\else\fom@thesistitle\fi}}%
-      \clearpage}%
+    \thispagestyle{empty}%
+    \iffom@expose\fom@exposetitle\else\fom@maintitle\fi
+    \clearpage
   \else
     \includepdf[pages=1]{\fom@titlepagepdf}%
   \fi
@@ -1120,16 +1097,17 @@
 % Several authors (ADR-18): one signature line each, 1 cm apart: place and
 % date, a line to sign on (with the image of \signature or of the key
 % signature above it) and the name; the labels once below the last line.
-% Five persons fit below the declaration on its page.
+% Six persons, the most \addauthor allows, fit below the declaration on its
+% page (ADR-19).
 \newcommand\fom@groupsignatures[3]{%
   \vspace{2\baselineskip}%
   {\fom@textsingle\setlength{\parskip}{0pt}\raggedright
     \fom@i\z@
-    \def\fom@person##1##2##3##4##5{%
+    \def\fom@person##1##2##3{%
       \global\advance\fom@i\@ne
       \noindent\makebox[5.2cm][l]{\fom@placedate}%
-      \makebox[5.4cm][l]{\rlap{\fom@ifempty{##5}{}{\smash{%
-        \includegraphics[height=0.9cm, width=5cm, keepaspectratio]{##5}}}}%
+      \makebox[5.4cm][l]{\rlap{\fom@ifempty{##3}{}{\smash{%
+        \includegraphics[height=0.9cm, width=5cm, keepaspectratio]{##3}}}}%
         \rule[-2pt]{5cm}{0.4pt}}%
       ##1\par
       \ifnum\fom@i<\fom@nauthors\vspace{\dimexpr1cm-\baselineskip\relax}\fi}%
@@ -1196,7 +1174,6 @@
   \clearpage
   \pagenumbering{arabic}%
   \directlua{fom.counting = true}%
-  \iffom@headerpending\global\fom@headerpendingfalse\fom@headerblock\fi
 }
 
 % ------------------------------------------------------------ appendix --
@@ -1371,8 +1348,30 @@
     end
     return true
   end, 'fom.wordcount')
+  % "1873" -> "1.873" (German) or "1,873" (English) for the title page.
+  function fom.groupdigits(s, sep)
+    if not s:match('^[0-9]+$') then return s end
+    local out, n = '', string.len(s)
+    for i = 1, n do
+      out = out .. s:sub(i, i)
+      local left = n - i
+      if left > 0 and left - 3 * math.floor(left / 3) == 0 then out = out .. sep end
+    end
+    return out
+  end
 }
 \AtEndDocument{%
+  % Above the frame of \wordtarget (ADR-19): a warning, no error;
+  % scripts/check-thesis.sh fails. Below it no warning: every draft is.
+  \ifx\fom@wordtarget\@empty\else
+    \ifnum\directlua{tex.sprint(fom.words)}>\directlua{tex.sprint(
+        math.floor(\fom@wordtarget * (100 + \fom@wordtolerance) / 100))}\relax
+      \ClassWarningNoLine{fom-latex}{%
+        \directlua{tex.sprint(fom.words)} words of text, above the target\MessageBreak
+        \fom@wordtarget\space+\fom@wordtolerance\space\@percentchar\space(\string\wordtarget,
+        LF 1.2 (10a));\MessageBreak agree on it with the supervisor}%
+    \fi
+  \fi
   \immediate\write\@auxout{\string\fom@wordcount{\directlua{tex.sprint(fom.words)}}}%
   \immediate\write\@auxout{%
     \string\gdef\string\fom@totalfigures{\the\value{figure}}^^J%

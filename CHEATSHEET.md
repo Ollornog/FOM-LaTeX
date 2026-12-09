@@ -18,38 +18,32 @@ example text in the snippets is German, like the paper.
 
 ## Title page and several authors
 
-In the preamble (ADR-18). A term paper or self-reflection on the centred title page of an
-examination in a module:
+In the preamble (ADR-19). Every paper has the title page of a thesis; a term paper,
+self-reflection or seminar paper names its module instead of a degree:
 
 ```latex
-\documentclass[type=seminar, titlepage=exam]{fom-latex}
+\documentclass[type=seminar]{fom-latex}
 \title{Titel der Arbeit}
 \subtitle{Untertitel}                       % a line of its own
 \thesiskind{Hausarbeit}                     % default with type=seminar: Seminararbeit
-\module{Wissenschaftliches Arbeiten}
 \programme{Wirtschaftsinformatik}
-\degree{Bachelor of Science (B.Sc.)}        % none or \degree{}: no degree line
-\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[eingereicht bei]{…}: another label
+\module{Wissenschaftliches Arbeiten}        % "im Modul …"
+\semester{Wintersemester 2026/27}           % a row of the table
+\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[Dozent/-in]{…}: another label
+\wordtarget[tolerance=10]{4000}             % 3,600 to 4,400 words, checked by scripts/check-thesis.sh
+\wordsontitle                               % "Anzahl Wörter 3.912 (Vorgabe 4.000)"
 ```
 
-Group paper: one `\addauthor` per person, every key optional; on the title page two columns, at the
-end one declaration with a signature line each (`\makedeclaration`). Address and e-mail only if the
-module asks for them (ITM footnote 11 advises against them):
+`\wordtarget[tolerance=<percent>, margin=<percent>]{<words>}`: ✅ inside target ± tolerance, ⚠️
+closer than `margin` (default 2 % of the target) to an edge, ❌ below or above. The guides name no
+tolerance (default 0; exposé 15): take the one of the module description.
+
+Group paper: one `\addauthor` per person, up to six, every key optional; on the title page two
+columns, at the end one declaration with a signature line each (`\makedeclaration`):
 
 ```latex
-\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
-  email=alex.muster@example.org]{Alex Muster}
+\addauthor[studentid=100001]{Alex Muster}
 \addauthor[studentid=100002, signature=unterschrift-b]{Bea Beispiel}
-```
-
-Transfer task without title page: `titlepage=header` puts the module and "semester | supervisor"
-above the text on page 1; `\maketitlepage` stays, `\makefrontmatter` can go:
-
-```latex
-\documentclass[type=seminar, titlepage=header]{fom-latex}
-\module{Wissenschaftliches Arbeiten}
-\semester{Wintersemester 2026/27}
-\supervisor{Prof. Dr. Vorname Nachname}
 ```
 
 ## Headings

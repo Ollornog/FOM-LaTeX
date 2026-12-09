@@ -1,36 +1,28 @@
 % Group paper at FOM Hochschule (unofficial template), here a self-reflection of
-% five authors on a joint piece of work: the centred title page of an
-% examination in a module (titlepage=exam, ADR-18) with the authors in two
-% columns, one chapter per person, one declaration signed by everyone.
-% The same title page for a seminar or term paper of one person: \author and
-% \studentid instead of \addauthor, \thesiskind{Hausarbeit} or the default of
-% type=seminar ("Seminararbeit").
-% titlepage=header instead: no title page, the module and "semester |
-% supervisor" above the text (transfer tasks).
-\documentclass[type=seminar, titlepage=exam, citestyle=chicago]{fom-latex}
+% six authors on a joint piece of work: the same title page as every paper
+% (ADR-19), the authors in two columns below "von", one chapter per person, one
+% declaration signed by everyone. Up to six persons fit on the title page.
+% One person instead: \author and \studentid instead of \addauthor (seminar.tex).
+\documentclass[type=seminar, citestyle=chicago]{fom-latex}
 
 \title{Titel der Ausarbeitung}
 \subtitle{Untertitel der Ausarbeitung}
-% One \addauthor per person; every key is optional. Address and e-mail only if
-% the module asks for them: the ITM guide advises against contact details on
-% the title page (ITM footnote 11).
-\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
-  email=alex.muster@example.org]{Alex Muster}
-\addauthor[studentid=100002, address={Musterstraße 2, 12345 Musterstadt},
-  email=bea.beispiel@example.org]{Bea Beispiel}
-\addauthor[studentid=100003, address={Musterstraße 3, 12345 Musterstadt},
-  email=chris.probe@example.org]{Chris Probe}
-\addauthor[studentid=100004, address={Musterstraße 4, 12345 Musterstadt},
-  email=dana.test@example.org]{Dana Test}
-\addauthor[studentid=100005, address={Musterstraße 5, 12345 Musterstadt},
-  email=eli.platzhalter@example.org]{Eli Platzhalter}
+% One \addauthor per person (at most six); every key is optional.
+\addauthor[studentid=100001]{Alex Muster}
+\addauthor[studentid=100002]{Bea Beispiel}
+\addauthor[studentid=100003]{Chris Probe}
+\addauthor[studentid=100004]{Dana Test}
+\addauthor[studentid=100005]{Eli Platzhalter}
+\addauthor[studentid=100006]{Fabi Vorlage}
 \thesiskind{Selbstreflexion zur Ausarbeitung}   % default with type=seminar: Seminararbeit
-\module{Wissenschaftliches Arbeiten}
-\degree{Bachelor of Science (B.Sc.)}            % \degree{} or none: no degree line
 \programme{Wirtschaftsinformatik}
-\supervisor{Prof. Dr. Vorname Nachname}         % \supervisor[eingereicht bei]{…}: another label
+\module{Wissenschaftliches Arbeiten}
+\semester{Wintersemester 2026/27}
+\supervisor{Prof. Dr. Vorname Nachname}         % \supervisor[Dozent/-in]{…}: another label
 \date{1. März 2027}
 \place{Musterstadt}
+\wordtarget{2000}   % scope of the module; [tolerance=10] for 1,800 to 2,200 words
+\wordsontitle       % "Anzahl Wörter … (Vorgabe 2.000)" on the title page
 
 \addbibresource{references.bib}
 
@@ -45,6 +37,7 @@
 \input{group/04-person-c}
 \input{group/05-person-d}
 \input{group/06-person-e}
+\input{group/07-person-f}
 
 \makebackmatter
 \makedeclaration   % one declaration in the plural, a signature line per person

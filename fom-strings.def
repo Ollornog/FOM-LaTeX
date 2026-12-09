@@ -26,16 +26,18 @@
 \fom@defstr{bachelor}{Bachelor-Thesis}{Bachelor Thesis}
 \fom@defstr{master}{Master-Thesis}{Master Thesis}
 \fom@defstr{expose}{Exposé zur Bachelor-Thesis}{Exposé for the Bachelor Thesis}
-\fom@defstr{kindin}{in}{in}
-\fom@defstr{parttime}{Berufsbegleitender Studiengang zum}{Part-time degree programme}
-\fom@defstr{supervisor}{Betreuer/-in}{Supervisor}
-\fom@defstr{author}{Autor/-in}{Author}
-\fom@defstr{authors}{Autor/-innen}{Authors}% several authors (ADR-18)
+\fom@defstr{supervisor}{Betreuer/-in}{Supervisor}% label with type=seminar (ADR-19)
 \fom@defstr{studentid}{Matrikelnummer}{Matriculation number}
+\fom@defstr{semester}{Semester}{Semester}
 \fom@defstr{submission}{Abgabedatum}{Submission date}
 \fom@defstr{words}{Anzahl Wörter}{Number of words}
+\fom@defstr{wordstarget}{Vorgabe}{target}% "3.912 (Vorgabe 4.000)" with \wordtarget (ADR-19)
+\fom@defstr{thousandsep}{.}{,}% "4.000 Worte" (LF 1.2 (10a)), "4,000 words"
 \fom@defstr{programme}{im Studiengang}{in the degree programme}
 \fom@defstr{degreeof}{zur Erlangung des Grades eines}{to obtain the degree of}
+% A seminar paper, term paper or group paper names its module where a thesis
+% names its degree (ADR-19).
+\fom@defstr{inmodule}{im Modul}{in the module}
 \fom@defstr{subject}{über das Thema}{on the subject}
 \fom@defstr{by}{von}{by}
 \fom@defstr{firstexaminer}{Erstgutachter/-in}{First examiner}
@@ -44,7 +46,7 @@
 \fom@defstr{academicdegree}{zur Erlangung des akademischen Grades}{to obtain the academic degree}
 \fom@defstr{ofuniversity}{der FOM Hochschule für Oekonomie \& Management}%
   {at FOM University of Applied Sciences for Economics and Management}
-\fom@defstr{submittedto}{vorgelegt bei}{submitted to}
+\fom@defstr{submittedto}{vorgelegt bei}{submitted to}% exposé (ADR-11)
 
 % ---------------------------------------------- lists and parts --
 \fom@defstr{abbreviations}{Abkürzungsverzeichnis}{List of Abbreviations}
