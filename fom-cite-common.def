@@ -16,7 +16,7 @@
 % of 1.5 lines more where the initial letter changes (A to B): 6 + 26.7 bp,
 % measured in LF Anhang 12 (ADR-9). The first entry starts 26.7 bp below the
 % heading, as in Word (\fom@singleafterheading).
-\AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
+\AtBeginBibliography{\fom@nocounthere\fom@textsingle\raggedright
   \interlinepenalty=10000\relax\fom@singleafterheading\global\fom@bibfirsttrue}
 % No letter gap before the first entry of a list. biblatex compares with the
 % previous initial once its global instance counter is above 1, which every
@@ -26,7 +26,9 @@
   \ClassError{fom-latex}{Cannot patch biblatex's \string\blx@initsep}{fom-cite-common.def}}
 \setlength{\bibhang}{1cm}
 \setlength{\bibitemsep}{6bp}
-\setlength{\bibinitsep}{32.7bp}% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt)
+% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt); 1.5 lines of the
+% font's size with another font (ADR-17)
+\setlength{\bibinitsep}{\fpeval{\fom@onehalf+12}bp}
 % URLs (LF 2.6; B-6): in the font of the text, as the guide's Word
 % examples, not in a typewriter font, and without the "<>" of the guide's
 % placeholder "<URL>" (B-10). A URL breaks preferably after "/", ".",

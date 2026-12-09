@@ -24,7 +24,7 @@
 % English (ADR-12): "f." and "ff." as in German, not "sq." and "sqq.".
 \DefineBibliographyStrings{english}{standard = {Standard}, sequens = {f\adddot}, sequentes = {ff\adddot}}
 
-\AtBeginBibliography{\fom@nocounthere\fom@font{12}{13.8}\raggedright
+\AtBeginBibliography{\fom@nocounthere\fom@textsingle\raggedright
   \interlinepenalty=10000\relax}
 \setlength{\bibitemsep}{6bp}
 

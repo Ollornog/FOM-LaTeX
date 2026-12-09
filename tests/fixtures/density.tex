@@ -1,0 +1,74 @@
+% Fixture: running text over several pages, to count lines and characters
+% per page for each font preset (ITM 5.2.2: about 37 lines of about 60
+% characters, 2,200 characters a page; ADR-17). tests/test_template.py builds
+% it with font=<preset> and compares every full page with Times New Roman
+% 12 pt. After the text, one page in the size of the footnotes for the same
+% comparison (LF 1.2 (2c), ITM 5.2.2).
+\documentclass{fom-latex}
+\newcommand\densitytext{%
+Eine wissenschaftliche Arbeit beginnt selten mit dem ersten Satz der
+Einleitung. Am Anfang stehen eine Frage, die sich aus der Literatur oder aus
+der Praxis ergibt, und die Suche nach dem Stand der Forschung. Wer früh
+festhält, welche Quellen er gelesen hat und was sie zur eigenen Frage
+beitragen, spart später viel Zeit, denn jede Aussage im Text muss sich auf
+eine Quelle oder auf ein eigenes Ergebnis zurückführen lassen.
+
+Die Gliederung ist das Gerüst der Arbeit. Sie ordnet die Gedanken so, dass
+ein Leser ihnen folgen kann, ohne zurückblättern zu müssen. Jedes Kapitel hat
+eine Aufgabe: Die Einleitung nennt Problem, Ziel und Vorgehen, die Grundlagen
+klären die Begriffe, der Hauptteil beantwortet die Frage, und das Fazit fasst
+die Ergebnisse zusammen und zeigt, was offen bleibt. Unterkapitel lohnen sich
+erst, wenn ein Kapitel mehrere gleichrangige Teile hat.
+
+Beim Schreiben hilft es, zunächst grob vorzugehen und erst danach an den
+Formulierungen zu feilen. Ein Absatz behandelt einen Gedanken; sein erster
+Satz sagt, worum es geht, die folgenden Sätze begründen, belegen oder
+schränken ein. Fachbegriffe werden beim ersten Auftreten erklärt und danach
+einheitlich verwendet. Abkürzungen erscheinen im Abkürzungsverzeichnis,
+sofern sie nicht im Duden stehen.
+
+Zitate belegen fremde Gedanken. Ein wörtliches Zitat übernimmt den Text der
+Quelle unverändert, ein sinngemäßes gibt ihn mit eigenen Worten wieder und
+wird mit einem Hinweis wie „Vgl.“ gekennzeichnet. Beide brauchen eine genaue
+Angabe der Fundstelle, damit ein Leser die Aussage in der Quelle nachprüfen
+kann. Längere wörtliche Zitate sind die Ausnahme; meist genügt es, den Kern
+einer Aussage sinngemäß wiederzugeben und einzuordnen.
+
+Abbildungen und Tabellen ergänzen den Text, sie ersetzen ihn nicht. Jede
+Darstellung bekommt eine Beschriftung, eine Nummer und eine Quellenangabe,
+und der Text verweist auf sie, bevor sie erscheint. Was in einer Tabelle
+steht, muss nicht noch einmal ausführlich im Text wiederholt werden; der Text
+hebt hervor, was die Tabelle zeigt und warum es für die Frage wichtig ist.
+
+Vor der Abgabe lohnt sich ein letzter Durchgang mit Abstand. Stimmen die
+Verweise auf Kapitel, Abbildungen und Tabellen? Sind alle zitierten Quellen
+im Literaturverzeichnis aufgeführt und keine anderen? Halten Seitenzahlen,
+Ränder und Schriftgrad die Vorgaben des Leitfadens ein? Ein Ausdruck auf
+Papier zeigt Fehler, die am Bildschirm leicht übersehen werden, und eine
+zweite Person findet oft Unklarheiten, die dem Verfasser selbst nicht mehr
+auffallen.
+
+Die Methode einer Arbeit muss zur Frage passen. Eine Literaturarbeit wertet
+vorhandene Studien aus und vergleicht ihre Ergebnisse, eine empirische Arbeit
+erhebt eigene Daten durch Befragungen, Beobachtungen oder Experimente, und
+eine gestaltungsorientierte Arbeit entwirft ein Artefakt und prüft, ob es
+seinen Zweck erfüllt. In jedem Fall beschreibt der Text das Vorgehen so
+genau, dass ein anderer es wiederholen könnte, und er nennt die Grenzen der
+gewählten Methode offen.
+
+Daten aus Befragungen und Interviews verlangen Sorgfalt im Umgang mit den
+Beteiligten. Sie werden über Zweck und Ablauf informiert, ihre Angaben werden
+vertraulich behandelt, und persönliche Daten erscheinen in der Arbeit nur,
+wenn es für die Frage nötig ist und die Beteiligten zugestimmt haben.
+Transkripte und Fragebögen gehören in den Anhang, wo der Leser sie bei Bedarf
+nachschlagen kann.
+
+}
+\begin{document}
+\mainmatter
+\densitytext\densitytext\densitytext\densitytext\densitytext\densitytext
+\clearpage
+\makeatletter
+{\fom@font{\fom@fnsz}{\fom@fnline}\densitytext\densitytext\densitytext\par}
+\makeatother
+\end{document}

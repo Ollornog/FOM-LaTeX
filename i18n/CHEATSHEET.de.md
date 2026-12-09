@@ -12,6 +12,8 @@ Alles hier lässt sich in die Kapiteldateien (`chapters/01-einleitung.tex` usw.)
 - **Sonderzeichen:** `%`, `&`, `_`, `#` und `$` als `\%`, `\&`, `\_`, `\#` und `\$` schreiben.
 - **Anführungszeichen:** `\enquote{Text}` ergibt „Text“.
 - **Gedankenstrich:** `--` ergibt –, z. B. `S.~12--14`.
+- **Andere Schrift:** `font=arial`, `calibri` oder `sourcesans` in `\documentclass`, nie
+  `\setmainfont`: die Option setzt auch den Schriftgrad, den die Leitfäden verlangen (ADR-17).
 
 ## Überschriften
 

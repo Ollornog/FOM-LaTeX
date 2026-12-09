@@ -43,5 +43,7 @@ logo alone, as the title page models of the guides do.
 ## Fonts
 
 The template uses Times New Roman if it is installed, otherwise Tinos (Apache License 2.0) and TeX
-Gyre Termes Math (GUST Font License), both part of TeX Live. The fonts are not part of this
-repository.
+Gyre Termes Math (GUST Font License), both part of TeX Live. With the option `font` (ADR-17): Arial
+if installed, otherwise Arimo (Apache License 2.0); Calibri if installed, otherwise Carlito (SIL Open
+Font License 1.1); Source Sans 3 (SIL Open Font License 1.1); formulas with these in Fira Math (SIL
+Open Font License 1.1); all four part of TeX Live. The fonts are not part of this repository.

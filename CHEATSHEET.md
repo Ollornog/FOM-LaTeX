@@ -13,6 +13,8 @@ example text in the snippets is German, like the paper.
 - **Special characters:** write `%`, `&`, `_`, `#` and `$` as `\%`, `\&`, `\_`, `\#` and `\$`.
 - **Quotation marks:** `\enquote{Text}` gives „Text“.
 - **Dash:** `--` gives –, e.g. `S.~12--14`.
+- **Another font:** `font=arial`, `calibri` or `sourcesans` in `\documentclass`, never
+  `\setmainfont`: the option also sets the size the guides ask for (ADR-17).
 
 ## Headings
 

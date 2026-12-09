@@ -84,6 +84,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `onlinestyle` | `full` (Vorgabe), `url` | Internetquellen nur mit URL und Zugriffsdatum, die Variante aus LF 2.6 (nicht bei IEEE) |
 | `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
 | `backmatter` | `newpage` (Vorgabe), `continuous` | die Verzeichnisse nach dem Text je auf einer neuen Seite, oder mit `continuous` Rechtsprechungs-, Gesetzes-, Quellen- und KI-Hilfsmittelverzeichnis direkt unter dem Verzeichnis davor; das erste Verzeichnis nach dem Text, der Anhang und die Erklärung beginnen weiter auf einer neuen Seite ([ADR-16](../backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
+| `font` | `times` (Vorgabe), `arial`, `calibri`, `sourcesans` | eine Schrift für die ganze Arbeit, der Schriftgrad angepasst, wie die Leitfäden es verlangen (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, Fußnoten 10 pt; Arial 11,5 pt (`guide=itm`: 11 pt), Fußnoten 9,5 pt; Calibri 12 pt, Fußnoten 10 pt; Source Sans 3 11,5 pt, Fußnoten 10 pt. Ist die Schrift nicht installiert, ihr freier Zwilling aus TeX Live (Tinos, Arimo, Carlito; Source Sans 3 ist selbst frei); Formeln mit den serifenlosen Schriften in Fira Math ([ADR-17](../backlog/ADR-17-font-presets.md)) |
 | `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
 | `unofficial` | – | der Vermerk „LaTeX-Vorlage inoffiziell“ unter dem Logo; für die Beispiel-PDFs der Vorlage, nicht für eine Arbeit (das Release setzt ihn mit `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
@@ -182,6 +183,7 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 |---|---|---|
 | A4, Ränder oben 4, unten 2, links 4, rechts 2 cm | LF 1.2 (9), Word | `geometry` |
 | Times New Roman 12 pt, 1,5-zeilig, Blocksatz, 6 pt nach dem Absatz, Silbentrennung | LF 1.2 (2a), (3), (5), Word | Tinos, wenn Times New Roman fehlt |
+| Eine andere Schrift durchgängig, ihr Schriftgrad an etwa den Text einer Times-Seite angepasst (etwa 2.200 Zeichen); 1,5 Zeilen aus den Maßen der Schrift wie in Word | LF 1.2 (2a), (2c), ITM 5.2.2, ADR-17 | `font=arial`, `calibri`, `sourcesans` |
 | Überschriften 12 pt fett, nummeriert „1“, „1.1“, Nummer hängend 1,5 cm, 12 pt davor, 6 pt danach | LF 1.2 (2b), (8), Word | Klasse |
 | Fußnoten 10 pt, einzeilig, durch Strich getrennt, linksbündig, fortlaufend nummeriert | LF 1.2 (2c), (6), (7) | Klasse |
 | Seitenzahl oben mittig; Titelblatt I ohne Zahl, Vorspann römisch, Text arabisch ab 1 | LF 1.2 (10), Word | Klasse |
@@ -221,8 +223,15 @@ es:
   nur mit der URL auf, eine Variante, die LF 2.6 zulässt; die Vorlage setzt den vollen Eintrag,
   `onlinestyle=url` die Variante.
 - Literaturverzeichnis im Flattersatz (lange URLs); der Text steht im Blocksatz.
-- ITM 5.2.2 nennt „Arial 11 pt“ als Beispiel; die Vorlage nimmt Times New Roman 12 pt wie LF.
-- Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift.
+- Schriftgrad einer anderen Schrift: LF 1.2 (2a) nennt Arial 11,5 pt, ITM 5.2.2 Arial 11 pt;
+  `font=arial` nimmt den Wert des gewählten Leitfadens. ITM 5.2.2 verlangt etwa 37 Zeilen mit je
+  60 Zeichen, 2.200 Zeichen pro Seite; auf der Seite beider Leitfäden ergibt Times New Roman 12 pt
+  etwa 31 Zeilen mit 85 Zeichen, also etwa dieselben 2.200 Zeichen. Calibri und Source Sans 3
+  bekommen den gegen Times New Roman 12 pt gemessenen Grad
+  ([ADR-17](../backlog/ADR-17-font-presets.md)); die Zeilen in 14 und 16 pt auf dem Titelblatt
+  behalten ihre Größe.
+- Formeln in TeX Gyre Termes Math, einer Times-ähnlichen Schrift; mit den serifenlosen Schriften in
+  Fira Math.
 - Glossar (ITM): ITM 2.1 stellt es hinter den Anhang, ITM 5.1 nennt es auch bei den Verzeichnissen
   des Vorspanns; die Vorlage folgt 2.1 ([ADR-8](../backlog/ADR-8-itm-lists-packages.md)).
 - „2facher Zeilenabstand“ bei Formeln (LF 2.5): 27,6 bp zwischen den Zeilen einer Formel und

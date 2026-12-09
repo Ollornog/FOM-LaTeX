@@ -6,6 +6,23 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-09
+
+### Added
+
+- Option `font=times|arial|calibri|sourcesans` (T-31, ADR-17): one font for the whole paper, its
+  size adapted as LF 1.2 (2) and ITM 5.2.2 ask. Arial 11.5 pt (`guide=itm`: 11 pt), footnotes
+  9.5 pt, the values of the guides; Calibri 12 pt and Source Sans 3 11.5 pt, footnotes 10 pt,
+  measured against Times New Roman 12 pt (characters a line and a page). Without the font
+  installed its free twin of TeX Live (Arimo, Carlito; Source Sans 3 is free itself); formulas in
+  Fira Math. Line heights as Word sets them, from the font's metrics; every distance that follows
+  from them (headings, captions, bibliography, formulas, title page) changes with the font. The
+  default `times` sets a paper exactly as 0.3.4. If neither the font nor its substitute is found,
+  the build stops with a message naming the TeX Live package. To update: replace
+  `fom-latex.cls`, `fom-cite-common.def`, `fom-cite-ieee.def`, `fom-formulas.def` and
+  `fom-lists.def` with those of 0.3.5; for the new fonts install the TeX Live packages `arimo`,
+  `carlito`, `sourcesans` and `firamath` (`docs/local-install.md`).
+
 ## [0.3.4] - 2026-12-09
 
 ### Added
@@ -244,7 +261,8 @@ All notable changes are listed here. The format follows
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.4...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.1...v0.3.2

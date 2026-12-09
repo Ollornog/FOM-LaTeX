@@ -148,6 +148,7 @@ FROM_PACKAGES = {
     "documentclass": "LaTeX", "input": "LaTeX", "caption": "LaTeX", "label": "LaTeX",
     "ref": "LaTeX", "vspace": "LaTeX (forbidden in AGENTS.md)",
     "newpage": "LaTeX (forbidden in AGENTS.md)", "enquote": "csquotes", "ac": "acro",
+    "setmainfont": "fontspec (forbidden in AGENTS.md)",
 }
 DEFINE = r"\\(?:NewDocumentCommand|newcommand\*?|renewcommand\*?|DeclareRobustCommand\*?|providecommand\*?)\s*\{?\\"
 commands = set(re.findall(r"\\([A-Za-z]+)", agents))
@@ -172,10 +173,18 @@ r.check("lstlisting comes from listings, which a module loads",
 CLAIMS = {
     "Compiler must be LuaLaTeX": r"Compiler must be LuaLaTeX",
     "release '2024/06/01' of LaTeX": r"\\NeedsTeXFormat\{LaTeX2e\}\[2024/06/01\]",
-    'The font "Tinos"': r"\\setmainfont\{Tinos\}",
     "File 'ext-authoryear.bbx'": r"style=ext-authoryear\b|\\def\\fom@bibstyle\{ext-authoryear\}",
-    "Times New Roman": r"\\IfFontExistsTF\{Times New Roman\}",
     "TeX Gyre Termes Math": r"texgyretermes-math\.otf",
+    "Times New Roman": r"\\fom@fontpreset\{times\}\{font=Times New Roman,",
+    # The font presets (ADR-17) and the message for a missing font and substitute.
+    "Font `Times New Roman' not found, nor its substitute `Tinos'":
+        r"font=Times New Roman, substitute=Tinos, package=tinos"
+        r"(?s:.*)Font `\\fom@f@font' not found, nor its substitute `\\fom@f@sub'",
+    "Formula font `FiraMath-Regular.otf' not found":
+        r"math=FiraMath-Regular\.otf, mathpackage=firamath(?s:.*)Formula font `\\fom@f@math' not found",
+    "`font=arial`": r"font=Arial, substitute=Arimo, package=arimo",
+    "`font=calibri`": r"font=Calibri, substitute=Carlito, package=carlito",
+    "`font=sourcesans`": r"font=Source Sans 3, substitute=SourceSans3, package=sourcesans",
 }
 for guide in ("docs/local-install.md", "i18n/local-install.de.md"):
     text = read(guide)
