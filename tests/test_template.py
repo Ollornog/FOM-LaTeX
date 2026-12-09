@@ -524,6 +524,10 @@ with tempfile.TemporaryDirectory() as tmp:
             and "Allein" in chk.stdout and "ohne_stichwort" in chk.stdout)
     r.check("check-thesis.sh reports a captioned formula without source (LF 2.5)",
             re.search(r"❌ Ohne Quellenzeile .*f:ohne", chk.stdout) is not None, chk.stdout[-700:])
+    r.check("check-thesis.sh sees a landscape table: without source, directly after a heading (LF 2.3, B-7)",
+            re.search(r"❌ Ohne Quellenzeile .*tab:querohne", chk.stdout) is not None
+            and re.search(r"❌ Abbildung oder Tabelle direkt nach einer Überschrift.*faultchapter\.tex:30",
+                          chk.stdout) is not None, chk.stdout[-700:])
     bare = re.search(r"❌ Abgesetzte Formel ohne Beschriftung.*", chk.stdout)
     r.check("check-thesis.sh reports displayed formulas outside a formula block, equation and \\[ (LF 2.5, T-15)",
             bare is not None and bare.group(0).endswith(": faultchapter.tex:19 faultchapter.tex:21"),
@@ -1309,6 +1313,107 @@ with tempfile.TemporaryDirectory() as tmp:
         for what, a, b in pairs:
             r.check(f"guide={guide}: caption 32.7 bp below the text line, {what} (LF p. 15, T-25)",
                     a is not None and b is not None and near(b - a, 32.7, 0.1), f"{a} {b}")
+
+    # ---- Landscape figure and table (B-7): a page of their own shown in landscape (/Rotate 90), the
+    #      text runs on to the end of its page, the page number upright in the header of the page read in
+    #      landscape (LF 1.2 (10)), captions in the lists. pdftotext reports a turned page in the
+    #      coordinates of the page as shown: 841.89 bp wide, the text 2 cm from the left (the bottom
+    #      margin), 4 cm from the top (the binding).
+    lsd = work / "landscape"
+    lsd.mkdir()
+    copy_template(lsd)
+    shutil.copy2(FIXTURES / "landscape.tex", lsd / "landscape.tex")
+    res = build(lsd, "landscape.tex")
+    lpdf = lsd / "landscape.pdf"
+    llog = (lsd / "landscape.log").read_text(encoding="utf-8", errors="replace") if res.returncode == 0 else ""
+    r.check("landscape fixture builds without warnings", res.returncode == 0 and not warnings_of(llog),
+            res.stdout[-300:] + " | ".join(warnings_of(llog)[:3]))
+    rot = {}
+    if res.returncode == 0:
+        info = subprocess.run(["pdfinfo", "-f", "1", "-l", str(page_count(lpdf)), str(lpdf)],
+                              capture_output=True, text=True, check=True).stdout
+        rot = {int(p): int(a) for p, a in re.findall(r"^Page +(\d+) rot: +(-?\d+)", info, re.M)}
+    p_fig = find_page(lpdf, "Abbildung 1: Querabbildung Quelle") if rot else 0
+    p_tab = find_page(lpdf, "Tabelle 1: Quertabelle Alpha") if rot else 0
+    r.check("landscape: /Rotate 90 on the pages of the landscape figure and table only",
+            p_fig > 0 and p_tab > 0 and {p for p, a in rot.items() if a == 90} == {p_fig, p_tab}
+            and all(a == 0 for p, a in rot.items() if p not in (p_fig, p_tab)), f"{rot} {p_fig} {p_tab}")
+    p_text = find_page(lpdf, "Textzeile vor der Querabbildung") if rot else 0
+    r.check("landscape: no page break before the floats, the text after them stays on the same page",
+            p_text > 0 and find_page(lpdf, "Textzeile nach der Quertabelle") == p_text
+            and p_fig == p_text + 1 and p_tab == p_text + 2, f"{p_text} {p_fig} {p_tab}")
+    text_h = PAGE_H - TOP - 2 * CM
+    for what, pg in (("figure", p_fig), ("table", p_tab)):
+        lw = words(lpdf, pg) if pg else []
+        head = [w for w in lw if w[1] < TOP - 20]
+        num = str(pg - p_text + 1) if pg else ""
+        r.check(f"landscape {what}: page number {num or '?'} alone in the header, centred over the text of the "
+                f"page read in landscape, its baseline 2 cm + 11.34 bp from the binding edge (LF 1.2 (10))",
+                len(head) == 1 and head[0][4] == num
+                and near((head[0][0] + head[0][2]) / 2, 2 * CM + text_h / 2, 0.6)
+                and near(head[0][1] + ASCENT_BOX_12, 2 * CM + 11.34, 0.3), f"{head}")
+        r.check(f"landscape {what}: the page number is upright (taller than wide)",
+                len(head) == 1 and head[0][3] - head[0][1] > head[0][2] - head[0][0], f"{head}")
+        cap = [w for w in lw if w[4] in ("Abbildung", "Tabelle")]
+        src = [w for w in lw if w[4] == "Quelle:"]
+        r.check(f"landscape {what}: caption at the top of the text at the binding, the source below it",
+                bool(cap) and bool(src) and near(cap[0][0], 2 * CM, 0.6) and TOP < cap[0][1] < TOP + 20
+                and src[0][1] > cap[0][1], f"{cap[:1]} {src[:1]}")
+    p_after = find_page(lpdf, "Textzeile auf der Seite nach den Querseiten") if rot else 0
+    ah = header(lpdf, p_after) if p_after else []
+    r.check("landscape: the page after the turned pages is upright with its page number at the top",
+            p_after == p_tab + 1 and rot.get(p_after) == 0 and len(ah) == 1
+            and near((ah[0][0] + ah[0][2]) / 2, (LEFT + RIGHT) / 2, 0.6), f"{p_after} {ah}")
+    llf = pdf_flat(lpdf) if rot else ""
+    r.check("landscape: figure and table in their lists with the page of the turned page (LF 2.3)",
+            re.search(rf"Abbildung 1: Querabbildung ?\.{{3,}} ?{p_fig - p_text + 1}\b", llf) is not None
+            and re.search(rf"Tabelle 1: Quertabelle ?\.{{3,}} ?{p_tab - p_text + 1}\b", llf) is not None, llf[:400])
+    tinfo = subprocess.run(["pdfinfo", "-f", "1", "-l", str(page_count(thesis)), str(thesis)],
+                           capture_output=True, text=True).stdout
+    trot = [int(p) for p, a in re.findall(r"^Page +(\d+) rot: +(-?\d+)", tinfo, re.M) if a == "90"]
+    r.check("example thesis: one landscape page, the figure 'Zeitstrahl des Projekts (Querformat)' (B-7)",
+            len(trot) == 1 and "Abbildung 2: Zeitstrahl des Projekts" in flat(page_text(thesis, trot[0])), f"{trot}")
+    lchk = subprocess.run(["bash", "scripts/check-thesis.sh", "landscape.tex"], cwd=lsd, capture_output=True,
+                          text=True) if rot else None
+    r.check("check-thesis.sh: landscape figure and table have their source lines",
+            lchk is not None and "✅ Jede Abbildung, Tabelle und Formel hat eine Quellenzeile" in lchk.stdout,
+            lchk.stdout[-500:] if lchk else "")
+
+    # ---- URLs in the bibliography (LF 2.6, B-6): font of the text, no break inside or directly after
+    #      "https://". The entry below put "<https:" at the end of a line up to 0.3.1.
+    ud = work / "urls"
+    ud.mkdir()
+    copy_template(ud)
+    with open(ud / "references.bib", "a", encoding="utf-8") as f:
+        f.write("\n@online{lange_url,\n  author = {Netz, Nora and Scheufele, Marc and Engler, Barbara},\n"
+                "  shorttitle = {Index},\n  title = {Digitalisierung der Wirtschaft in Deutschland – "
+                "Digitalisierungsindex 2024 (Langfassung)},\n  date = {2024-12},\n  url = {https://www.example.org/"
+                "fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_Digitalisierungsindex_2024_"
+                "Langfassung.pdf},\n  urldate = {2026-12-08},\n}\n")
+    (ud / "urls.tex").write_text("\\documentclass{fom-latex}\n\\addbibresource{references.bib}\n\\begin{document}\n"
+                                 "\\mainmatter\n\\chapter{Adressen}\nText.\\citecf{lange_url} Text.\\citecf{muster_2015}\n"
+                                 "\\makebackmatter\n\\end{document}\n", encoding="utf-8")
+    res = build(ud, "urls.tex")
+    upd = ud / "urls.pdf"
+    r.check("URL fixture builds", res.returncode == 0, res.stdout[-300:])
+    p_url = find_page(upd, "Literaturverzeichnis") if res.returncode == 0 else 0
+    lines = subprocess.run(["pdftotext", "-layout", "-f", str(p_url), "-l", str(p_url), str(upd), "-"],
+                           capture_output=True, text=True).stdout.splitlines() if p_url else []
+    ends = [ln.rstrip() for ln in lines if re.search(r"https?:/{0,2}$", ln.rstrip())]
+    r.check("URL: no line ends with 'https:', 'https:/' or 'https://' (B-6)",
+            any("example.org/fileadmin" in ln for ln in lines) and not ends, " | ".join(ends or lines[-12:]))
+    r.check("URL: the whole address in the text and in the link ('<https://www.example.org/…pdf>')",
+            "<https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"
+            "Digitalisierungsindex_2024_Langfassung.pdf>" in "".join(pdf_flat(upd).split()) if p_url else False)
+    links = subprocess.run(["pdfinfo", "-url", str(upd)], capture_output=True, text=True).stdout if p_url else ""
+    r.check("URL: the link of the entry points to the whole address",
+            "https://www.example.org/fileadmin/user_upload/Studien/Gutachten/PDF/2024/Ergebnisbericht_"
+            "Digitalisierungsindex_2024_Langfassung.pdf" in links, links[-300:])
+    fonts = subprocess.run(["pdffonts", "-f", str(p_url), "-l", str(p_url), str(upd)], capture_output=True,
+                           text=True).stdout if p_url else ""
+    r.check("URL: in the font of the text, no typewriter font on the page (LF 2.6, Word)",
+            bool(fonts) and ("TimesNewRoman" in fonts or "Tinos" in fonts)
+            and not re.search(r"Mono|Courier", fonts), fonts)
 
 
 sys.exit(r.done())

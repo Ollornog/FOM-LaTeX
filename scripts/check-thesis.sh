@@ -154,7 +154,7 @@ structure=$(awk '
     last = lvl; head = 1; next
   }
   line ~ /^[[:space:]]*\\label\{[^}]*\}[[:space:]]*$/ { next }
-  line ~ /^[[:space:]]*\\begin\{(figure|table|longtable|formula)\}/ { if (head) print "float " FILENAME ":" FNR }
+  line ~ /^[[:space:]]*\\begin\{(figure|table|landscapefigure|landscapetable|longtable|formula)\}/ { if (head) print "float " FILENAME ":" FNR }
   { last = -1; head = 0 }
 ' "${text[@]}")
 headings_bad=$(grep '^heading ' <<<"$structure" | cut -d' ' -f2 | paste -sd' ' - || true)
@@ -199,10 +199,10 @@ fi
 #    "Quelle: …", also "Quelle: Eigene Darstellung"; LF 2.5: formulas "wie bei
 #    den Abbildungen und Tabellen … mit einer Quelle zu belegen").
 floats_nosource=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | awk -v nolabel="$(msg "(ohne Label)" "(no label)")" '
-  /\\begin\{(figure|table|formula)\}/ { inside = 1; src = 0; label = nolabel }
+  /\\begin\{(figure|table|landscapefigure|landscapetable|formula)\}/ { inside = 1; src = 0; label = nolabel }
   inside && /\\label\{/ && label == nolabel { l = $0; sub(/.*\\label\{/, "", l); sub(/\}.*/, "", l); label = l }
   inside && /\\(source|sourcecite)[\[{]/ { src = 1 }
-  /\\end\{(figure|table|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' - || true)
+  /\\end\{(figure|table|landscapefigure|landscapetable|formula)\}/ { if (inside && !src) print label; inside = 0 }' | paste -sd' ' - || true)
 if [[ -z "$floats_nosource" ]]; then
   ok "Jede Abbildung, Tabelle und Formel hat eine Quellenzeile" \
       "Every figure, table and formula has a source line"

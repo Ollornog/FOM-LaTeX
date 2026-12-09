@@ -51,3 +51,14 @@ Auch eine einzelne Gleichung erhält eine Beschriftung und eine Quelle, wie Form
   \source{Eigene Darstellung}
 \end{formula}
 Platzhaltertext nach der Formel.
+
+Eine Abbildung, die für die Seite zu breit ist, steht quer auf einer eigenen Seite, wie
+Abbildung~\ref{fig:zeitstrahl}. Der Text läuft bis zum Ende der Seite weiter; die Querseite folgt
+danach, und ihre Seitenzahl steht oben wie auf jeder Seite.
+
+\begin{landscapefigure}
+  \caption{Zeitstrahl des Projekts (Querformat)}\label{fig:zeitstrahl}
+  \fbox{\parbox[c][6cm][c]{0.95\linewidth}{\centering Platzhalter für eine breite Abbildung\\
+    \texttt{\textbackslash includegraphics[width=\textbackslash linewidth]\{datei\}}}}
+  \source{Eigene Darstellung}
+\end{landscapefigure}

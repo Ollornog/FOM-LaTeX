@@ -1,0 +1,27 @@
+% Fixture: a landscape figure and a landscape table (B-7), measured by
+% tests/test_template.py: /Rotate 90 on their pages only, the text runs on to
+% the end of its page, the page number upright in the header of the page read
+% in landscape.
+\documentclass{fom-latex}
+\addbibresource{references.bib}
+\begin{document}
+\makefrontmatter
+\mainmatter
+\chapter{Querformat}
+Textzeile vor der Querabbildung. Ein Absatz mit Platzhaltertext, der mehr als eine Zeile füllt,
+damit die Seite vor den Querseiten Text trägt und nicht leer bleibt.
+\begin{landscapefigure}
+  \caption{Querabbildung}\label{fig:quer}
+  \rule{20cm}{6cm}
+  \source{Eigene Darstellung}
+\end{landscapefigure}
+Textzeile nach der Querabbildung, sie verweist auf Abbildung~\ref{fig:quer}.
+\begin{landscapetable}
+  \caption{Quertabelle}\label{tab:quer}
+  \begin{tabular}{ll} Alpha & Beta \\ Gamma & Delta \\ \end{tabular}
+  \source{Eigene Darstellung}
+\end{landscapetable}
+Textzeile nach der Quertabelle, sie verweist auf Tabelle~\ref{tab:quer}.
+\clearpage
+Textzeile auf der Seite nach den Querseiten.
+\end{document}

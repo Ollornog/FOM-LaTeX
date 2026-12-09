@@ -27,9 +27,36 @@
 \setlength{\bibhang}{1cm}
 \setlength{\bibitemsep}{6bp}
 \setlength{\bibinitsep}{32.7bp}% 6 + 26.7 bp (an empty paragraph of 1.5 lines + 6 pt)
+% URLs (LF 2.6: "<URL>"; B-6): in the font of the text, as the guide's Word
+% examples, not in a typewriter font. A URL breaks preferably after "/", ".",
+% "-" or "_", after a letter or digit only if a part does not fit on a line,
+% and never inside "https://" or directly after it: biblatex's big break
+% after ":" put "<https:" at the end of a line, and its stretchable space
+% there read as "https: //" on a phone.
+\urlstyle{same}
 \setcounter{biburlnumpenalty}{9000}
 \setcounter{biburlucpenalty}{9000}
 \setcounter{biburllcpenalty}{9000}
+\setcounter{biburlbreakpenalty}{100}
+\biburlbigskip=0mu\relax% no letter spacing of a URL in justified text (Harvard citations)
+\xapptocmd\biburlsetup{%
+  \def\UrlBigBreaks{}%
+  % ":" listed somewhere, or the math font of unicode-math drops it
+  \def\UrlNoBreaks{\do\(\do\[\do\{\do\<\do\:}%
+  \def\UrlBreaks{\do\.\do\/\do\-\do\_\do\@\do\\\do\!\do\|\do\;\do\>\do\]\do\)\do\}%
+    \do\,\do\?\do\'\do\+\do\=\do\#\do\$\do\&\do\*\do\^\do\"}%
+}{}{\ClassError{fom-latex}{Cannot patch biblatex's \string\biburlsetup}{fom-cite-common.def}}
+% The scheme and "//" in one unbreakable box, the rest a breakable URL; one
+% link over both.
+\def\fom@url#1{\fom@url@split#1://\@nil}
+\def\fom@url@split#1://#2\@nil{%
+  \if\relax\detokenize{#2}\relax
+    \url{#1}%
+  \else
+    \fom@url@link#2\@nil{#1}%
+  \fi}
+\def\fom@url@link#1://\@nil#2{%
+  \href{#2://#1}{\mbox{\nolinkurl{#2://}}\nolinkurl{#1}}}
 
 % Fields the guide does not ask for (LF 2.6 lists author, keyword, year,
 % title, edition, place, publisher; Internet sources with URL and access).
@@ -92,7 +119,7 @@
   {}{}
 \DeclareFieldFormat[online]{date}{\mkbibparens{#1}}
 \DeclareFieldFormat{urldate}{\mkbibbrackets{\fom@s{accessed}\addspace#1}}
-\DeclareFieldFormat{url}{<\url{#1}>}
+\DeclareFieldFormat{url}{<\fom@url{#1}>}
 \renewbibmacro*{url+urldate}{%
   \usebibmacro{url}%
   \ifentrytype{online}
@@ -109,7 +136,7 @@
 % sorted by the address without "https://" and "www."; the access date as in
 % the guide's example (English: ISO, as the full entry). The citation is set
 % in fom-latex.cls. An entry without a URL keeps the full form.
-\DeclareFieldFormat{fom:url}{\url{#1}}
+\DeclareFieldFormat{fom:url}{\fom@url{#1}}
 \newbibmacro*{fom:urldate}{%
   \iffieldundef{urlday}
     {\printtext{\thefield{urlyear}}}
@@ -125,8 +152,6 @@
     {\setunit{\addcomma\space}%
      \printtext{\fom@s{accessedon}\addspace\usebibmacro{fom:urldate}}}}
 \iffom@onlineurl
-  % URLs in justified text (Harvard) without letter spacing
-  \biburlbigskip=0mu\relax
   \csletcs{fom@bbx@online@full}{blx@bbx@online}
   \DeclareBibliographyDriver{online}{%
     \iffieldundef{url}

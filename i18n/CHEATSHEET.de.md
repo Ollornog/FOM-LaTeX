@@ -102,6 +102,25 @@ Im Text darauf verweisen: `Abbildung~\ref{fig:prozess} zeigt …`. Nie am Anfang
 \end{table}
 ```
 
+## Abbildungen und Tabellen im Querformat
+
+Eine Abbildung oder Tabelle, die für die Seite zu breit ist, kommt auf eine eigene Seite im
+Querformat: `landscapefigure` und `landscapetable` funktionieren wie `figure` und `table`, mit
+Beschriftung, Label und Quellenzeile, und die Verzeichnisse führen sie. Der Inhalt ist so breit wie
+die Texthöhe der Seite (`\linewidth`).
+
+```latex
+\begin{landscapefigure}
+  \caption{Gesamtprozess}\label{fig:gesamtprozess}
+  \includegraphics[width=\linewidth]{figures/gesamtprozess}
+  \source{Eigene Darstellung}
+\end{landscapefigure}
+```
+
+Die Seite folgt auf die Seite, auf der der Text weiterläuft; sie steht nicht an der Stelle im
+Quelltext. Das PDF zeigt sie quer, im Druck liegt ihre Oberkante am Bund, und die Seitenzahl steht
+aufrecht oben wie auf jeder Seite. Kein `pdflscape`, `\rotatebox` oder `\newpage` im Dokument.
+
 ## Urteile, Gesetze und sonstige Quellen
 
 LF 2.7: Urteile kommen ins Rechtsprechungsverzeichnis, Gesetze, Normen, Interviews und Archivalien

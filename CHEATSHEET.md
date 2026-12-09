@@ -101,6 +101,24 @@ Refer to it in the text: `Abbildung~\ref{fig:prozess} zeigt …`. Never at the s
 \end{table}
 ```
 
+## Landscape figures and tables
+
+A figure or table too wide for the page goes on a page of its own in landscape: `landscapefigure`
+and `landscapetable` work like `figure` and `table`, with caption, label and source line, and the
+lists show them. The content is as wide as the text height of the page (`\linewidth`).
+
+```latex
+\begin{landscapefigure}
+  \caption{Gesamtprozess}\label{fig:gesamtprozess}
+  \includegraphics[width=\linewidth]{figures/gesamtprozess}
+  \source{Eigene Darstellung}
+\end{landscapefigure}
+```
+
+The page follows the page on which the text continues; it is not set at the place in the source. The
+PDF shows it in landscape, the print has its top at the binding, and the page number stands upright
+at the top as on every page. No `pdflscape`, `\rotatebox` or `\newpage` in the document.
+
 ## Court decisions, laws and other sources
 
 LF 2.7: court decisions go to the Rechtsprechungsverzeichnis, laws, standards, interviews and
