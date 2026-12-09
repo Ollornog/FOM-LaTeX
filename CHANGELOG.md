@@ -6,6 +6,16 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-09
+
+### Changed
+
+- `latexmkrc` allows up to 8 LuaLaTeX runs instead of latexmk's default of 5 (T-33). A long paper
+  already needs 5 when the contents, the lists and the pages of the abbreviations settle one after
+  the other; one more moved page ended the build with "Maximum runs of lualatex reached". A build
+  that does not settle in 8 runs still stops. To update: replace `latexmkrc` and `fom-latex.cls`
+  with those of 0.3.7.
+
 ## [0.3.6] - 2026-12-09
 
 ### Fixed

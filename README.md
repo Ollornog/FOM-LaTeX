@@ -42,7 +42,9 @@ your own computer.
 1. Install TeX Live (Linux), MacTeX (macOS) or MiKTeX (Windows) and an editor such as TeXstudio.
 2. [Download the ZIP](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip) and unpack it.
 3. In TeXstudio: **Options** → **Configure TeXstudio** → **Build**: compiler **LuaLaTeX**,
-   bibliography tool **Biber**. Or on the command line: `latexmk thesis.tex`.
+   bibliography tool **Biber**. Or on the command line: `latexmk thesis.tex`. The template's
+   `latexmkrc` allows up to 8 LuaLaTeX runs instead of latexmk's 5: a long paper already needs 5
+   when the contents, the lists and the pages of the abbreviations settle one after the other.
 4. `scripts/check-thesis.sh thesis.tex` checks the rules of the guide (Linux, macOS with its own bash 3.2,
    Git Bash).
 

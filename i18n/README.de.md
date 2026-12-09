@@ -43,7 +43,10 @@ eine Lizenz oder den eigenen Rechner.
    TeXstudio.
 2. [ZIP herunterladen](https://github.com/Ollornog/FOM-LaTeX/releases/latest/download/fom-latex.zip) und entpacken.
 3. In TeXstudio: **Optionen** → **TeXstudio konfigurieren** → **Erzeugen**: Compiler **LuaLaTeX**,
-   Literaturverzeichnis **Biber**. Oder auf der Kommandozeile: `latexmk thesis.tex`.
+   Literaturverzeichnis **Biber**. Oder auf der Kommandozeile: `latexmk thesis.tex`. Die
+   `latexmkrc` der Vorlage erlaubt bis zu 8 LuaLaTeX-Läufe statt der 5 von latexmk: Eine lange
+   Arbeit braucht schon 5, wenn Inhaltsverzeichnis, Verzeichnisse und die Seiten der Abkürzungen
+   nacheinander zur Ruhe kommen.
 4. `scripts/check-thesis.sh thesis.tex` prüft die Regeln des Leitfadens (Linux, macOS mit seiner eigenen
    bash 3.2, Git Bash).
 

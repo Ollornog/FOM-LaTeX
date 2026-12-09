@@ -1492,6 +1492,19 @@ with tempfile.TemporaryDirectory() as tmp:
             and len(re.findall(r"Run number \d+ of rule 'biber", ce_out)) == 1,
             " | ".join(re.findall(r"Maximum runs[^\n]*|Run number \d+ of rule '[^']+'", ce_out)))
 
+    # ---- T-33: latexmkrc allows up to 8 LuaLaTeX runs; the fixture settles in the 7th (latexmk's
+    # default of 5 stops it with "Maximum runs of lualatex reached").
+    rn = work / "runs"
+    rn.mkdir()
+    copy_template(rn)
+    shutil.copy2(FIXTURES / "runs.tex", rn / "runs.tex")
+    rn_res = build(rn, "runs.tex")
+    rn_out = rn_res.stdout + rn_res.stderr
+    rn_runs = len(re.findall(r"Run number \d+ of rule 'lualatex'", rn_out))
+    r.check("latexmkrc: a document that settles in the 7th LuaLaTeX run builds (up to 8 runs, T-33)",
+            rn_res.returncode == 0 and "Maximum runs" not in rn_out and rn_runs == 7,
+            f"exit {rn_res.returncode}, {rn_runs} runs; " + " | ".join(re.findall(r"Maximum runs[^\n]*", rn_out)))
+
     # ---- Word count: the fixture has exactly 12 words of text (LF 1.2 (10))
     wd = work / "wc"
     wd.mkdir()
