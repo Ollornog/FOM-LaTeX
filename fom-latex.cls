@@ -18,7 +18,7 @@
 % License: MIT, see LICENSE.
 
 \NeedsTeXFormat{LaTeX2e}[2024/06/01]
-\ProvidesClass{fom-latex}[2026/12/09 v0.3.6 Seminar paper and thesis, FOM Hochschule (unofficial)]
+\ProvidesClass{fom-latex}[2026/12/09 v0.3.7 Seminar paper and thesis, FOM Hochschule (unofficial)]
 
 \RequirePackage{iftex}
 % LuaLaTeX is required. A clear message instead of the bare "Emergency stop" of

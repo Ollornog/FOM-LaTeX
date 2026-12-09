@@ -7,6 +7,12 @@ $pdf_mode = 4;
 $lualatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $pdflatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $bibtex_use = 2;
+# Up to 8 LuaLaTeX runs (latexmk's default is 5): a long paper already needs 5
+# when the contents, the lists and the pages of the abbreviations settle one
+# after the other; one more page moved by them would end the build with
+# "Maximum runs of lualatex reached" (T-33). A build that does not settle in
+# 8 runs still stops.
+$max_repeat = 8;
 # In a clone of the repository the build goes to build/ (kept out of git);
 # on Overleaf and in an unpacked ZIP next to the .tex files.
 $out_dir = 'build' if -e '.git';

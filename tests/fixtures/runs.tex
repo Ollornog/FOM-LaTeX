@@ -1,0 +1,17 @@
+% Fixture: a document whose .aux settles only in the 7th LuaLaTeX run, as a
+% chain of moved pages can in a long paper (the contents onto a new page, then
+% the lists, then the pages acro records; T-33). Each run writes the value it
+% read from the last run plus one, up to 6, so run 7 writes the .aux of run 6.
+% tests/test_template.py builds it with latexmk and the template's latexmkrc
+% (at most 8 runs); with latexmk's default of 5 it stops unsettled.
+\documentclass{fom-latex}
+\providecommand\fixpass{0}
+\begin{document}
+\mainmatter
+\chapter{Text}
+Ein Satz.
+\makeatletter
+\immediate\write\@auxout{\string\gdef\string\fixpass{%
+  \ifnum\fixpass<6 \the\numexpr\fixpass+1\relax\else 6\fi}}
+\makeatother
+\end{document}
