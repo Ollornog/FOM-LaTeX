@@ -79,7 +79,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 
 | Option | Values | Effect |
 |---|---|---|
-| `type` | `seminar`, `bachelor` (default), `master`, `expose` | title page (LF Anhang 3 or 4, exposé), degree, scope check |
+| `type` | `seminar`, `bachelor` (default), `master`, `expose` | kind of work and degree or module on the title page, label of the supervisor, scope check |
 | `citestyle` | `chicago` (default), `chicago-short`, `harvard`, `ieee` | citation style (LF 3.2; short footnotes without keyword: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (default), `itm` | guide of the faculties IT Management and Engineering |
 | `ibid` | – | "Ebd." for a repeated source in the footnotes (LF 3.2) |
@@ -88,7 +88,6 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
 | `backmatter` | `newpage` (default), `continuous` | the lists after the text each on a new page, or with `continuous` the court decisions, laws, other sources and the AI tools list running on below the list before; the first list after the text, the appendix and the declaration still start a new page ([ADR-16](backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `font` | `times` (default), `arial`, `calibri`, `sourcesans` | one font for the whole paper, the size adapted as the guides ask (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, footnotes 10 pt; Arial 11.5 pt (`guide=itm`: 11 pt), footnotes 9.5 pt; Calibri 12 pt, footnotes 10 pt; Source Sans 3 11.5 pt, footnotes 10 pt. Without the font installed its free twin of TeX Live (Tinos, Arimo, Carlito; Source Sans 3 is free itself); formulas in Fira Math with the sans-serif fonts ([ADR-17](backlog/ADR-17-font-presets.md)) |
-| `titlepage` | `guide` (default), `exam`, `header` | `guide`: the title page of the guide for the `type` (LF Anhang 3 or 4, ITM Anhang I, exposé); `exam`: the centred page "… als Prüfungsleistung im Rahmen des Moduls …" for any `type` (term papers, group papers, self-reflections); `header`: no title page, the module and "semester \| supervisor" above the text (transfer tasks) ([ADR-18](backlog/ADR-18-title-page-layouts-and-group-papers.md)) |
 | `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
 | `unofficial` | – | the mark "LaTeX-Vorlage inoffiziell" below the logo; for the template's own example PDFs, not for a paper (the release passes it with `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
@@ -98,33 +97,42 @@ and `\degree{…}` for a master thesis), then contents and list of tables. `expo
 outline of the module: 1 Problemstellung, Forschungsfrage und Zielsetzung, 2 Theoretischer
 Hintergrund und Forschungsstand, 3 Methodisches Vorgehen, 4 Vorläufige Gliederung, 5 Zeitplan (a
 table), then bibliography, Internet sources, AI tools list and declaration as numbered chapters 6–9
-([ADR-11](backlog/ADR-11-expose.md)). `\wordtarget{1500}`: `scripts/check-thesis.sh` reports the
-words and the range of ±15 %.
+([ADR-11](backlog/ADR-11-expose.md)). `\wordtarget{1500}`: `scripts/check-thesis.sh` checks the
+words against the range of ±15 % (the default tolerance of `type=expose`).
 
-**Other examinations and group papers** (`titlepage=exam`, `titlepage=header`,
-[ADR-18](backlog/ADR-18-title-page-layouts-and-group-papers.md)): `group.tex` is a self-reflection of
-five authors on the centred title page of `titlepage=exam`, the authors in two columns (an odd last
-one centred below), one chapter per person in a file of its own, one declaration of authorship in the
-plural with a signature line per person. Every author is one `\addauthor`:
+**One title page for every paper** ([ADR-19](backlog/ADR-19-one-title-page-for-all-kinds-of-work.md)):
+seminar papers, term papers, group papers and self-reflections get the title page of a thesis (LF
+Anhang 4, ITM Anhang I). Where a thesis names its degree ("zur Erlangung des Grades eines …"), a
+paper with `\module{…}` names the module ("im Modul …"); with `type=seminar` the table at the bottom
+says "Betreuer/-in" instead of "Erstgutachter/-in" and gets the rows `\semester{…}` and, with
+`\wordsontitle`, "Anzahl Wörter 3.912 (Vorgabe 4.000)". `\thesiskind{Hausarbeit}` sets the kind of
+work. Every empty field drops its line.
+
+**Group papers**: `group.tex` is a self-reflection of six authors, one chapter per person in a file
+of its own, one declaration of authorship in the plural with a signature line per person. Every
+author is one `\addauthor`; up to **six** persons fit on the title page, in two columns below "von"
+(name, below it the student ID; an odd last one centred). A seventh stops the build with an error.
 
 ```latex
-\addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
-  email=vorname.nachname@example.org, signature=signature-a]{Vorname Nachname}
+\addauthor[studentid=100002, signature=signature-b]{Bea Beispiel}
 ```
 
-Every key is optional; `\author` and `\studentid` stay the first person. Address and e-mail appear on
-the `exam` title page only, and only if given: the ITM guide advises against contact details on the
-title page (ITM 5.1, footnote 11). On the title pages of the guides the authors stand one below the
-other, "Vorname Nachname, Matrikelnummer 123456". The PDF metadata name every author. Further fields
-for every layout: `\subtitle{…}` (a line of its own), `\thesiskind{Hausarbeit}` (the kind of work),
-`\supervisor[eingereicht bei]{…}` (another label than "vorgelegt bei", "Betreuer/-in" or
-"Erstgutachter/-in"). Every empty field drops its line: without `\module` no "als Prüfungsleistung im
-Rahmen des Moduls", with `\degree{}` no "zur Erlangung des akademischen Grades …" (the default of
-`type=seminar`). `titlepage=header` sets no title page: page 1 starts with the module in bold and
-"Wintersemester 2026/27 | Prof. Dr. …", then the text; leave out `\makefrontmatter` for a short paper
-without contents. Neither guide has rules for group papers; the plural of the declaration is the
-wording of the guides in the first person plural, and if the examination board gives a wording of its
-own (ITM 7.2), that one applies.
+Every key is optional; `\author` and `\studentid` stay the first person. The PDF metadata name every
+author. Further fields: `\subtitle{…}` (a line of its own), `\supervisor[Dozent/-in]{…}` (another
+label). The title page shows no address or e-mail (ITM 5.1, footnote 11). Neither guide has rules for
+group papers; the plural of the declaration is the wording of the guides in the first person plural,
+and if the examination board gives a wording of its own (ITM 7.2), that one applies.
+
+**Scope in words**: `\wordtarget[tolerance=10, margin=2]{4000}` sets the scope the module asks for
+(LF 1.2 (10a): "z. B. 4.000 Worte") as a range of target ± tolerance in percent, here 3,600 to 4,400
+words. `scripts/check-thesis.sh` shows ✅ inside the range, ⚠️ within `margin` percent of the target
+from an edge (default 2 %) and ❌ below or above it (exit code 1); the build warns above the range.
+Neither guide names a tolerance, so the default is 0 (the exposé: 15): enter the one of the module
+description; LF asks to agree on the exact scope with the first examiner, ITM 7.1 lets the examiner's
+rules take precedence.
+
+Up to 0.4.0 the option `titlepage=guide|exam|header` chose between three layouts and `\addauthor`
+took `address` and `email`; since 0.5.0 they stop with an error that says what to do instead.
 
 `guide=itm` changes: figure captions centred (write `\caption` below the figure), confidentiality
 clause right after the title page without page number, back matter in the order bibliography, AI
@@ -224,10 +232,10 @@ by a third party, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRiede
 | Declaration of authorship (optional, confirmed in the Online-Campus) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Confidentiality clause | LF 1.3, ITM 7.2 | `\confidential` |
 | Algorithms "Algorithmus 1: …" with numbered lines, source code "Quelltext 1: …" in a fixed-width font, their lists after the list of tables; glossary after the appendix, sorted as in a German dictionary (Ä as A) | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
-| Seminar: title page on the grid of empty lines of LF Anhang 3, logo in the top margin; number of words | LF Anhang 3, Muster Seminararbeit, ADR-9 | `\wordsontitle` |
-| Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages | LF 1.2 (10) | `scripts/check-thesis.sh` |
+| One title page for every paper: the thesis page, a seminar or group paper with its module, "Betreuer/-in", semester and number of words in the table; every empty field drops its line | LF 2.1, Anhang 4, ITM 5.1, Anhang I, ADR-19 | `\maketitlepage`, `\module`, `\semester`, `\wordsontitle` |
+| Scope: seminar e.g. 4,000 words, bachelor 40–60, master 60–80 pages; the words as a range target ± tolerance, a warning near its edges | LF 1.2 (10), ITM 7.1, ADR-19 | `\wordtarget[tolerance=…, margin=…]`, `scripts/check-thesis.sh` |
 | Exposé: title page, outline of the module, schedule, back matter as numbered chapters; about 1,500 words (±15 %) | module "Exposé", ADR-11 | `type=expose`, `expose.tex` |
-| Title page of an examination in a module for any type, or a head above the text; several authors in two columns, a declaration in the plural with a signature line each; every empty field drops its line | LF 2.1, ITM 5.1, ADR-18 | `titlepage=exam`, `titlepage=header`, `\addauthor`, `group.tex` |
+| Group papers: up to six authors in two columns on the title page, a declaration in the plural with a signature line each | LF 2.1, ITM 5.1, ADR-18, ADR-19 | `\addauthor`, `group.tex` |
 
 `scripts/check-thesis.sh` also reports: missing keywords, a heading directly followed by a
 subheading, a figure or table at the start of a section, a single subpoint (3.2.1 without 3.2.2),

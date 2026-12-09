@@ -27,6 +27,7 @@ lang=english
 msg()  { if [[ $lang == english ]]; then printf '%s' "$2"; else printf '%s' "$1"; fi; }
 ok()   { printf '✅ %s\n' "$(msg "$@")"; }
 bad()  { printf '❌ %s\n' "$(msg "$@")"; fail=1; }
+warn() { printf '⚠️  %s\n' "$(msg "$@")"; }
 info() { printf 'ℹ️  %s\n' "$(msg "$@")"; }
 
 for f in "$BUILD/$NAME.log" "$BUILD/$NAME.aux"; do
@@ -61,25 +62,25 @@ info "$MAIN: type=$type, citestyle=$style, guide=$guide, ${#text[@]} Textdatei(e
 
 # 1. Scope (LF 1.2 (10)): seminar papers as the module says (e.g. 4,000 words),
 #    bachelor 40-60 pages, master 60-80 pages, without figures, tables,
-#    formulas, appendix and lists. Exposé: about 1,500 words, ±15 % (module
-#    "Exposé", ADR-11).
+#    formulas, appendix and lists. \wordtarget[tolerance=t, margin=m]{n}, for
+#    any type, is a frame n ± t % (ADR-19): ✅ inside, ⚠️ less than m % of n
+#    from an edge, ❌ below or above. Neither guide names a tolerance (LF
+#    p. 5: agree on the scope with the supervisor; ITM 7.1: the examiner's
+#    rules come first): default 0; exposé ±15 % (module "Exposé", ADR-11);
+#    margin 2 %.
 words=$(sed -n 's/.*\\fom@wordcount{\([0-9][0-9]*\)}.*/\1/p' "$BUILD/$NAME.aux" | tail -n1)
 pages=$(sed -n 's/.*\\fom@textpages{\([0-9][0-9]*\)}.*/\1/p' "$BUILD/$NAME.aux" | tail -n1)
-if [[ $type == seminar || $type == expose ]]; then
-  target=$(sed -n 's/^[[:space:]]*\\wordtarget{\([0-9][0-9]*\)}.*/\1/p' "$MAIN" | tail -n1)
-  if [[ -z "$words" ]]; then
-    bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)" \
-        "Scope: no word count in $BUILD/$NAME.aux (class too old?)"
-  elif [[ -z "$target" ]]; then
-    info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))" \
-        "Scope: $words words of text; enter the target of the module description with \\wordtarget{…} (LF 1.2 (10a))"
-  else
-    range=""
-    [[ $type == expose ]] && range=" (±15 %: $((target * 85 / 100))–$((target * 115 / 100)))"
-    info "Umfang: $words Wörter Text, Vorgabe $target$range (LF 1.2 (10a)); Abweichung mit der Betreuung klären" \
-        "Scope: $words words of text, target $target$range (LF 1.2 (10a)); agree on a deviation with the supervisor"
-  fi
-else
+tline=$(sed -nE '/\\wordtarget(\[[^]]*\])?\{[0-9]+\}/p' <<<"$src" | tail -n1)
+target="" wopts=""
+if [[ -n "$tline" ]]; then
+  target=$(sed -E 's/.*\\wordtarget(\[[^]]*\])?\{([0-9]+)\}.*/\2/' <<<"$tline")
+  wopts=$(sed -nE 's/.*\\wordtarget\[([^]]*)\]\{.*/\1/p' <<<"$tline")
+fi
+wopt() { sed -nE "s/^(.*,)?[[:space:]]*$1[[:space:]]*=[[:space:]]*([0-9]+).*/\2/p" <<<"$wopts"; }
+tol=$(wopt tolerance); margin=$(wopt margin)
+if [[ -z "$tol" ]]; then tol=0; [[ $type == expose ]] && tol=15; fi
+margin=${margin:-2}
+if [[ $type == bachelor || $type == master ]]; then
   min=40 max=60
   [[ $type == master ]] && min=60 max=80
   if [[ -z "$pages" ]]; then
@@ -92,7 +93,42 @@ else
     bad "Umfang: $pages Seiten Textteil, vorgesehen $min–$max (LF 1.2 (10b); Abbildungen und Tabellen zählen hier mit, mit der Betreuung klären)" \
         "Scope: $pages pages of text, expected $min–$max (LF 1.2 (10b); figures and tables count here, agree with the supervisor)"
   fi
-  [[ -n "$words" ]] && info "Wörter im Textteil: $words" "Words in the text: $words"
+  [[ -n "$words" && -z "$target" ]] && info "Wörter im Textteil: $words" "Words in the text: $words"
+fi
+if [[ -n "$target" && -z "$words" ]]; then
+  bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)" \
+      "Scope: no word count in $BUILD/$NAME.aux (class too old?)"
+elif [[ -n "$target" ]]; then
+  lo=$((target * (100 - tol) / 100)) hi=$((target * (100 + tol) / 100)) near=$((target * margin / 100))
+  frame="$target (±$tol %: $lo–$hi)"
+  if (( words < lo )); then
+    bad "Umfang: $words Wörter Text, Vorgabe $frame: $((lo - words)) unter der Spanne (LF 1.2 (10a)); Abweichung mit der Betreuung klären" \
+        "Scope: $words words of text, target $frame: $((lo - words)) below the range (LF 1.2 (10a)); agree on a deviation with the supervisor"
+  elif (( words > hi )); then
+    bad "Umfang: $words Wörter Text, Vorgabe $frame: $((words - hi)) über der Spanne (LF 1.2 (10a)); Abweichung mit der Betreuung klären" \
+        "Scope: $words words of text, target $frame: $((words - hi)) above the range (LF 1.2 (10a)); agree on a deviation with the supervisor"
+  elif (( words - lo < near )); then
+    warn "Umfang: $words Wörter Text, Vorgabe $frame: nah am unteren Rand, Abstand $((words - lo)) (Warnbereich $margin %)" \
+        "Scope: $words words of text, target $frame: close to the lower edge, distance $((words - lo)) (warning zone $margin %)"
+  elif (( hi - words < near )); then
+    warn "Umfang: $words Wörter Text, Vorgabe $frame: nah am oberen Rand, Abstand $((hi - words)) (Warnbereich $margin %)" \
+        "Scope: $words words of text, target $frame: close to the upper edge, distance $((hi - words)) (warning zone $margin %)"
+  else
+    gap=$((words - lo)); (( hi - words < gap )) && gap=$((hi - words))
+    ok "Umfang: $words Wörter Text, Vorgabe $frame: im Rahmen, Abstand zum nächsten Rand $gap (LF 1.2 (10a))" \
+        "Scope: $words words of text, target $frame: within the range, distance to the nearest edge $gap (LF 1.2 (10a))"
+  fi
+  [[ -z "$(wopt tolerance)" && $tol == 0 ]] && \
+    info "Die Leitfäden nennen keinen Puffer (Vorgabe 0 %); den der Modulbeschreibung mit \\wordtarget[tolerance=…]{$target} eintragen" \
+        "The guides name no tolerance (default 0 %); enter the one of the module description with \\wordtarget[tolerance=…]{$target}"
+elif [[ $type == seminar || $type == expose ]]; then
+  if [[ -z "$words" ]]; then
+    bad "Umfang: keine Wortzahl in $BUILD/$NAME.aux (Klasse zu alt?)" \
+        "Scope: no word count in $BUILD/$NAME.aux (class too old?)"
+  else
+    info "Umfang: $words Wörter Text; Vorgabe der Modulbeschreibung mit \\wordtarget{…} eintragen (LF 1.2 (10a))" \
+        "Scope: $words words of text; enter the target of the module description with \\wordtarget{…} (LF 1.2 (10a))"
+  fi
 fi
 
 # 2. No glyphs missing from the font (would print as empty boxes)

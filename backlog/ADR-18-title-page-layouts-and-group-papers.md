@@ -5,7 +5,14 @@ title: "Title page layouts and group papers: option titlepage, several authors"
 status: erledigt
 tags: [title-page, group]
 created: 2026-12-09
+superseded_by: ADR-19
 ---
+
+**Partly superseded by [ADR-19](ADR-19-one-title-page-for-all-kinds-of-work.md) (0.5.0):** the option
+`titlepage` with the exam and header layouts, the guides' seminar page and the keys `address` and
+`email` are removed; every kind of work has the thesis page, up to six authors in two columns.
+`\addauthor`, the declaration of a group, `\subtitle`, `\supervisor[<label>]` and empty fields
+dropping their lines still hold as decided below.
 
 **Context:** up to 0.3.7 the title page followed the `type`: LF Anhang 3 for a seminar paper,
 LF Anhang 4 and ITM Anhang I for a thesis, the centred exposé page of ADR-11. Students write more

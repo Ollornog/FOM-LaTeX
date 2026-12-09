@@ -17,38 +17,33 @@ Alles hier lässt sich in die Kapiteldateien (`chapters/01-einleitung.tex` usw.)
 
 ## Titelblatt und mehrere Personen
 
-In der Präambel (ADR-18). Eine Hausarbeit oder Selbstreflexion auf dem zentrierten Titelblatt einer
-Prüfungsleistung im Modul:
+In der Präambel (ADR-19). Jede Arbeit hat das Titelblatt der Thesis; eine Hausarbeit,
+Selbstreflexion oder Seminararbeit nennt statt eines Grades ihr Modul:
 
 ```latex
-\documentclass[type=seminar, titlepage=exam]{fom-latex}
+\documentclass[type=seminar]{fom-latex}
 \title{Titel der Arbeit}
 \subtitle{Untertitel}                       % eigene Zeile
 \thesiskind{Hausarbeit}                     % Vorgabe bei type=seminar: Seminararbeit
-\module{Wissenschaftliches Arbeiten}
 \programme{Wirtschaftsinformatik}
-\degree{Bachelor of Science (B.Sc.)}        % weglassen oder \degree{}: keine Zeile zum Grad
-\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[eingereicht bei]{…}: andere Bezeichnung
+\module{Wissenschaftliches Arbeiten}        % „im Modul …“
+\semester{Wintersemester 2026/27}           % eine Zeile der Tabelle
+\supervisor{Prof. Dr. Vorname Nachname}     % \supervisor[Dozent/-in]{…}: andere Bezeichnung
+\wordtarget[tolerance=10]{4000}             % 3.600 bis 4.400 Wörter, geprüft von scripts/check-thesis.sh
+\wordsontitle                               % „Anzahl Wörter 3.912 (Vorgabe 4.000)“
 ```
 
-Gruppenarbeit: ein `\addauthor` je Person, jeder Schlüssel freiwillig; auf dem Titelblatt zweispaltig,
-am Ende eine Erklärung mit einer Unterschriftszeile je Person (`\makedeclaration`). Adresse und
-E-Mail nur, wenn das Modul sie verlangt (ITM, Fußnote 11, rät davon ab):
+`\wordtarget[tolerance=<Prozent>, margin=<Prozent>]{<Wörter>}`: ✅ innerhalb Vorgabe ± Puffer, ⚠️
+näher als `margin` (Standard 2 % der Vorgabe) an einem Rand, ❌ darunter oder darüber. Die Leitfäden
+nennen keinen Puffer (Standard 0; Exposé 15): den der Modulbeschreibung nehmen.
+
+Gruppenarbeit: ein `\addauthor` je Person, höchstens sechs, jeder Schlüssel freiwillig; auf dem
+Titelblatt zweispaltig, am Ende eine Erklärung mit einer Unterschriftszeile je Person
+(`\makedeclaration`):
 
 ```latex
-\addauthor[studentid=100001, address={Musterstraße 1, 12345 Musterstadt},
-  email=alex.muster@example.org]{Alex Muster}
+\addauthor[studentid=100001]{Alex Muster}
 \addauthor[studentid=100002, signature=unterschrift-b]{Bea Beispiel}
-```
-
-Transferaufgabe ohne Titelblatt: `titlepage=header` setzt Modul und „Semester | Betreuer/-in“ über den
-Text auf Seite 1; `\maketitlepage` bleibt stehen, `\makefrontmatter` kann weg:
-
-```latex
-\documentclass[type=seminar, titlepage=header]{fom-latex}
-\module{Wissenschaftliches Arbeiten}
-\semester{Wintersemester 2026/27}
-\supervisor{Prof. Dr. Vorname Nachname}
 ```
 
 ## Überschriften

@@ -6,6 +6,43 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-09
+
+### Removed (breaking)
+
+- **Option `titlepage=guide|exam|header`** (T-35, ADR-19): every kind of work now has one title
+  page. A document with `titlepage=…` stops with the error "Option titlepage=… was removed in
+  FOM-LaTeX 0.5.0"; delete the option.
+- **The seminar title page of LF Anhang 3** (left-aligned): a seminar paper gets the page of a
+  thesis (below).
+- **The keys `address` and `email` of `\addauthor`**: the title page shows name and student ID only
+  (ITM 5.1, footnote 11); either key stops with an error.
+
+### Changed
+
+- **One title page for every paper** (ADR-19): the thesis page of LF Anhang 4 and ITM Anhang I for
+  seminar papers, term papers, group papers and theses. A paper with `\module{…}` names the module
+  ("im Modul …") in the form of the degree block; with `type=seminar` the table says "Betreuer/-in"
+  instead of "Erstgutachter/-in" (`\supervisor[<label>]` still overrides). New rows: `\semester{…}`
+  and, with `\wordsontitle`, "Anzahl Wörter 3.912 (Vorgabe 4.000)" with the thousands separator of
+  the language. A thesis without `\module`, `\semester` and `\wordsontitle` is set as before, byte
+  for byte (45 PDFs compared with 0.4.0). The exposé keeps its page.
+- **Group papers: up to six authors**, in two columns below "von" (the name, below it the student
+  ID; an odd last one centred); a seventh stops with an error. The gaps of the page shrink only when
+  six authors, a long title and the full table would not fit otherwise.
+- **`\wordtarget[tolerance=<percent>, margin=<percent>]{<words>}`** for any type: the scope as a
+  range target ± tolerance. `scripts/check-thesis.sh` shows ✅ inside, ⚠️ near an edge (within
+  `margin`, default 2 % of the target) and ❌ below or above (exit code 1), with the words, the
+  target, the range and the distance to the edge; the build warns above the range. Neither guide
+  names a tolerance (LF 1.2 (10a): agree with the first examiner; ITM 7.1: the examiner's rules come
+  first), so the default is 0; the exposé keeps ±15 % (ADR-11). The placeholder examples are far
+  below their targets and fail the scope check, like the thesis example.
+- Example `seminar.tex` on the new page with `\wordtarget{4000}` and `\wordsontitle`; `group.tex`
+  with six authors and `\wordtarget{2000}`.
+
+To update: replace `fom-latex.cls`, `fom-strings.def` and `scripts/check-thesis.sh` with those of
+0.5.0; remove `titlepage=…` from `\documentclass` and `address=…`, `email=…` from `\addauthor`.
+
 ## [0.4.0] - 2026-12-09
 
 ### Added

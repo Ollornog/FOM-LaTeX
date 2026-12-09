@@ -348,59 +348,68 @@ def pdf_info(pdf: Path, field: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-GROUP = ["Alex Muster", "Bea Beispiel", "Chris Probe", "Dana Test", "Eli Platzhalter"]
+GROUP = ["Alex Muster", "Bea Beispiel", "Chris Probe", "Dana Test", "Eli Platzhalter", "Fabi Vorlage"]
+
+
+def wordcount(aux: Path) -> int:
+    """The word count the class wrote into the .aux file (-1 if none)."""
+    found = re.findall(r"\\fom@wordcount\{(\d+)\}", aux.read_text(encoding="utf-8")) if aux.exists() else []
+    return int(found[-1]) if found else -1
+
+
+def columns(pdf: Path, names: list[str]) -> dict[str, tuple[float, float]]:
+    """Centre (x) and baseline of each name on page 1, the name taken within its half of the text."""
+    ws = words(pdf, 1)
+    mid = (LEFT + RIGHT) / 2
+    out = {}
+    for n in names:
+        w0 = next((w for w in ws if w[4] == n.split()[0]), None)
+        if w0 is None:
+            out[n] = (0.0, 0.0)
+            continue
+        whole = [w for w in ws if near(w[3], w0[3], 1)]
+        same = whole if len(whole) == len(n.split()) else [w for w in whole if (w[0] < mid) == (w0[0] < mid)]
+        out[n] = ((min(w[0] for w in same) + max(w[2] for w in same)) / 2, w0[3])
+    return out
 
 
 def titlepage_checks(work: Path) -> None:
-    """Option titlepage (ADR-18): the exam title page with five authors in two columns (group.tex),
-    the head above the text (titlepage=header), empty fields dropping their lines, several authors
-    on the title pages of the guides, one signature line per person, the PDF metadata, and the
-    default titlepage=guide byte-identical to no option."""
-    group = work / "group.pdf"
-    # ---- group.tex: exam title page, five authors (the layout of a group paper, ADR-18)
-    gl = layout_lines(group, 1)
-    ok, why = in_order(gl, ["Titel der Ausarbeitung", "Untertitel der Ausarbeitung",
-                            "Alex Muster", "Matrikelnummer: 100001", "Musterstraße 1, 12345 Musterstadt",
-                            "alex.muster@example.org", "Chris Probe", "Matrikelnummer: 100003",
-                            "Musterstraße 3, 12345 Musterstadt", "chris.probe@example.org", "Eli Platzhalter",
-                            "Matrikelnummer: 100005", "Musterstraße 5, 12345 Musterstadt",
-                            "eli.platzhalter@example.org", "Selbstreflexion zur Ausarbeitung",
-                            "als Prüfungsleistung im Rahmen des Moduls", "Wissenschaftliches Arbeiten",
-                            "zur Erlangung des akademischen Grades Bachelor of Science (B.Sc.)",
-                            "im Studiengang Wirtschaftsinformatik", "der FOM Hochschule für Oekonomie & Management",
-                            "1. März 2027", "vorgelegt bei", "Prof. Dr. Vorname Nachname"])
-    r.check("exam title page: title, subtitle, authors, kind, 'als Prüfungsleistung im Rahmen des Moduls', "
-            "module, degree, programme, university, date, 'vorgelegt bei', supervisor, in this order", ok, why)
-    pairs = [("Alex Muster", "Bea Beispiel"), ("Matrikelnummer: 100001", "Matrikelnummer: 100002"),
-             ("alex.muster@example.org", "bea.beispiel@example.org"), ("Chris Probe", "Dana Test"),
-             ("Matrikelnummer: 100003", "Matrikelnummer: 100004")]
-    r.check("exam title page: two authors side by side on each line of a row",
-            all(any(a in ln and b in ln for ln in gl) for a, b in pairs),
-            " | ".join(ln for ln in gl if "Muster" in ln or "Matrikel" in ln))
-    gw = words(group, 1)
+    """One title page for every kind of work (ADR-19): the page of a thesis (LF Anhang 4) with the module of a
+    seminar or group paper, up to six authors in two columns, the table with the label of the type, the
+    semester and the word count with its target; every empty field drops its line; a seventh author, the
+    removed option titlepage and the removed keys address and email stop with an error."""
+    group, seminar = work / "group.pdf", work / "seminar.pdf"
     mid = (LEFT + RIGHT) / 2
-
-    def span(first: str, whole_line: bool = False) -> tuple[float, float, float]:
-        """xMin, xMax and baseline of the name starting with <first> (within its column)."""
-        w0 = next((w for w in gw if w[4] == first), None)
-        if w0 is None:
-            return 0.0, 0.0, 0.0
-        same = [w for w in gw if near(w[3], w0[3], 1) and (whole_line or (w[0] < mid) == (w0[0] < mid))]
-        return min(w[0] for w in same), max(w[2] for w in same), w0[3]
-
-    al, be, ch, da, el = (span(n.split()[0], n.startswith("Eli")) for n in GROUP)
-    c = {k: (v[0] + v[1]) / 2 for k, v in zip("abcde", (al, be, ch, da, el))}
-    r.check("exam title page: two columns, symmetric about the centre of the text (ADR-18)",
-            al[2] > 0 and near(al[2], be[2], 0.5) and near(ch[2], da[2], 0.5) and ch[2] > al[2]
-            and c["a"] < mid < c["b"] and near((c["a"] + c["b"]) / 2, mid, 1.0)
-            and near(c["c"], c["a"], 1.0) and near(c["d"], c["b"], 1.0), f"{c} {al} {be} {ch} {da}")
-    r.check("exam title page: the odd fifth author centred below the others",
-            el[2] > ch[2] and near(c["e"], mid, 1.0) and [ln for ln in gl if "Eli" in ln] == ["Eli Platzhalter"],
-            f"{el} {c['e']} {mid}")
-    r.check("exam title page with five authors on one page, the contents on page II",
-            "Prof. Dr. Vorname Nachname" in gl and flat(page_text(group, 2)).strip().startswith("II Inhalts"),
-            flat(page_text(group, 2))[:80])
-    r.check("exam title page without page number", not header(group, 1), f"{header(group, 1)}")
+    # ---- group.tex: six authors in two columns, everything on one page
+    gwc = wordcount(work / "group.aux")
+    gl = layout_lines(group, 1)
+    ok, why = in_order(gl, ["FOM Hochschule für Oekonomie & Management", "Selbstreflexion zur Ausarbeitung",
+                            "im Studiengang Wirtschaftsinformatik", "im Modul", "Wissenschaftliches Arbeiten",
+                            "über das Thema", "Titel der Ausarbeitung", "Untertitel der Ausarbeitung", "von",
+                            "Alex Muster", "Matrikelnummer 100001", "Chris Probe", "Matrikelnummer 100003",
+                            "Eli Platzhalter", "Matrikelnummer 100005", "Betreuer/-in Prof. Dr. Vorname Nachname",
+                            "Semester Wintersemester 2026/27", "Abgabedatum 1. März 2027",
+                            f"Anzahl Wörter {gwc} (Vorgabe 2.000)"])
+    r.check("group title page: the thesis page with 'im Modul' for the degree, six authors, the table with "
+            "'Betreuer/-in', semester, date and 'Anzahl Wörter n (Vorgabe 2.000)' (ADR-19)", ok, why)
+    pairs = [("Alex Muster", "Bea Beispiel"), ("Matrikelnummer 100001", "Matrikelnummer 100002"),
+             ("Chris Probe", "Dana Test"), ("Matrikelnummer 100003", "Matrikelnummer 100004"),
+             ("Eli Platzhalter", "Fabi Vorlage"), ("Matrikelnummer 100005", "Matrikelnummer 100006")]
+    r.check("group title page: two authors side by side on each line of a row",
+            all(any(a in ln and b in ln for ln in gl) for a, b in pairs),
+            " | ".join(ln for ln in gl if "Matrikel" in ln or "Muster" in ln))
+    c = columns(group, GROUP)
+    (a, b), (cc, d), (e, f) = [(c[GROUP[i]], c[GROUP[i + 1]]) for i in (0, 2, 4)]
+    r.check("group title page: two columns symmetric about the centre of the text, the rows one below the other",
+            all(p[1] > 0 and near(p[1], q[1], 0.5) and p[0] < mid < q[0] and near((p[0] + q[0]) / 2, mid, 1.0)
+                and near(p[0], a[0], 1.0) and near(q[0], b[0], 1.0) for p, q in ((a, b), (cc, d), (e, f)))
+            and a[1] < cc[1] < e[1], f"{c}")
+    r.check("group title page: no student ID row, no degree lines, no 'Erstgutachter/-in'",
+            not any(ln.startswith("Matrikelnummer 1") and len(ln.split()) == 2 for ln in gl)
+            and "zur Erlangung" not in " ".join(gl) and "Erstgutachter" not in " ".join(gl), " | ".join(gl[-6:]))
+    r.check("group title page with six authors on one page, the contents on page II",
+            flat(page_text(group, 2)).strip().startswith("II Inhalts"), flat(page_text(group, 2))[:80])
+    r.check("group title page without page number", not header(group, 1), f"{header(group, 1)}")
     r.check("PDF metadata: every author, the title with its subtitle",
             pdf_info(group, "Author") == ", ".join(GROUP)
             and pdf_info(group, "Title") == "Titel der Ausarbeitung: Untertitel der Ausarbeitung",
@@ -414,38 +423,63 @@ def titlepage_checks(work: Path) -> None:
     r.check("declaration of a group: the wording of the guides in the plural (LF Anhang 8, ITM 7.2)",
             "Hiermit versichern wir, dass wir die angemeldete Prüfungsleistung" in flat(page_text(group, last))
             and "versichere ich" not in flat(page_text(group, last)))
-    r.check("declaration of a group: one signature line per person (place, date, name), labels once below",
+    r.check("declaration of a group: six signature lines on its page (place, date, name), labels once below",
             [s.removeprefix("Musterstadt, 1. März 2027").strip() for s in signs] == GROUP
             and dl[-1] == "Ort, Datum Unterschrift Name" and not header(group, last), " | ".join(dl[-8:]))
 
-    # ---- Variants built together: header, empty fields, one author, the guides' pages with a group
+    # ---- seminar.tex: one author, the same page
+    swc = wordcount(work / "seminar.aux")
+    sl = layout_lines(seminar, 1)
+    ok, why = in_order(sl, ["FOM Hochschule für Oekonomie & Management", "Hochschulzentrum Musterstadt",
+                            "Seminararbeit", "im Studiengang Wirtschaftsinformatik", "im Modul",
+                            "Wissenschaftliches Arbeiten", "über das Thema", "Titel der Seminararbeit", "von",
+                            "Vorname Nachname", "Betreuer/-in Prof. Dr. Vorname Nachname", "Matrikelnummer 123456",
+                            "Semester Wintersemester 2026/27", "Abgabedatum 1. März 2027",
+                            f"Anzahl Wörter {swc} (Vorgabe 4.000)"])
+    r.check("seminar title page: the thesis page with 'im Modul', the name below 'von', the table with "
+            "'Betreuer/-in', student ID, semester, date and word count (ADR-19)", ok, why)
+    sw = words(seminar, 1)
+    kind = next((w for w in sw if w[4] == "Seminararbeit"), None)
+    r.check("seminar title page centred like a thesis (LF Anhang 4)",
+            kind is not None and near((kind[0] + kind[2]) / 2, mid, 1.0), f"{kind}")
+    r.check("seminar title page: no degree lines and no 'Erstgutachter/-in' with type=seminar",
+            "zur Erlangung" not in " ".join(sl) and "Erstgutachter" not in " ".join(sl), " | ".join(sl))
+
+    # ---- Variants built together: the fullest page, five authors, empty fields, a word count above the
+    #      target, a thesis of three authors; and what stops with an error
     tp = work / "titlepages"
     tp.mkdir()
     copy_template(tp)
-    shutil.copy2(ROOT / "group.tex", tp / "group.tex")
-    head = (FIXTURES / "header.tex").read_text(encoding="utf-8")
     grp = (ROOT / "group.tex").read_text(encoding="utf-8")
-    one = re.sub(r"\\addauthor\[studentid=10000[2-5].*?\n.*?\n", "", grp).replace(
-        "\\supervisor{", "\\supervisor[eingereicht bei]{")
+    sem = (ROOT / "seminar.tex").read_text(encoding="utf-8")
+    six = "\\addauthor[studentid=100006]{Fabi Vorlage}\n"
+    # Everything at once: study centre, a title of two lines, degree and module, second examiner, a target
+    # of five digits; six authors must still leave the table on page 1.
+    full = grp.replace("\\title{Titel der Ausarbeitung}", "\\title{Ein langer Titel der Ausarbeitung, der auf dem "
+                       "Titelblatt zwei Zeilen braucht, um ganz zu passen}").replace(
+        "\\programme{", "\\studycentre{Hochschulzentrum Musterstadt}\n\\degree{Bachelor of Science (B.Sc.)}\n"
+        "\\secondsupervisor{Prof. Dr. Zweit Gutachter}\n\\programme{").replace(
+        "\\wordtarget{2000}", "\\wordtarget{12000}")
     empty = grp
-    for line in ("\\subtitle{", "\\degree{", "\\module{", "\\supervisor{"):
+    for line in ("\\subtitle{", "\\module{", "\\semester{", "\\supervisor{", "\\wordsontitle"):
         empty = re.sub(rf"^{re.escape(line)}.*\n", "", empty, flags=re.M)
     empty = empty.replace("\\date{1. März 2027}", "\\date{}").replace(
         "\\thesiskind{Selbstreflexion zur Ausarbeitung}", "\\thesiskind{}").replace("\\makedeclaration", "")
-    sem = (ROOT / "seminar.tex").read_text(encoding="utf-8").replace(
-        "\\studentid{123456}\n", "\\studentid{123456}\n\\addauthor[studentid=100002]{Bea Beispiel}\n"
-        "\\addauthor{Chris Probe}\n").replace("\\date{1. März 2027}", "\\date{}")
     files = {
-        "header.tex": head,
-        "header-nosemester.tex": head.replace("\\semester{Wintersemester 2026/27}\n", ""),
-        "header-nomodule.tex": head.replace("\\module{Wissenschaftliches Arbeiten}\n", ""),
-        "header-none.tex": head.replace("\\semester{Wintersemester 2026/27}\n", "").replace(
-            "\\supervisor{Prof. Dr. Vorname Nachname}\n", ""),
-        "exam-one.tex": one,
-        "exam-empty.tex": empty,
-        "seminar-group.tex": sem,
+        "full.tex": full,
+        "five.tex": grp.replace(six, "").replace("\\supervisor{", "\\supervisor[Dozent/-in]{"),
+        "empty.tex": empty,
+        "over.tex": sem.replace("\\wordtarget{4000}", "\\wordtarget[tolerance=10]{20}"),
+        # Above the target but within its tolerance (40 + 100 % = 80): no warning.
+        "within.tex": sem.replace("\\wordtarget{4000}", "\\wordtarget[tolerance=100]{40}"),
     }
-    for name, text in files.items():
+    failing = {
+        "seven.tex": grp.replace(six, six + "\\addauthor[studentid=100007]{Gabi Grenze}\n"),
+        "oldoption.tex": sem.replace("type=seminar,", "type=seminar, titlepage=exam,"),
+        "email.tex": sem.replace("\\studentid{123456}\n", "\\studentid{123456}\n"
+                                 "\\addauthor[studentid=100002, email=bea@example.org]{Bea Beispiel}\n"),
+    }
+    for name, text in {**files, **failing}.items():
         (tp / name).write_text(text, encoding="utf-8")
     # A thesis of three authors in English with the confidentiality clause and the declaration.
     meta = (tp / "metadata.tex").read_text(encoding="utf-8").replace(
@@ -462,87 +496,77 @@ def titlepage_checks(work: Path) -> None:
     for m in mains:
         log = (tp / m.replace(".tex", ".log")).read_text(encoding="utf-8", errors="replace") \
             if (tp / m.replace(".tex", ".log")).exists() else ""
-        r.check(f"titlepage variant {m} builds without warnings", res[m].returncode == 0 and not warnings_of(log),
-                res[m].stdout[-300:] + " | ".join(warnings_of(log)[:3]))
+        w = warnings_of(log)
+        if m == "over.tex":
+            # The only warning: the word count above the frame of \wordtarget (ADR-19).
+            over = wordcount(tp / "over.aux")
+            r.check("\\wordtarget: the build warns above the frame (target 20 + 10 %), no other warning",
+                    res[m].returncode == 0 and len(w) == 1
+                    and f"Class fom-latex Warning: {over} words of text, above the target" in w[0], " | ".join(w))
+            continue
+        if m == "within.tex":
+            r.check("\\wordtarget: above the target but within the tolerance, the case holds (40 < n <= 80)",
+                    40 < wordcount(tp / "within.aux") <= 80, f"{wordcount(tp / 'within.aux')}")
+        r.check(f"title page variant {m} builds without warnings", res[m].returncode == 0 and not w,
+                res[m].stdout[-300:] + " | ".join(w[:3]))
+    for m, want in (("seven.tex", "7 authors, at most 6 fit on the title page"),
+                    ("oldoption.tex", "Option titlepage=exam was removed in FOM-LaTeX 0.5.0"),
+                    ("email.tex", "\\addauthor: key email was removed in FOM-LaTeX 0.5.0")):
+        fr = subprocess.run(["lualatex", "-interaction=nonstopmode", m], cwd=tp, capture_output=True, text=True)
+        flog = (tp / m.replace(".tex", ".log")).read_text(encoding="utf-8", errors="replace") \
+            if (tp / m.replace(".tex", ".log")).exists() else ""
+        r.check(f"{m}: stops with the error '{want}'", fr.returncode != 0 and f"! Class fom-latex Error: {want}"
+                in flog, flog[-400:])
 
-    # titlepage=header: no title page; module, then semester | supervisor above the text on page 1.
-    hp = tp / "header.pdf"
-    hl = layout_lines(hp, 1)
-    r.check("header: no title page, the text on Arabic page 1 (ADR-18)",
-            [w[4] for w in header(hp, 1)] == ["1"] and page_count(hp) == 2, f"{header(hp, 1)} {page_count(hp)}")
-    r.check("header: module, 'Wintersemester 2026/27 | Prof. Dr. Vorname Nachname', then the text",
-            hl[1:4] == ["Wissenschaftliches Arbeiten", "Wintersemester 2026/27 | Prof. Dr. Vorname Nachname",
-                        "1 Aufgabe"] and "Titel der" not in " ".join(hl), " | ".join(hl[:5]))
-    hw = words(hp, 1)
-    first = next((w for w in hw if w[4] == "Wissenschaftliches"), None)
-    r.check("header: the module in the first line of the text area (ADR-9)",
-            first is not None and near(first[1] + ASCENT_BOX_12, TOP + 11.34, 0.6), f"{first}")
-    haux = (tp / "header.aux").read_text(encoding="utf-8") if (tp / "header.aux").exists() else ""
-    r.check("header: the head is not counted as text (4 words)", "\\fom@wordcount{4}" in haux,
-            ", ".join(re.findall(r"\\fom@wordcount\{\d+\}", haux)))
-    for name, empty_fields, want in (
-            ("header-nosemester", "semester", ["Wissenschaftliches Arbeiten", "Prof. Dr. Vorname Nachname",
-                                               "1 Aufgabe"]),
-            ("header-nomodule", "module", ["Wintersemester 2026/27 | Prof. Dr. Vorname Nachname", "1 Aufgabe"]),
-            ("header-none", "semester and supervisor", ["Wissenschaftliches Arbeiten", "1 Aufgabe"])):
-        lines = layout_lines(tp / f"{name}.pdf", 1)
-        r.check(f"header without {empty_fields}: an empty field drops its part",
-                lines[1:1 + len(want)] == want, " | ".join(lines[:5]))
+    # The fullest page: six authors, study centre, a title of two lines, degree and module, two examiners,
+    # semester, date and word count on page 1; the gaps shrink, the order stays.
+    fp = tp / "full.pdf"
+    fl = layout_lines(fp, 1)
+    ok, why = in_order(fl, ["Hochschulzentrum Musterstadt", "Selbstreflexion zur Ausarbeitung",
+                            "zur Erlangung des Grades eines", "Bachelor of Science (B.Sc.)", "im Modul",
+                            "Wissenschaftliches Arbeiten", "über das Thema", "Ein langer Titel", "braucht, um ganz zu passen",
+                            "Untertitel der Ausarbeitung", "Eli Platzhalter",
+                            "Betreuer/-in Prof. Dr. Vorname Nachname",
+                            "Zweitgutachter/-in Prof. Dr. Zweit Gutachter", "Semester", "Abgabedatum",
+                            f"Anzahl Wörter {wordcount(tp / 'full.aux')} (Vorgabe 12.000)"])
+    r.check("title page with every field and six authors on one page, the contents on page II; "
+            "the target with the thousands separator '12.000'",
+            ok and flat(page_text(fp, 2)).strip().startswith("II Inhalts"), why + flat(page_text(fp, 2))[:60])
+    fw = words(fp, 1)
+    last_name = max((w[3] for w in fw if w[4] in ("Eli", "Fabi")), default=0.0)
+    table_top = min((w[1] for w in fw if w[4] == "Betreuer/-in"), default=0.0)
+    r.check("fullest title page: at least 0.5 cm between the last author and the table",
+            last_name > 0 and table_top - last_name >= 0.5 * CM - 1, f"{last_name} {table_top}")
 
-    # One author on the exam page (a seminar or term paper): name, student ID, address, e-mail
-    # line by line; the free label of the supervisor.
-    ol = layout_lines(tp / "exam-one.pdf", 1)
-    ok, why = in_order(ol, ["Titel der Ausarbeitung", "Untertitel der Ausarbeitung", "Alex Muster",
-                            "Matrikelnummer: 100001", "Musterstraße 1, 12345 Musterstadt", "alex.muster@example.org",
-                            "Selbstreflexion zur Ausarbeitung", "eingereicht bei", "Prof. Dr. Vorname Nachname"])
-    r.check("exam title page, one author: name, student ID, address and e-mail line by line", ok, why)
-    r.check("\\supervisor[eingereicht bei]{…}: the label replaces 'vorgelegt bei'",
-            "vorgelegt bei" not in " ".join(ol) and "Bea" not in " ".join(ol))
-    ow = words(tp / "exam-one.pdf", 1)
-    on = [w for w in ow if w[4] in ("Alex", "Muster")]
-    r.check("exam title page, one author: centred",
-            len(on) == 2 and near((on[0][0] + on[1][2]) / 2, (LEFT + RIGHT) / 2, 1.0), f"{on}")
-    pdecl = tp / "exam-one.pdf"
-    r.check("declaration of one author keeps the singular",
-            "Hiermit versichere ich" in flat(page_text(pdecl, page_count(pdecl))))
+    # Five authors: the odd fifth one centred below the others; a free label of the supervisor.
+    c5 = columns(tp / "five.pdf", GROUP[:5])
+    r.check("five authors: two columns, the odd fifth one centred below",
+            c5["Eli Platzhalter"][1] > c5["Chris Probe"][1] and near(c5["Eli Platzhalter"][0], mid, 1.0)
+            and c5["Alex Muster"][0] < mid < c5["Bea Beispiel"][0], f"{c5}")
+    l5 = layout_lines(tp / "five.pdf", 1)
+    r.check("\\supervisor[Dozent/-in]{…}: the label replaces 'Betreuer/-in'",
+            "Dozent/-in Prof. Dr. Vorname Nachname" in l5 and "Betreuer/-in" not in " ".join(l5), " | ".join(l5[-5:]))
 
-    # Empty fields drop their lines (ADR-18).
-    el = " ".join(layout_lines(tp / "exam-empty.pdf", 1))
-    gone = [s for s in ("Untertitel", "Selbstreflexion", "als Prüfungsleistung", "Wissenschaftliches Arbeiten",
-                        "zur Erlangung", "1. März 2027", "vorgelegt bei", "Prof. Dr.") if s in el]
-    kept = [s for s in ("Titel der Ausarbeitung", "Eli Platzhalter", "im Studiengang Wirtschaftsinformatik",
-                        "der FOM Hochschule für Oekonomie & Management") if s not in el]
-    r.check("exam title page: no subtitle, kind, module, degree, date or supervisor, no line for them",
+    # Empty fields drop their lines (ADR-18, ADR-19), the table included.
+    el = " ".join(layout_lines(tp / "empty.pdf", 1))
+    gone = [s for s in ("Untertitel", "Selbstreflexion", "im Modul", "Wissenschaftliches Arbeiten", "Semester",
+                        "Abgabedatum", "1. März 2027", "Betreuer", "Prof. Dr.", "Anzahl Wörter") if s in el]
+    kept = [s for s in ("Titel der Ausarbeitung", "Fabi Vorlage", "im Studiengang Wirtschaftsinformatik",
+                        "FOM Hochschule für Oekonomie & Management", "über das Thema") if s not in el]
+    r.check("title page: no subtitle, kind, module, semester, date, supervisor or word count, no line for them",
             not gone and not kept, f"shown: {gone}, missing: {kept}")
 
-    # The seminar title page of the guide (LF Anhang 3) with three authors and no date.
-    sp = tp / "seminar-group.pdf"
-    sl = layout_lines(sp, 1)
-    ok, why = in_order(sl, ["Betreuer/-in: Prof. Dr. Vorname Nachname",
-                            "Autor/-innen: Vorname Nachname, Matrikelnummer 123456",
-                            "Bea Beispiel, Matrikelnummer 100002", "Chris Probe", "Anzahl Wörter"])
-    sw = words(sp, 1)
-    label = next((w for w in sw if w[4] == "Autor/-innen:"), None)
-    x_first = [w[0] for w in sw if label is not None and w[1] >= label[1] - 1
-               and ((w[4] == "Vorname" and near(w[3], label[3], 1)) or w[4] in ("Bea", "Chris"))]
-    r.check("guide seminar title page, three authors: one line each, aligned after 'Autor/-innen:'",
-            ok and len(x_first) >= 3 and max(x_first) - min(x_first) < 0.5 and near(label[0], LEFT, 0.5)
-            and min(x_first) > label[2], f"{why} {x_first} {label}")
-    r.check("guide seminar title page: no 'Autor/-in:' and no 'Abgabedatum' line with an empty date",
-            not any(ln.startswith(("Autor/-in:", "Matrikelnummer:", "Abgabedatum")) for ln in sl),
-            " | ".join(sl[-6:]))
-    r.check("guide seminar title page with three authors on one page",
-            flat(page_text(sp, 2)).strip().startswith("II Inhalts"), flat(page_text(sp, 2))[:60])
-
-    # The thesis title page of the guide (LF Anhang 4) in English, three authors, empty degree.
+    # A thesis (LF Anhang 4) in English, three authors, empty degree: two columns as well.
     tpdf = tp / "thesis.pdf"
     tl = layout_lines(tpdf, 1)
     ok, why = in_order(tl, ["Bachelor Thesis", "on the subject", "Titel der Arbeit: Untertitel der Arbeit", "by",
-                            "Vorname Nachname, Matriculation number 123456",
-                            "Bea Beispiel, Matriculation number 100002", "Chris Probe", "First examiner"])
-    r.check("guide thesis title page, three authors: below 'by' one line each with the student ID", ok, why)
-    r.check("guide thesis title page: no student ID row in the table, no degree lines with an empty \\degree",
-            not any(ln.startswith("Matriculation number") for ln in tl)
+                            "Vorname Nachname", "Matriculation number 123456", "Chris Probe", "First examiner"])
+    c3 = columns(tpdf, ["Chris Probe"])
+    r.check("thesis title page, three authors: below 'by' two columns, the third centred, then the table",
+            ok and any("Vorname Nachname" in ln and "Bea Beispiel" in ln for ln in tl)
+            and near(c3["Chris Probe"][0], mid, 1.0), f"{why} {c3}")
+    r.check("thesis title page: no student ID row in the table, no degree lines with an empty \\degree",
+            not any(ln == "Matriculation number 123456" for ln in tl)
             and "to obtain the degree" not in " ".join(tl), " | ".join(tl[-6:]))
     pc = find_page(tpdf, "Confidentiality Clause The following")
     cl = layout_lines(tpdf, pc) if pc else []
@@ -560,23 +584,110 @@ def titlepage_checks(work: Path) -> None:
     r.check("PDF metadata of the thesis: the three authors",
             pdf_info(tpdf, "Author") == "Vorname Nachname, Bea Beispiel, Chris Probe", pdf_info(tpdf, "Author"))
 
-    # ---- The default is titlepage=guide: the examples byte for byte the same with and without it
-    #      (fixed date, the same folder; against 0.3.7 compared in the same way, ADR-18).
-    sd = work / "titlepage-default"
+    # ---- \wordtarget without \wordsontitle changes nothing in the PDF: the thesis byte for byte the same
+    #      with and without it (fixed date, the same folder; against 0.4.0 compared in the same way, ADR-19).
+    sd = work / "wordtarget-same"
     sd.mkdir()
     copy_template(sd)
     env = {**os.environ, "SOURCE_DATE_EPOCH": "1765000000", "FORCE_SOURCE_DATE": "1"}
-    same = {}
-    for main in ("thesis.tex", "seminar.tex", "expose.tex"):
-        pdf = sd / main.replace(".tex", ".pdf")
-        subprocess.run(["latexmk", main], cwd=sd, env=env, capture_output=True)
-        plain = pdf.read_bytes() if pdf.exists() else b""
-        subprocess.run(["latexmk", "-C", main], cwd=sd, capture_output=True)
-        subprocess.run(["latexmk", "-usepretex=\\PassOptionsToClass{titlepage=guide}{fom-latex}", main], cwd=sd,
-                       env=env, capture_output=True)
-        same[main] = bool(plain) and pdf.exists() and pdf.read_bytes() == plain
-    r.check("titlepage=guide is the default: thesis, seminar and exposé byte-identical without the option",
-            all(same.values()), f"{same}")
+    pdf = sd / "thesis.pdf"
+    subprocess.run(["latexmk", "thesis.tex"], cwd=sd, env=env, capture_output=True)
+    plain = pdf.read_bytes() if pdf.exists() else b""
+    subprocess.run(["latexmk", "-C", "thesis.tex"], cwd=sd, capture_output=True)
+    meta = sd / "metadata.tex"
+    meta.write_text(meta.read_text(encoding="utf-8") + "\\wordtarget[tolerance=10, margin=3]{12000}\n",
+                    encoding="utf-8")
+    subprocess.run(["latexmk", "thesis.tex"], cwd=sd, env=env, capture_output=True)
+    r.check("\\wordtarget without \\wordsontitle: the thesis byte-identical without it",
+            bool(plain) and pdf.exists() and pdf.read_bytes() == plain)
+
+    # ---- check-thesis.sh: \wordtarget is a frame, target ± tolerance (ADR-19). The word count of the
+    #      seminar example stays; only the frame in the source changes (the script reads the last build).
+    sw_ = wordcount(work / "seminar.aux")
+
+    def zone(name: str, line: str) -> subprocess.CompletedProcess:
+        (work / f"{name}.tex").write_text((work / "seminar.tex").read_text(encoding="utf-8").replace(
+            "\\wordtarget{4000}", line), encoding="utf-8")
+        for ext in ("aux", "log", "bbl"):
+            shutil.copy2(work / f"seminar.{ext}", work / f"{name}.{ext}")
+        return subprocess.run(["bash", "scripts/check-thesis.sh", f"{name}.tex"], cwd=work, capture_output=True,
+                              text=True)
+
+    def scope(out: str) -> list[str]:
+        return [ln for ln in out.splitlines() if "Umfang:" in ln]
+
+    def others_fail(out: str) -> list[str]:
+        return [ln for ln in out.splitlines() if ln.startswith("❌") and "Umfang:" not in ln]
+
+    w = sw_
+
+    def frame(target: int, tol: int, margin: int) -> tuple[int, int, int]:
+        """Lower and upper edge and warning zone in whole words, as the script computes them."""
+        return target * (100 - tol) // 100, target * (100 + tol) // 100, target * margin // 100
+
+    def find(want) -> tuple[int, int]:
+        """A target and tolerance (margin 10) whose frame puts the count where <want> says."""
+        for tol in range(0, 100):
+            for target in range(max(w // 4, 1), 4 * w):
+                if want(*frame(target, tol, 10)):
+                    return target, tol
+        return 0, 0
+
+    lo_t, lo_tol = find(lambda lo, hi, nz: 0 < w - lo < nz and hi - w >= nz)   # near the lower edge
+    up_t, up_tol = find(lambda lo, hi, nz: 0 < hi - w < nz and w - lo >= nz)   # near the upper edge
+    # Exactly the warning zone away from an edge: inside, no warning ("less than margin %").
+    lz_t, lz_tol = find(lambda lo, hi, nz: nz > 0 and w - lo == nz and hi - w > nz)
+    uz_t, uz_tol = find(lambda lo, hi, nz: nz > 0 and hi - w == nz and w - lo > nz)
+    in_t, in_tol = w, 50
+    in_lo, in_hi, _ = frame(in_t, in_tol, 2)
+    cases = [  # name, \wordtarget line, mark, text, exit code
+        ("zone-below", f"\\wordtarget{{{w + 100}}}", "❌",
+         f"Vorgabe {w + 100} (±0 %: {w + 100}–{w + 100}): 100 unter der Spanne", 1),
+        # The edges: one word outside is an error, the edge itself is inside (near it, a warning).
+        ("zone-below-edge", f"\\wordtarget{{{w + 1}}}", "❌", "1 unter der Spanne", 1),
+        ("zone-above-edge", f"\\wordtarget{{{w - 1}}}", "❌", "1 über der Spanne", 1),
+        ("zone-on-edge", f"\\wordtarget{{{w}}}", "⚠️",
+         f"Vorgabe {w} (±0 %: {w}–{w}): nah am unteren Rand, Abstand 0 (Warnbereich 2 %)", 0),
+        ("zone-lower-limit", f"\\wordtarget[tolerance={lz_tol}, margin=10]{{{lz_t}}}", "✅",
+         f"im Rahmen, Abstand zum nächsten Rand {frame(lz_t, lz_tol, 10)[2]}", 0),
+        ("zone-upper-limit", f"\\wordtarget[tolerance={uz_tol}, margin=10]{{{uz_t}}}", "✅",
+         f"im Rahmen, Abstand zum nächsten Rand {frame(uz_t, uz_tol, 10)[2]}", 0),
+        ("zone-above", f"\\wordtarget[tolerance=10]{{{w - 20}}}", "❌",
+         f"(±10 %: {frame(w - 20, 10, 2)[0]}–{frame(w - 20, 10, 2)[1]}): {w - frame(w - 20, 10, 2)[1]} über der "
+         "Spanne", 1),
+        ("zone-inside", f"\\wordtarget[tolerance={in_tol}]{{{in_t}}}", "✅",
+         f"(±{in_tol} %: {in_lo}–{in_hi}): im Rahmen, Abstand zum nächsten Rand {min(w - in_lo, in_hi - w)}", 0),
+        ("zone-lower", f"\\wordtarget[tolerance={lo_tol}, margin=10]{{{lo_t}}}", "⚠️",
+         f"nah am unteren Rand, Abstand {w - frame(lo_t, lo_tol, 10)[0]} (Warnbereich 10 %)", 0),
+        ("zone-upper", f"\\wordtarget[tolerance={up_tol}, margin=10]{{{up_t}}}", "⚠️",
+         f"nah am oberen Rand, Abstand {frame(up_t, up_tol, 10)[1] - w} (Warnbereich 10 %)", 0),
+    ]
+    # The default warning zone of 2 %: the lower edge one word below the count, a target of 100 words or more.
+    dflt = next(((t, tol) for tol in range(1, 100) for t in range(100, 100 * w)
+                 if frame(t, tol, 2)[0] == w - 1 and frame(t, tol, 2)[2] >= 2 and frame(t, tol, 2)[1] - w >= 2), None)
+    r.check("check-thesis.sh: targets for every zone found",
+            lo_t > 0 and up_t > 0 and lz_t > 0 and uz_t > 0 and dflt is not None,
+            f"{lo_t} {up_t} {lz_t} {uz_t} {dflt}")
+    if dflt:
+        cases.append(("zone-default", f"\\wordtarget[tolerance={dflt[1]}]{{{dflt[0]}}}", "⚠️",
+                      "nah am unteren Rand, Abstand 1 (Warnbereich 2 %)", 0))
+    posix_env = {**os.environ, "PATH": f"{work / 'posix-bin'}:{os.environ['PATH']}"}
+    for name, line, mark, text, rc in cases:
+        out = zone(name, line)
+        px = subprocess.run(["bash", "scripts/check-thesis.sh", f"{name}.tex"], cwd=work, capture_output=True,
+                            text=True, env=posix_env)
+        r.check(f"check-thesis.sh {line}: same report with BusyBox tools (macOS, T-9)",
+                (work / "posix-bin").is_dir() and px.returncode == out.returncode and px.stdout == out.stdout
+                and not px.stderr, (px.stderr or px.stdout)[-300:])
+        sc = scope(out.stdout)
+        r.check(f"check-thesis.sh {line}: {mark} '{text}' (exit code {rc})",
+                out.returncode == rc and len(sc) == 1 and text in sc[0]
+                and re.match(rf"{mark}\s+Umfang: {w} Wörter Text, Vorgabe ", sc[0]) is not None
+                and not others_fail(out.stdout),
+                f"rc={out.returncode} {sc} {others_fail(out.stdout)}")
+    out = zone("zone-hint", "\\wordtarget{4000}")
+    r.check("check-thesis.sh without tolerance: a hint that the guides name none (default 0 %)",
+            "ℹ️  Die Leitfäden nennen keinen Puffer (Vorgabe 0 %)" in out.stdout, out.stdout[:400])
 
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -847,30 +958,15 @@ with tempfile.TemporaryDirectory() as tmp:
             "Vorlage" not in t1 and "inoffiziell" not in t1, t1[:200])
     tlog = (work / "thesis.log").read_text(encoding="utf-8", errors="replace")
     r.check("the FOM logo stays on the title page without the mark", "fom-logo.pdf" in tlog)
-    s1 = flat(page_text(seminar, 1))
-    r.check("seminar title page (LF Anhang 3)",
-            all(s in s1 for s in ("Berufsbegleitender Studiengang zum", "2. Semester",
-                                  "Seminararbeit in Wissenschaftliches Arbeiten", "Betreuer/-in:",
-                                  "Autor/-in:", "Matrikelnummer:", "Abgabedatum:")))
-    aux = (work / "seminar.aux").read_text(encoding="utf-8")
-    wc = re.findall(r"\\fom@wordcount\{(\d+)\}", aux)
-    r.check("seminar title page shows the word count of the text (Muster Seminararbeit)",
-            bool(wc) and f"Anzahl Wörter: {wc[-1]}" in s1, f"{wc} {s1[-80:]}")
-    sw = words(seminar, 1)
-    fom = [w for w in sw if w[4] == "FOM"]
-    r.check("seminar title page left-aligned (LF Anhang 3)", bool(fom) and near(fom[0][0], LEFT, 0.5))
-    # The grid of empty Word paragraphs (26.7 bp) of LF Anhang 3 and the Muster Seminararbeit (ADR-9).
-    def top_of(word: str) -> float | None:
-        return next((w[1] for w in sw if w[4] == word and near(w[0], LEFT, 0.5)), None)
-    t_fom, t_sem, t_kind, t_title = top_of("FOM"), top_of("2."), top_of("Seminararbeit"), top_of("Titel")
-    t_author, t_id = top_of("Autor/-in:"), top_of("Matrikelnummer:")
-    r.check("seminar title page: the university in the first line of the text area (Muster Seminararbeit)",
-            t_fom is not None and near(t_fom + ASCENT_BOX_12, TOP + 11.34, 0.6), f"{t_fom}")
-    r.check("seminar title page: four empty lines before the kind of work, two before the title (LF Anhang 3)",
-            None not in (t_sem, t_kind, t_title) and near(t_kind - t_sem, 5 * 26.7, 0.1)
-            and near(t_title - t_kind, 3 * 26.7, 0.1), f"{t_sem} {t_kind} {t_title}")
-    r.check("seminar title page: details line by line, 20.7 bp (LF Anhang 3)",
-            None not in (t_author, t_id) and near(t_id - t_author, 20.7, 0.1), f"{t_author} {t_id}")
+    # One design (ADR-19): seminar and thesis put the logo, the university, the study centre and the kind
+    # of work at the same height.
+    def tops(pdf: Path, ws: tuple[str, ...]) -> list[float | None]:
+        pw_ = words(pdf, 1)
+        return [next((w[1] for w in pw_ if w[4] == x), None) for x in ws]
+    st = tops(seminar, ("FOM", "Hochschulzentrum", "Seminararbeit"))
+    tt = tops(thesis, ("FOM", "Hochschulzentrum", "Bachelor-Thesis"))
+    r.check("seminar and thesis title page: university, study centre and kind of work at the same height",
+            None not in st + tt and all(near(a, b, 0.1) for a, b in zip(st, tt)), f"{st} {tt}")
 
     # ---- Exposé (module "Exposé", ADR-11)
     e1 = flat(page_text(expose, 1))
@@ -914,22 +1010,31 @@ with tempfile.TemporaryDirectory() as tmp:
                  "✅ Jede unterteilte", "✅ Jede Abbildung, Tabelle und Formel hat eine Quellenzeile",
                  "✅ Jede abgesetzte Formel steht im Formelblock", "✅ KI-Hilfsmittel"):
         r.check(f"check-thesis.sh on the example: {line}", line in chk.stdout, chk.stdout[-500:])
+    # The placeholder texts of seminar, exposé and group paper are far below their targets: the scope
+    # fails (ADR-19), every other check passes.
+    def only_scope_fails(out: str) -> bool:
+        failed = [ln for ln in out.splitlines() if ln.startswith("❌")]
+        return len(failed) == 1 and failed[0].startswith("❌ Umfang: ")
+
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "seminar.tex"], cwd=work,
                          capture_output=True, text=True)
-    r.check("check-thesis.sh passes the seminar example", chk.returncode == 0, chk.stdout[-500:])
-    r.check("check-thesis.sh reports words and target of a seminar paper",
-            re.search(r"Umfang: \d+ Wörter Text, Vorgabe 4000", chk.stdout) is not None)
+    r.check("check-thesis.sh on the seminar example: only the scope fails, words and target "
+            "'Vorgabe 4000 (±0 %: 4000–4000)'",
+            chk.returncode == 1 and only_scope_fails(chk.stdout)
+            and re.search(r"❌ Umfang: \d+ Wörter Text, Vorgabe 4000 \(±0 %: 4000–4000\): \d+ unter der Spanne",
+                          chk.stdout) is not None, chk.stdout[-500:])
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "expose.tex"], cwd=work,
                          capture_output=True, text=True)
-    r.check("check-thesis.sh passes the exposé example", chk.returncode == 0, chk.stdout[-500:])
-    r.check("check-thesis.sh reports words and target of an exposé (±15 %)",
-            "type=expose" in chk.stdout
-            and re.search(r"Umfang: \d+ Wörter Text, Vorgabe 1500 \(±15 %: 1275–1725\)", chk.stdout) is not None,
-            chk.stdout[:400])
+    r.check("check-thesis.sh on the exposé example: only the scope fails, the frame ±15 % of the module "
+            "(ADR-11) as the default of type=expose",
+            chk.returncode == 1 and only_scope_fails(chk.stdout) and "type=expose" in chk.stdout
+            and re.search(r"Umfang: \d+ Wörter Text, Vorgabe 1500 \(±15 %: 1275–1725\)", chk.stdout) is not None
+            and "nennen keinen Puffer" not in chk.stdout, chk.stdout[:400])
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "group.tex"], cwd=work,
                          capture_output=True, text=True)
-    r.check("check-thesis.sh passes the group example and reads its six text files (ADR-18)",
-            chk.returncode == 0 and "6 Textdatei(en)" in chk.stdout, chk.stdout[-500:])
+    r.check("check-thesis.sh on the group example: reads its seven text files, only the scope fails (ADR-19)",
+            chk.returncode == 1 and only_scope_fails(chk.stdout) and "7 Textdatei(en)" in chk.stdout,
+            chk.stdout[-500:])
 
     # ---- check-thesis.sh with POSIX tools only (macOS, T-9): BusyBox grep, sed, awk and paste know
     # neither grep -P nor GNU options; every example must give the same report as with GNU tools.
@@ -956,7 +1061,7 @@ with tempfile.TemporaryDirectory() as tmp:
     chk = subprocess.run(["bash", "scripts/check-thesis.sh", "inline.tex"], cwd=work, capture_output=True,
                          text=True, input="\\chapter{A}\n\\section{B}\n", timeout=120)
     r.check("check-thesis.sh without text files reads no standard input (T-9)",
-            chk.returncode == 0 and "0 Textdatei(en)" in chk.stdout, chk.stdout[-300:])
+            only_scope_fails(chk.stdout) and "0 Textdatei(en)" in chk.stdout, chk.stdout[-300:])
 
     # ---- check-thesis.sh finds what the guide forbids (one fixture per rule)
     bad = work / "bad"
@@ -1492,9 +1597,6 @@ with tempfile.TemporaryDirectory() as tmp:
                                       "Submission date")), etitle[-200:])
     r.check("english, option unofficial (release examples): logo mark 'LaTeX template unofficial'",
             "LaTeX template unofficial" in etitle)
-    emark = [w for w in words(en / "seminar.pdf", 1) if w[4] == "unofficial" and w[0] > PAGE_W / 2]
-    r.check("seminar title page: the logo and its mark in the top margin, the grid starts at the text area",
-            bool(emark) and emark[0][3] < TOP - 3, f"{emark}")
     etoc = flat(page_text(ept, 2) + page_text(ept, 3))
     eorder = ["Contents", "List of Figures", "List of Tables", "List of Abbreviations",
               "List of Formulas and Symbols", "Confidentiality Clause", "1 Einleitung", "Appendix", "Bibliography", "Table of Cases",
@@ -1548,13 +1650,16 @@ with tempfile.TemporaryDirectory() as tmp:
                     if s in et]
     r.check("english: no German string of the class left in the thesis", not german_left, " | ".join(german_left))
     est = flat(page_text(en / "seminar.pdf", 1))
-    r.check("english: seminar title page 'Part-time degree programme …', 'Seminar Paper in …', 'Supervisor:', "
-            "'Author:', 'Matriculation number:', 'Submission date:', 'Number of words:'",
+    ewc = wordcount(en / "seminar.aux")
+    r.check("english: seminar title page 'Seminar Paper … in the module …', 'Supervisor', 'Semester', "
+            "'Number of words n (target 4,000)' with the English thousands separator (ADR-19)",
             all(s in est for s in ("FOM University of Applied Sciences for Economics and Management",
-                                   "Part-time degree programme Bachelor of Science (B.Sc.) Wirtschaftsinformatik",
-                                   "Seminar Paper in Wissenschaftliches Arbeiten", "Supervisor: Prof. Dr.",
-                                   "Author: Vorname Nachname", "Matriculation number: 123456",
-                                   "Submission date: ", "Number of words: ")), est)
+                                   "Seminar Paper in the degree programme Wirtschaftsinformatik in the module "
+                                   "Wissenschaftliches Arbeiten on the subject Titel der Seminararbeit by Vorname "
+                                   "Nachname", "Supervisor Matriculation number Semester Submission date Number of "
+                                   "words Prof. Dr. Vorname Nachname 123456 Wintersemester 2026/27 1. März 2027 "
+                                   f"{ewc} (target 4,000)"))
+            and "Betreuer" not in est, est)
     ext = flat(page_text(en / "expose.pdf", 1))
     r.check("english: exposé title page 'Exposé for the Bachelor Thesis as an examination in the module …'",
             "Exposé for the Bachelor Thesis as an examination in the module Exposé to obtain the academic degree "
@@ -2022,8 +2127,9 @@ with tempfile.TemporaryDirectory() as tmp:
     #      from the class.
     font_checks(work, thesis)
 
-    # ---- Title pages (ADR-18, T-34): titlepage=exam with five authors, titlepage=header, empty fields,
-    #      several authors on the guides' title pages, signature lines, PDF metadata, the default.
+    # ---- One title page (ADR-19, T-35): six authors in two columns, five, the fullest page, empty fields,
+    #      a seventh author and the removed option and keys, signature lines, PDF metadata, the frame of
+    #      \wordtarget in the build and in check-thesis.sh.
     titlepage_checks(work)
 
 

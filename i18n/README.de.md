@@ -81,7 +81,7 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 
 | Option | Werte | Wirkung |
 |---|---|---|
-| `type` | `seminar`, `bachelor` (Vorgabe), `master`, `expose` | Titelblatt (LF Anhang 3 oder 4, Exposé), Grad, Umfangsprüfung |
+| `type` | `seminar`, `bachelor` (Vorgabe), `master`, `expose` | Art der Arbeit und Grad oder Modul auf dem Titelblatt, Bezeichnung der Betreuung, Umfangsprüfung |
 | `citestyle` | `chicago` (Vorgabe), `chicago-short`, `harvard`, `ieee` | Zitierweise (LF 3.2; kurze Fußnoten ohne Stichwort: ITM 6.2.1; IEEE: ITM 6.2) |
 | `guide` | `general` (Vorgabe), `itm` | Leitfaden der Dekanate IT-Management und Ingenieurwesen |
 | `ibid` | – | „Ebd.“ bei wiederholter Quelle in den Fußnoten (LF 3.2) |
@@ -90,7 +90,6 @@ KI-Nutzung beachten und jedes KI-Werkzeug aufführen (`\aitool`, LF 1.6, 2.9).
 | `legalsources` | `separate` (Vorgabe), `bibliography` | Urteile und Gesetze in eigenen Verzeichnissen (LF 2.7) oder im Literaturverzeichnis; mit `guide=itm` ein Verzeichnis, außer `separate` ist gesetzt (ITM 6.3) |
 | `backmatter` | `newpage` (Vorgabe), `continuous` | die Verzeichnisse nach dem Text je auf einer neuen Seite, oder mit `continuous` Rechtsprechungs-, Gesetzes-, Quellen- und KI-Hilfsmittelverzeichnis direkt unter dem Verzeichnis davor; das erste Verzeichnis nach dem Text, der Anhang und die Erklärung beginnen weiter auf einer neuen Seite ([ADR-16](../backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `font` | `times` (Vorgabe), `arial`, `calibri`, `sourcesans` | eine Schrift für die ganze Arbeit, der Schriftgrad angepasst, wie die Leitfäden es verlangen (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, Fußnoten 10 pt; Arial 11,5 pt (`guide=itm`: 11 pt), Fußnoten 9,5 pt; Calibri 12 pt, Fußnoten 10 pt; Source Sans 3 11,5 pt, Fußnoten 10 pt. Ist die Schrift nicht installiert, ihr freier Zwilling aus TeX Live (Tinos, Arimo, Carlito; Source Sans 3 ist selbst frei); Formeln mit den serifenlosen Schriften in Fira Math ([ADR-17](../backlog/ADR-17-font-presets.md)) |
-| `titlepage` | `guide` (Vorgabe), `exam`, `header` | `guide`: das Titelblatt des Leitfadens zum `type` (LF Anhang 3 oder 4, ITM Anhang I, Exposé); `exam`: das zentrierte Blatt „… als Prüfungsleistung im Rahmen des Moduls …“ für jeden `type` (Hausarbeiten, Gruppenarbeiten, Selbstreflexionen); `header`: kein Titelblatt, Modul und „Semester \| Betreuer/-in“ über dem Text (Transferaufgaben) ([ADR-18](../backlog/ADR-18-title-page-layouts-and-group-papers.md)) |
 | `yearparens` | – | mit `chicago-short`: „Vgl. Theisen (2021), S. 187.“ wie im Beispiel von ITM 6.2.1 |
 | `unofficial` | – | der Vermerk „LaTeX-Vorlage inoffiziell“ unter dem Logo; für die Beispiel-PDFs der Vorlage, nicht für eine Arbeit (das Release setzt ihn mit `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 
@@ -101,34 +100,45 @@ Tabellenverzeichnis. `expose.tex` gibt die Gliederung des Moduls vor: 1 Problems
 Forschungsfrage und Zielsetzung, 2 Theoretischer Hintergrund und Forschungsstand, 3 Methodisches
 Vorgehen, 4 Vorläufige Gliederung, 5 Zeitplan (als Tabelle), danach Literaturverzeichnis,
 Internetquellen, KI-Hilfsmittelverzeichnis und Eigenständigkeitserklärung als nummerierte Kapitel
-6–9 ([ADR-11](../backlog/ADR-11-expose.md)). Mit `\wordtarget{1500}` meldet
-`scripts/check-thesis.sh` die Wörter und den Bereich von ±15 %.
+6–9 ([ADR-11](../backlog/ADR-11-expose.md)). Mit `\wordtarget{1500}` prüft
+`scripts/check-thesis.sh` die Wörter gegen den Bereich von ±15 % (der Puffer von `type=expose`).
 
-**Andere Prüfungsleistungen und Gruppenarbeiten** (`titlepage=exam`, `titlepage=header`,
-[ADR-18](../backlog/ADR-18-title-page-layouts-and-group-papers.md)): `group.tex` ist eine
-Selbstreflexion von fünf Personen auf dem zentrierten Titelblatt von `titlepage=exam`, die Personen
-zweispaltig (eine ungerade letzte mittig darunter), ein Kapitel je Person in einer eigenen Datei, eine
-Eigenständigkeitserklärung im Plural mit einer Unterschriftszeile je Person. Jede Person ist ein
-`\addauthor`:
+**Ein Titelblatt für jede Arbeit** ([ADR-19](../backlog/ADR-19-one-title-page-for-all-kinds-of-work.md)):
+Seminararbeiten, Hausarbeiten, Gruppenarbeiten und Selbstreflexionen bekommen das Titelblatt der
+Thesis (LF Anhang 4, ITM Anhang I). Wo die Thesis ihren Grad nennt („zur Erlangung des Grades eines
+…“), nennt eine Arbeit mit `\module{…}` das Modul („im Modul …“); bei `type=seminar` steht in der
+Tabelle unten „Betreuer/-in“ statt „Erstgutachter/-in“, dazu die Zeilen `\semester{…}` und mit
+`\wordsontitle` „Anzahl Wörter 3.912 (Vorgabe 4.000)“. `\thesiskind{Hausarbeit}` setzt die Art der
+Arbeit. Jedes leere Feld lässt seine Zeile weg.
+
+**Gruppenarbeiten**: `group.tex` ist eine Selbstreflexion von sechs Personen, ein Kapitel je Person in
+einer eigenen Datei, eine Eigenständigkeitserklärung im Plural mit einer Unterschriftszeile je Person.
+Jede Person ist ein `\addauthor`; bis zu **sechs** Personen passen auf das Titelblatt, zweispaltig
+unter „von“ (Name, darunter die Matrikelnummer; eine ungerade letzte mittig). Eine siebte bricht den
+Bau mit einer Fehlermeldung ab.
 
 ```latex
-\addauthor[studentid=123456, address={Musterstraße 1, 12345 Musterstadt},
-  email=vorname.nachname@example.org, signature=unterschrift-a]{Vorname Nachname}
+\addauthor[studentid=100002, signature=unterschrift-b]{Bea Beispiel}
 ```
 
-Jeder Schlüssel ist freiwillig; `\author` und `\studentid` bleiben die erste Person. Adresse und
-E-Mail stehen nur auf dem Titelblatt `exam` und nur, wenn angegeben: Der ITM-Leitfaden rät von
-Kontaktdaten auf dem Titelblatt ab (ITM 5.1, Fußnote 11). Auf den Titelblättern der Leitfäden stehen
-die Personen untereinander, „Vorname Nachname, Matrikelnummer 123456“. Die PDF-Metadaten nennen alle.
-Weitere Felder für jedes Layout: `\subtitle{…}` (eigene Zeile), `\thesiskind{Hausarbeit}` (Art der
-Arbeit), `\supervisor[eingereicht bei]{…}` (eine andere Bezeichnung als „vorgelegt bei“,
-„Betreuer/-in“ oder „Erstgutachter/-in“). Jedes leere Feld lässt seine Zeile weg: ohne `\module` kein
-„als Prüfungsleistung im Rahmen des Moduls“, mit `\degree{}` kein „zur Erlangung des akademischen
-Grades …“ (die Vorgabe bei `type=seminar`). `titlepage=header` setzt kein Titelblatt: Seite 1 beginnt
-mit dem Modul fett und „Wintersemester 2026/27 | Prof. Dr. …“, dann der Text; für eine kurze Arbeit
-ohne Verzeichnisse `\makefrontmatter` weglassen. Keiner der Leitfäden regelt Gruppenarbeiten; der
-Plural der Erklärung ist der Wortlaut der Leitfäden in der ersten Person Plural, und gibt der
-Prüfungsausschuss einen eigenen Wortlaut vor (ITM 7.2), gilt dieser.
+Jeder Schlüssel ist freiwillig; `\author` und `\studentid` bleiben die erste Person. Die
+PDF-Metadaten nennen alle. Weitere Felder: `\subtitle{…}` (eigene Zeile), `\supervisor[Dozent/-in]{…}`
+(eine andere Bezeichnung). Adresse und E-Mail stehen nicht auf dem Titelblatt (ITM 5.1, Fußnote 11).
+Keiner der Leitfäden regelt Gruppenarbeiten; der Plural der Erklärung ist der Wortlaut der Leitfäden
+in der ersten Person Plural, und gibt der Prüfungsausschuss einen eigenen Wortlaut vor (ITM 7.2),
+gilt dieser.
+
+**Umfang in Wörtern**: `\wordtarget[tolerance=10, margin=2]{4000}` setzt den Umfang, den das Modul
+verlangt (LF 1.2 (10a): „z. B. 4.000 Worte“), als Spanne Vorgabe ± Puffer in Prozent, hier 3.600 bis
+4.400 Wörter. `scripts/check-thesis.sh` zeigt ✅ innerhalb der Spanne, ⚠️ näher als `margin` Prozent
+der Vorgabe an einem Rand (Vorgabe 2 %) und ❌ darunter oder darüber (Exit-Code 1); der Bau warnt
+oberhalb der Spanne. Keiner der Leitfäden nennt einen Puffer, die Vorgabe ist daher 0 (beim Exposé
+15): den der Modulbeschreibung eintragen; das LF verlangt, den genauen Umfang mit der Erstgutachterin
+oder dem Erstgutachter abzusprechen, nach ITM 7.1 gehen die Vorgaben der Prüfenden vor.
+
+Bis 0.4.0 wählte die Option `titlepage=guide|exam|header` zwischen drei Layouts, und `\addauthor`
+nahm `address` und `email`; seit 0.5.0 brechen sie mit einer Fehlermeldung ab, die sagt, was
+stattdessen zu tun ist.
 
 `guide=itm` ändert: Abbildungsbeschriftungen zentriert (`\caption` unter die Abbildung schreiben),
 Sperrvermerk direkt nach dem Titelblatt ohne Seitenzahl, Nachspann in der Reihenfolge
@@ -231,10 +241,10 @@ von dritter Seite, [FinnRiedel/fom-chigaco-citation](https://github.com/FinnRied
 | Eigenständigkeitserklärung (freiwillig, wird im Online-Campus bestätigt) | LF 2.10, Anhang 8 | `\makedeclaration` |
 | Sperrvermerk | LF 1.3, ITM 7.2 | `\confidential` |
 | Algorithmen „Algorithmus 1: …“ mit nummerierten Zeilen, Quelltexte „Quelltext 1: …“ in fester Zeichenbreite, ihre Verzeichnisse nach dem Tabellenverzeichnis; Glossar nach dem Anhang, sortiert wie im Wörterbuch (Ä wie A) | ITM 2.1, 5.1, 5.9, ADR-8 | `algorithm`, `lstlisting`, `\addglossaryterm` |
-| Seminararbeit: Titelblatt im Raster der Leerzeilen von LF Anhang 3, Logo im oberen Rand; Wortzahl | LF Anhang 3, Muster-Seminararbeit, ADR-9 | `\wordsontitle` |
-| Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten | LF 1.2 (10) | `scripts/check-thesis.sh` |
+| Ein Titelblatt für jede Arbeit: das der Thesis, eine Seminar- oder Gruppenarbeit mit ihrem Modul, „Betreuer/-in“, Semester und Wortzahl in der Tabelle; jedes leere Feld lässt seine Zeile weg | LF 2.1, Anhang 4, ITM 5.1, Anhang I, ADR-19 | `\maketitlepage`, `\module`, `\semester`, `\wordsontitle` |
+| Umfang: Seminararbeit z. B. 4.000 Wörter, Bachelor 40–60, Master 60–80 Seiten; die Wörter als Spanne Vorgabe ± Puffer, eine Warnung nah an ihren Rändern | LF 1.2 (10), ITM 7.1, ADR-19 | `\wordtarget[tolerance=…, margin=…]`, `scripts/check-thesis.sh` |
 | Exposé: Titelblatt, Gliederung des Moduls, Zeitplan, Nachspann als nummerierte Kapitel; ca. 1.500 Wörter (±15 %) | Modul „Exposé“, ADR-11 | `type=expose`, `expose.tex` |
-| Titelblatt einer Prüfungsleistung im Modul für jeden Typ oder ein Kopf über dem Text; mehrere Personen zweispaltig, Erklärung im Plural mit einer Unterschriftszeile je Person; jedes leere Feld lässt seine Zeile weg | LF 2.1, ITM 5.1, ADR-18 | `titlepage=exam`, `titlepage=header`, `\addauthor`, `group.tex` |
+| Gruppenarbeiten: bis zu sechs Personen zweispaltig auf dem Titelblatt, Erklärung im Plural mit einer Unterschriftszeile je Person | LF 2.1, ITM 5.1, ADR-18, ADR-19 | `\addauthor`, `group.tex` |
 
 `scripts/check-thesis.sh` meldet außerdem: fehlende Stichwörter, eine Überschrift direkt vor einer
 Unterüberschrift, eine Abbildung oder Tabelle am Anfang eines Abschnitts, einen einzelnen
