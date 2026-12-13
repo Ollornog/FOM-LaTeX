@@ -6,7 +6,7 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-09
+## [0.5.0] - 2026-12-10
 
 ### Removed (breaking)
 
@@ -356,7 +356,8 @@ To update: replace `fom-latex.cls`, `fom-strings.def` and `scripts/check-thesis.
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.7...v0.4.0
 [0.3.7]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.5...v0.3.6
