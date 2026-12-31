@@ -6,6 +6,13 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A plain `latexmk` no longer fails after the unused examples (`seminar.tex`, `expose.tex`, `group.tex`) are deleted:
+  `latexmkrc` builds only the start files that exist (B-1).
+- Installation guide: an optional step for diagrams (`pgf`, `pgfplots`; TeX Live, MiKTeX, Debian, Fedora, Arch) and a
+  row in the troubleshooting table for `tikz.sty not found` (B-4).
+
 ## [0.5.0] - 2026-12-10
 
 ### Removed (breaking)

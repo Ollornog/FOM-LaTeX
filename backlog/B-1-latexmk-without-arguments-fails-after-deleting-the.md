@@ -1,7 +1,7 @@
 ---
 type: Bug
 title: latexmk without arguments fails after deleting the unused seminar.tex or expose.tex
-status: offen
+status: erledigt
 id: B-1
 milestone: M-4
 created: '2026-12-08'

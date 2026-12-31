@@ -1,7 +1,7 @@
 ---
 type: Bug
 title: 'Installation guide names no package for diagrams: TikZ/pgf missing in the minimal TeX Live install'
-status: offen
+status: erledigt
 id: B-4
 milestone: M-4
 points: 1

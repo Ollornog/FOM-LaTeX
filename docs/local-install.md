@@ -97,6 +97,12 @@ tlmgr install collection-luatex collection-langgerman koma-script biblatex bibla
 ```
 <!-- tl-packages: end -->
 
+**Optional, for diagrams:** the template itself needs no drawing package. If you draw a figure with TikZ
+or pgfplots, install it as well: TeX Live `tlmgr install pgf pgfplots`; MiKTeX the packages `pgf` and
+`pgfplots` (allow the installation on the first build). With the distribution's packages: Debian
+`texlive-latex-extra` already pulls in `texlive-pictures` (pgf and pgfplots); Fedora `texlive-pgf
+texlive-pgfplots`; Arch `texlive-pictures`.
+
 The year in the path is that of the current TeX Live release; a new one comes out every spring.
 
 **Alternative: packages of the distribution** (needs admin rights). The class needs LaTeX of
@@ -237,6 +243,7 @@ lualatex thesis
 | `MiKTeX could not find the script engine 'perl'` | `latexmk` needs Perl | install Perl, or build in TeXstudio (LuaLaTeX, Biber), or use TeX Live |
 | `Compiler must be LuaLaTeX` | built with pdfLaTeX or XeLaTeX | set the compiler to LuaLaTeX, or build with `latexmk` |
 | `File 'ext-authoryear.bbx' not found`, `File 'listings.sty' not found` | package missing | TeX Live: `tlmgr install biblatex-ext listings`; MiKTeX: allow the installation, or install the package in the MiKTeX Console |
+| `File 'tikz.sty' not found`, `File 'pgfplots.sty' not found` | no drawing package in the minimal installation | TeX Live: `tlmgr install pgf pgfplots`; MiKTeX: allow the installation, or install `pgf` and `pgfplots` in the MiKTeX Console; Linux packages: see "Optional, for diagrams" above |
 | `Found biblatex control file version …, expected version …` | biber and biblatex do not match | update both: `tlmgr update --self --all` or MiKTeX Console → Updates; do not mix distribution packages with TeX Live |
 | ``Font `Times New Roman' not found, nor its substitute `Tinos'`` (likewise Arial and Arimo, Calibri and Carlito, Source Sans 3) | neither the font nor its substitute installed | install the TeX Live package the message names, e.g. `tlmgr install tinos` (Linux packages: see the table above), then `luaotfload-tool --update` |
 | ``Formula font `FiraMath-Regular.otf' not found`` | the formula font of the sans-serif fonts (`font=arial`, `calibri`, `sourcesans`) missing | `tlmgr install firamath` |

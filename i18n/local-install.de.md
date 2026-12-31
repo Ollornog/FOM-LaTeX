@@ -98,6 +98,12 @@ tlmgr install collection-luatex collection-langgerman koma-script biblatex bibla
 ```
 <!-- tl-packages: end -->
 
+**Optional, für Diagramme:** Die Vorlage selbst braucht kein Zeichenpaket. Wer eine Abbildung mit TikZ oder
+pgfplots zeichnet, installiert es zusätzlich: TeX Live `tlmgr install pgf pgfplots`; MiKTeX die Pakete `pgf`
+und `pgfplots` (beim ersten Lauf die Installation erlauben). Mit den Paketen der Distribution: Debian
+`texlive-latex-extra` zieht `texlive-pictures` (pgf und pgfplots) schon mit; Fedora `texlive-pgf
+texlive-pgfplots`; Arch `texlive-pictures`.
+
 Die Jahreszahl im Pfad ist die der aktuellen TeX-Live-Ausgabe; jedes Frühjahr erscheint eine neue.
 
 **Alternative: Pakete der Distribution** (braucht Administratorrechte). Die Klasse braucht LaTeX vom
@@ -240,6 +246,7 @@ lualatex thesis
 | `MiKTeX could not find the script engine 'perl'` | `latexmk` braucht Perl | Perl installieren, oder in TeXstudio bauen (LuaLaTeX, Biber), oder TeX Live nehmen |
 | `Compiler must be LuaLaTeX` | mit pdfLaTeX oder XeLaTeX gebaut | Compiler auf LuaLaTeX stellen, oder mit `latexmk` bauen |
 | `File 'ext-authoryear.bbx' not found`, `File 'listings.sty' not found` | Paket fehlt | TeX Live: `tlmgr install biblatex-ext listings`; MiKTeX: die Installation erlauben, oder das Paket in der MiKTeX Console installieren |
+| `File 'tikz.sty' not found`, `File 'pgfplots.sty' not found` | kein Zeichenpaket in der minimalen Installation | TeX Live: `tlmgr install pgf pgfplots`; MiKTeX: die Installation erlauben, oder `pgf` und `pgfplots` in der MiKTeX Console installieren; Linux-Pakete: siehe „Optional, für Diagramme“ oben |
 | `Found biblatex control file version …, expected version …` | biber und biblatex passen nicht zusammen | beide aktualisieren: `tlmgr update --self --all` oder MiKTeX Console → Updates; Distributionspakete nicht mit TeX Live mischen |
 | ``Font `Times New Roman' not found, nor its substitute `Tinos'`` (ebenso Arial und Arimo, Calibri und Carlito, Source Sans 3) | weder die Schrift noch ihr Ersatz installiert | das TeX-Live-Paket installieren, das die Meldung nennt, z. B. `tlmgr install tinos` (Linux-Pakete: siehe Tabelle oben), dann `luaotfload-tool --update` |
 | ``Formula font `FiraMath-Regular.otf' not found`` | die Formelschrift der serifenlosen Schriften (`font=arial`, `calibri`, `sourcesans`) fehlt | `tlmgr install firamath` |

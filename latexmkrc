@@ -4,7 +4,8 @@
 # pdf_mode 4 = lualatex; $pdflatex is set too, so that editors which call
 # latexmk -pdf still use LuaLaTeX.
 $pdf_mode = 4;
-@default_files = ('thesis.tex', 'seminar.tex', 'expose.tex', 'group.tex');
+# Only the files that exist: whoever deletes the unused examples still gets a plain `latexmk` without an error.
+@default_files = grep { -e } ('thesis.tex', 'seminar.tex', 'expose.tex', 'group.tex');
 $lualatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $pdflatex = 'lualatex -interaction=nonstopmode -file-line-error %O %S';
 $bibtex_use = 2;

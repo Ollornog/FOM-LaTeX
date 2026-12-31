@@ -138,6 +138,19 @@ _gnu_only = {
 _found = [f"{name}: {ln.strip()[:60]}" for name, rx in _gnu_only.items() for ln in _ct if re.search(rx, ln)]
 r.check("check-thesis.sh without GNU-only constructs (macOS, T-9)", not _found, " | ".join(_found[:3]))
 
+# ---- A plain `latexmk` works after the unused examples are deleted (B-1)
+import tempfile  # noqa: E402
+
+_rc = (ROOT / "latexmkrc").read_text(encoding="utf-8")
+_line = next((ln for ln in _rc.splitlines() if ln.startswith("@default_files")), "")
+with tempfile.TemporaryDirectory() as _d:
+    (Path(_d) / "thesis.tex").write_text("", encoding="utf-8")
+    _perl = subprocess.run(["perl", "-e", f'{_line} print join(",", @default_files);'], cwd=_d,
+                           capture_output=True, text=True, check=False)
+r.check("latexmkrc lists only the start files that exist (B-1)",
+        bool(_line) and _perl.returncode == 0 and _perl.stdout == "thesis.tex",
+        f"{_perl.stdout!r} {_perl.stderr.strip()[:60]}")
+
 # ---- No artefacts, no secrets
 artefakte = hygiene.pruefe_artefakte(FILES, POLICY)
 r.check("no generated artefacts tracked", not artefakte, " | ".join(artefakte[:3]))
