@@ -1,7 +1,7 @@
 ---
 type: Milestone
 title: Findings from real use (a bachelor thesis)
-status: offen
+status: erledigt
 id: M-4
 created: '2026-12-08'
 ---
