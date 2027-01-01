@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
 ### Added
 
 - Option `appendixbreak`: every appendix part (`\addappendix`) starts on a new page; the default is unchanged, the
@@ -384,7 +386,8 @@ To update: replace `fom-latex.cls`, `fom-strings.def` and `scripts/check-thesis.
   variants, check script, hygiene; CI on GitHub-hosted runners and a release workflow that
   publishes the template as a ZIP for Overleaf.
 
-[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.7...v0.4.0
 [0.3.7]: https://github.com/Ollornog/FOM-LaTeX/compare/v0.3.6...v0.3.7
