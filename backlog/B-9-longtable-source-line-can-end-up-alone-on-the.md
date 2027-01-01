@@ -1,7 +1,7 @@
 ---
 type: Bug
 title: 'longtable: source line can end up alone on the following page'
-status: offen
+status: erledigt
 id: B-9
 milestone: M-4
 created: '2026-12-09'
