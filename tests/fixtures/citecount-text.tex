@@ -1,0 +1,8 @@
+% Fixture: citations of every kind for check 9 of scripts/check-thesis.sh (B-5, tests/test_template.py):
+% 15 citations, 9 with a page. Input of citecount.tex between \mainmatter and \makebackmatter.
+\chapter{Text}
+Eins.\citecf[S.~1]{a} Zwei.\citeq{b} Drei.\citecfs[S.~2]{a}[S.~3]{b}
+Vier.\citecfs[S.~2]{a}{b}[S.~3]{c} Fünf.\citelaw[§~16]{bgb} Sechs.\citelaw{bgb}
+Sieben.\footcite[Vgl.][S.~4]{a} Acht.\footcite[Vgl.][]{a} Neun.\sourcecite[In Anlehnung an][S.~8]{a}
+Zehn.\sourcecite[In Anlehnung an]{a} Elf.\parencite[S.~5]{a} Zwölf.\textcite{a}
+% \citecf[S.~9]{ignoriert}

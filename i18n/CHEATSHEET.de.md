@@ -135,6 +135,22 @@ Im Text darauf verweisen: `Abbildung~\ref{fig:prozess} zeigt …`. Nie am Anfang
 \end{table}
 ```
 
+## Tabelle über mehrere Seiten (longtable)
+
+Eine `longtable` trägt ihre Beschriftung in der Tabelle. Ihre Quellenzeile setzt `\longtablesource`
+anstelle des abschließenden `\hline`, und die letzte Zeile endet mit `\\*`: dann steht die Zeile nie allein
+auf der nächsten Seite (mit `\source` nach `\end{longtable}` kann sie das). Eine Zeile, also kurz halten.
+
+```latex
+\begin{longtable}{ll}
+  \caption{Anforderungen}\label{tab:anforderungen}\\
+  \hline Merkmal & Wert \\ \hline \endhead
+  Kosten & gering \\
+  Aufwand & hoch \\*
+  \longtablesource{Eigene Darstellung}
+\end{longtable}
+```
+
 ## Abbildungen und Tabellen im Querformat
 
 Eine Abbildung oder Tabelle, die für die Seite zu breit ist, kommt auf eine eigene Seite im

@@ -133,6 +133,22 @@ Refer to it in the text: `Abbildung~\ref{fig:prozess} zeigt …`. Never at the s
 \end{table}
 ```
 
+## Table over several pages (longtable)
+
+A `longtable` has its caption inside the table. Its source line goes in with `\longtablesource`, in place
+of the closing `\hline`, and the last row ends with `\\*`: then the line cannot land alone on the next
+page (with `\source` after `\end{longtable}` it can). One line, so keep it short.
+
+```latex
+\begin{longtable}{ll}
+  \caption{Anforderungen}\label{tab:anforderungen}\\
+  \hline Merkmal & Wert \\ \hline \endhead
+  Kosten & gering \\
+  Aufwand & hoch \\*
+  \longtablesource{Eigene Darstellung}
+\end{longtable}
+```
+
 ## Landscape figures and tables
 
 A figure or table too wide for the page goes on a page of its own in landscape: `landscapefigure`

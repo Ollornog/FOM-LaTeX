@@ -461,12 +461,20 @@
 % to the number like Word's tab: a fixed box of 1.55 em was too narrow for
 % "VIII" (overfull line in a long ITM contents; T-28).
 \renewcommand*\@dotsep{0}
+% Gap before the page number (B-8): KOMA's leader may shrink to nothing, so an entry that nearly
+% filled the line was followed directly by the number ("...requirements62"). The page number box
+% carries a kern of 3 bp in front of the number, so entry, leader and number need 3 bp more than
+% the entry and the number. The glue at the start of the leader is the break point: if the entry
+% and the number do not fit with the gap, the number goes to the next line, with leader dots
+% (\nobreak: no break at the leader itself, which would drop it). The leader is KOMA's.
+\newcommand*\fom@pnbox[1]{\mbox{\kern3bp #1}}
+\newcommand*\fom@tocfill{\hskip\z@\relax\hbox{}\nobreak\TOCLineLeaderFill}
 \DeclareTOCStyleEntries[
   beforeskip=5bp,
   entryformat=\normalfont,
   pagenumberformat=\normalfont,
-  pagenumberbox=\mbox,
-  linefill=\TOCLineLeaderFill,
+  pagenumberbox=\fom@pnbox,
+  linefill=\fom@tocfill,
 ]{tocline}{chapter,section,subsection,subsubsection}
 
 % Single-spaced lists after a heading (bibliography, AI tools, glossary): Word
@@ -485,10 +493,10 @@
 \AtBeginDocument{%
   \sbox\z@{\figurename~\fom@totalfigures:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{figure}%
+    linefill=\fom@tocfill, pagenumberbox=\fom@pnbox]{tocline}{figure}%
   \sbox\z@{\tablename~\fom@totaltables:\ }%
   \DeclareTOCStyleEntry[beforeskip=0pt, indent=0pt, numwidth=\the\wd\z@,
-    linefill=\TOCLineLeaderFill, pagenumberbox=\mbox]{tocline}{table}%
+    linefill=\fom@tocfill, pagenumberbox=\fom@pnbox]{tocline}{table}%
 }
 \AfterTOCHead[lof]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
 \AfterTOCHead[lot]{\interlinepenalty=10000\relax\let\ac\acs\let\acp\acsp}
@@ -630,6 +638,16 @@
   \par\fom@beforesource
   {\fom@nocounthere\fom@textsingle\raggedright \fom@s{source}: #1\par}}
 
+% \longtablesource{<text>} (B-9): the source line of a longtable, in place of its closing \hline:
+% \begin{longtable}{ll} ... last row \\* \longtablesource{Eigene Darstellung} \end{longtable}.
+% The last row ends with \\* (no page break after it). A \source after \end{longtable} could land
+% alone on the next page; here the line is a row of the table, drawn under the closing rule and
+% bound to the last row by penalties. It does not widen the table: one line, so keep it short.
+% (A plain macro: a protected one is not expanded where TeX looks for \noalign.)
+\newcommand\longtablesource[1]{%
+  \noalign{\penalty\@M\hrule\@height\arrayrulewidth\penalty\@M\kern4bp\penalty\@M}%
+  \multicolumn{\LT@cols}{@{}l@{}}{\fom@nocounthere\fom@textsingle\fom@s{source}: #1}\\}
+
 % Column type L{<width>}: fixed width, left-aligned (narrow cells look odd
 % when justified).
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -702,6 +720,10 @@
 % -harvard, -ieee.
 % It loads biblatex and defines \citecf, \citeq, \citesee and \sourcecite.
 \input{fom-cite-\fom@citestyle.def}
+% Sorting (LF 2.6, B-2): biber's default rule drops "two letters and a hyphen" from the start of a
+% name when sorting (meant for al-, el-), so "IT-Planungsrat" was sorted under P and "QX-Connect"
+% under C. Names are sorted as printed; titles keep the default rule.
+\DeclareNosort{\nosort{settitles}{\regexp{\A\p{L}{2}\p{Pd}(?=\S)}}}
 % Laws are cited in the text, not in a footnote (LF 2.7): \citelaw[§~433
 % Abs.~2]{bgb} gives "§ 433 Abs. 2 BGB" (the abbreviation from shorttitle,
 % else the title) and lists the law in the Quellenverzeichnis. Same in

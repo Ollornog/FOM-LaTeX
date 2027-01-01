@@ -672,6 +672,18 @@ def titlepage_checks(work: Path) -> None:
         cases.append(("zone-default", f"\\wordtarget[tolerance={dflt[1]}]{{{dflt[0]}}}", "⚠️",
                       "nah am unteren Rand, Abstand 1 (Warnbereich 2 %)", 0))
     posix_env = {**os.environ, "PATH": f"{work / 'posix-bin'}:{os.environ['PATH']}"}
+    # Check 9 counts every class citation command, each [page]{key} pair of \\citecfs once, \\citelaw, and
+    # the biblatex commands with their postnote (B-5): 15 citations, 9 with a page (tests/fixtures/citecount*)
+    for f in ("citecount.tex", "citecount-text.tex"):
+        shutil.copy2(FIXTURES / f, work / f)
+    for ext in ("aux", "log", "bbl"):
+        shutil.copy2(work / f"seminar.{ext}", work / f"citecount.{ext}")
+    cc_out = [subprocess.run(["bash", "scripts/check-thesis.sh", "citecount.tex"], cwd=work, capture_output=True,
+                             text=True, **kw) for kw in ({}, {"env": posix_env})]
+    r.check("check-thesis.sh check 9: all class citation commands and multi-source pairs counted (B-5)",
+            "Zitate mit Seitenangabe: 9 von 15 " in cc_out[0].stdout, cc_out[0].stdout[-400:])
+    r.check("check-thesis.sh check 9: same count with BusyBox tools (B-5, T-9)",
+            cc_out[1].stdout == cc_out[0].stdout and not cc_out[1].stderr, (cc_out[1].stderr or cc_out[1].stdout)[-300:])
     for name, line, mark, text, rc in cases:
         out = zone(name, line)
         px = subprocess.run(["bash", "scripts/check-thesis.sh", f"{name}.tex"], cwd=work, capture_output=True,
@@ -1370,6 +1382,72 @@ with tempfile.TemporaryDirectory() as tmp:
     r.check("glossary sorted as in a German dictionary: ä as a, ö as o, ü as u, ß as ss, case, own key (T-18)",
             gs_terms == ["Zuletzt", "Ablauf", "Arger", "Ärger", "Böden", "Boot", "Käse", "Kasten", "Maßband", "Masse",
                          "Öffnung", "Ozon", "übersicht", "Übung", "Uhr", "Zeitreihe"], f"{res.returncode} {gs_terms}")
+    # Corporate authors with "XX-" at the start are sorted as printed (B-2): biber's default nosort rule
+    # for names dropped two letters and a hyphen (IT-Planungsrat under P, QX-Connect under C)
+    nsd = work / "nosort"
+    nsd.mkdir()
+    copy_template(nsd)
+    for f in ("nosort.tex", "nosort.bib"):
+        shutil.copy2(FIXTURES / f, nsd / f)
+    res = build(nsd, "nosort.tex")
+    ns_text = pdf_flat(nsd / "nosort.pdf") if res.returncode == 0 else ""
+    ns_order = re.findall(r"(Alpha AG|Bundesamt Test|EU-Kommission|IT-Planungsrat|QX-Connect Example GmbH|Zeta GmbH) \(", ns_text)
+    r.check("corporate authors starting with two letters and a hyphen sort under the printed letter (B-2)",
+            ns_order == ["Alpha AG", "Bundesamt Test", "EU-Kommission", "IT-Planungsrat", "QX-Connect Example GmbH",
+                         "Zeta GmbH"], f"{res.returncode} {ns_order}")
+    # The lists of figures and tables keep a gap before the page number even when an entry nearly fills
+    # the line (B-8): the number is a word of its own at the right margin, 3 bp after the
+    # text; if the entry does not fit with the gap, the number goes to the next line
+    lgd = work / "listgap"
+    lgd.mkdir()
+    copy_template(lgd)
+    shutil.copy2(FIXTURES / "listgap.tex", lgd / "listgap.tex")
+    res = build(lgd, "listgap.tex")
+    lg_pdf = lgd / "listgap.pdf"
+    lg_bad: list[str] = []
+    lg_rows = 0
+    if res.returncode == 0:
+        for pg in range(1, (find_page(lg_pdf, "Eigene Darstellung") or 1)):
+            rows: dict[float, list] = {}
+            for w in words(lg_pdf, pg):
+                if w[1] > TOP - 10:
+                    rows.setdefault(round(w[3], 0), []).append(w)
+            for ws in rows.values():
+                ws = sorted((w for w in ws if not re.fullmatch(r"[.\s]+", w[4])), key=lambda w: w[0])
+                if ws[-1][2] < RIGHT - 1 or not re.search(r"Wort|x", " ".join(w[4] for w in ws)):
+                    continue
+                lg_rows += 1
+                dots = len(ws[-2][4]) - len(ws[-2][4].rstrip(".")) if len(ws) > 1 else 0   # a dot of the leader
+                if not re.fullmatch(r"\d+", ws[-1][4]) or (len(ws) > 1 and ws[-1][0] - ws[-2][2] + 3 * dots < 2.5):
+                    lg_bad.append(" ".join(w[4] for w in ws)[-30:])
+    r.check("lists of figures and tables: the page number keeps a gap to the entry text (B-8)",
+            res.returncode == 0 and lg_rows >= 40 and not lg_bad, f"{res.returncode} rows={lg_rows} bad={lg_bad[:4]}")
+    # The source line of a longtable never stands alone on a page (B-9): the fixture has longtables of
+    # every length around a full page; with a \\source after \\end{longtable} some end with the source
+    # alone (proof that the sweep hits the case), with \\longtablesource none does
+    ltd = work / "longtable-source"
+    ltd.mkdir()
+    copy_template(ltd)
+    lt_src = (FIXTURES / "longtable-source.tex").read_text(encoding="utf-8")
+    (ltd / "longtable-source.tex").write_text(lt_src, encoding="utf-8")
+    naive = re.sub(r" \\\\\*\n  \\longtablesource\{([^}]*)\}\n\\end\{longtable\}",
+                   lambda m: " \\\\\n  \\hline\n\\end{longtable}\n\\source{" + m.group(1) + "}", lt_src)
+    (ltd / "longtable-naive.tex").write_text(naive, encoding="utf-8")
+    lt_pool = {n: build(ltd, f"{n}.tex") for n in ("longtable-source", "longtable-naive")}
+
+    def lone_sources(name: str) -> tuple[int, int]:
+        pdf = ltd / f"{name}.pdf"
+        if lt_pool[name].returncode != 0:
+            return -1, -1
+        pages = [page_text(pdf, p) for p in range(1, page_count(pdf) + 1)]
+        with_src = [t for t in pages if "Quelle: Eigene Darstellung" in t]
+        return len(with_src), sum(1 for t in with_src if not re.search(r"Zeile \d+", t))
+
+    lt_ok, lt_naive = lone_sources("longtable-source"), lone_sources("longtable-naive")
+    r.check("longtable source line stays with the last row: \\longtablesource, 18 tables, none alone (B-9)",
+            lt_ok == (18, 0), f"{lt_pool['longtable-source'].returncode} {lt_ok}")
+    r.check("longtable fixture sweep hits the case: a plain \\source ends alone on a page at least once (B-9)",
+            lt_naive[1] >= 1, f"{lt_naive}")
     r.check("itm: glossary terms are not in the list of abbreviations",
             "Cloud-Computing" not in flat(page_text(ipdf, find_page(ipdf, "Abkürzungsverzeichnis ERP"))))
     order = ["Literaturverzeichnis", "KI-Verzeichnis", "Anhang"]

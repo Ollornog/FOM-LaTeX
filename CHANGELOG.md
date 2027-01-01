@@ -8,6 +8,16 @@ All notable changes are listed here. The format follows
 
 ### Fixed
 
+- Bibliography: corporate authors that start with two letters and a hyphen (IT-Planungsrat, EU-Kommission,
+  QX-Connect) are sorted under the letter as printed; biber's default rule dropped the prefix (B-2).
+- List of figures and tables (and the contents, the lists of formulas, algorithms and source code): the page number
+  keeps a gap of 3 bp to the entry, or moves to the next line with its leader dots (B-8).
+- `scripts/check-thesis.sh`, check 9 (page numbers in citations): counts every class citation command (`\citecf`,
+  `\citeq`, `\citesee`, `\citelaw`), each `[page]{key}` pair of `\citecfs` once, and the biblatex commands `\footcite`,
+  `\parencite`, `\autocite`, `\textcite`, `\cite`, `\sourcecite` with their postnote (B-5). Before, a paper that cited
+  with `\citecfs` reported "1 of 1".
+- New `\longtablesource{…}` for a longtable: its source line stays with the last row and is never set alone on the
+  next page (B-9).
 - A plain `latexmk` no longer fails after the unused examples (`seminar.tex`, `expose.tex`, `group.tex`) are deleted:
   `latexmkrc` builds only the start files that exist (B-1).
 - Installation guide: an optional step for diagrams (`pgf`, `pgfplots`; TeX Live, MiKTeX, Debian, Fedora, Arch) and a

@@ -292,10 +292,22 @@ fi
 
 # 9. Page numbers in citations (LF 3.2; ITM 6.2: page numbers are required in
 #    every style): citations without a page, information only (Internet
-#    sources have none).
-cites=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | grep -oE '\\cite(cf|q|see)(\[[^]]*\])?\{' || true)
+#    sources have none). Counted: every class command (\citecf, \citeq,
+#    \citesee, \citelaw; \citecfs with one [page]{key} pair per source, each pair
+#    once) and the biblatex commands a paper may call itself (\footcite,
+#    \parencite, \autocite, \textcite, \cite: a page is the postnote, the last
+#    bracket; \sourcecite: the second bracket). A macro of the paper that
+#    wraps these commands is counted where it calls them, not where it is used.
+text_flat=$(cat "${text[@]}" | sed -E 's/(^|[^\\])%.*$/\1/' | tr '\n' ' ')
+cites_class=$(grep -oE '\\(cite(cf|q|see)s?|citelaw)((\[[^]]*\])*\{[^}]*\})+' <<<"$text_flat" \
+  | grep -oE '(\[[^]]*\])*\{[^}]*\}' || true)
+cites_bl=$(grep -oE '\\(foot|paren|auto|text)?cite(\[[^]]*\]){0,2}\{[^}]*\}' <<<"$text_flat" \
+  | sed -E 's/^\\[a-z]*//; s/^\[[^]]*\]\[\]\{/{/' || true)
+cites_src=$(grep -oE '\\sourcecite(\[[^]]*\]){0,2}\{[^}]*\}' <<<"$text_flat" \
+  | sed -E 's/^\\sourcecite//; s/^\[[^]]*\]\{/{/' || true)
+cites=$(printf '%s\n%s\n%s\n' "$cites_class" "$cites_bl" "$cites_src" | grep . || true)
 cites_total=$(grep -c . <<<"$cites" || true)
-cites_page=$(grep -c '\[' <<<"$cites" || true)
+cites_page=$(grep -c '^\[' <<<"$cites" || true)
 info "Zitate mit Seitenangabe: $cites_page von $cites_total (ohne Seite nur bei Internetquellen, LF 3.2)" \
     "Citations with a page: $cites_page of $cites_total (without a page only for Internet sources, LF 3.2)"
 

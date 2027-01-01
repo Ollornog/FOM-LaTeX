@@ -114,7 +114,8 @@ footnote 11); there is no field for them.
 - Figures and tables: `figure` or `table` with `\caption` and `\label`, below them the source line
   `\source{Eigene Darstellung}` or `\sourcecite[In Anlehnung an][S.~8]{key}`. Referred to in the
   text with `\ref`, never at the start of a section. With `guide=itm` the `\caption` of a figure
-  goes below it. Too wide for the page: `landscapefigure` or `landscapetable`, the same with a page
+  goes below it. A table over several pages is a `longtable`: last row `\\*`, then `\longtablesource{…}` instead
+  of the closing rule and `\source`. Too wide for the page: `landscapefigure` or `landscapetable`, the same with a page
   of its own in landscape; never `pdflscape`, `landscape` or a turned box around a float.
 - Formulas: the `formula` environment with a caption and a source line, also for a single
   equation (no bare `equation`, `align` or `\[`); symbols in `symbols.tex` with `\addsymbol`.

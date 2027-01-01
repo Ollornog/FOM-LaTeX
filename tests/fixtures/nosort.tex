@@ -1,0 +1,12 @@
+% Fixture: corporate authors with a leading "XX-" are sorted under the printed first letter
+% (B-2, tests/test_template.py). Expected order: Alpha, Bundesamt, EU-Kommission, IT-Planungsrat,
+% QX-Connect, Zeta.
+\documentclass{fom-latex}
+\addbibresource{nosort.bib}
+\begin{document}
+\mainmatter
+\chapter{Text}
+Text ohne Zitat.
+\nocite{itpr,eukom,bamt,zeta,kfm,alpha}
+\makebackmatter
+\end{document}
