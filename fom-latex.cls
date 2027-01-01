@@ -51,6 +51,8 @@
 %                                                        on a new page, or the
 %                                                        second and later ones
 %                                                        running on (ADR-16)
+%   appendixbreak = true | false (default)               every appendix part on a
+%                                                        new page (T-29)
 %   yearparens = true | false (default)                  chicago-short: "Vgl. Name
 %                                                        (2018), S. 39" (ITM 6.2.1)
 %   unofficial = true | false (default)                  "LaTeX-Vorlage inoffiziell"
@@ -76,7 +78,10 @@
 \newif\iffom@yearparens
 \newif\iffom@unofficial
 \newif\iffom@itm
+\newif\iffom@appendixbreak
 \DeclareKeys[fom]{
+  appendixbreak.if = fom@appendixbreak,
+  appendixbreak.usage = load,
   type.store = \fom@type,
   type.usage = load,
   citestyle.store = \fom@citestyle,
@@ -1192,10 +1197,11 @@
 % ------------------------------------------------------------ main matter --
 % Text from Arabic page 1 (LF 1.2 (10)); the word count runs from here.
 \providecommand\mainmatter{}
+\long\def\fom@skiptoback#1\makebackmatter{\makebackmatter}
 \renewcommand\mainmatter{%
   \clearpage
   \pagenumbering{arabic}%
-  \directlua{fom.counting = true}%
+  \iffom@appendixonly\expandafter\fom@skiptoback\else\directlua{fom.counting = true}\fi
 }
 
 % ------------------------------------------------------------ appendix --
@@ -1207,16 +1213,51 @@
 \newcommand*\fom@appendixlist{}
 \newcommand\addappendix[2]{%
   \g@addto@macro\fom@appendixlist{\fom@appendixpart{#1}{#2}}}
+% appendixbreak: every part after the first starts on a new page (the first
+% one does after the heading "Anhang"); the default runs the parts on.
+% Single part as a PDF of its own (T-29): \def\fomappendixonly{II} before the
+% class (latexmk -usepretex='\def\fomappendixonly{II}' thesis.tex) sets only
+% that part. The title page, the lists and the text are dropped (\mainmatter
+% skips everything up to \makebackmatter in the main file), the bibliography
+% and the other lists are not set. The pages count from 1 (Arabic): the PDF is
+% uploaded on its own, and the page of the whole paper would need the .aux of
+% a full run of the same paper. The part may be given as "II" or as 2.
+\newif\iffom@appendixonly
+\newif\iffom@appendixhit
+\@ifundefined{fomappendixonly}{}{\fom@appendixonlytrue}
 \newcommand\fom@appendixpart[2]{%
   \refstepcounter{fomappendix}%
-  \addsec{\fom@s{appendix} \thefomappendix: #1}%
-  \input{#2}\par}
+  \iffom@appendixonly
+    \Ifstr{\thefomappendix}{\fomappendixonly}{\global\fom@appendixhittrue}{%
+      \Ifstr{\number\value{fomappendix}}{\fomappendixonly}{\global\fom@appendixhittrue}{}}%
+    \iffom@appendixhit
+      \addsec{\fom@s{appendix} \thefomappendix: #1}%
+      \input{#2}\par
+      \global\fom@appendixhitfalse
+      \global\let\fom@appendixdone\@empty
+    \fi
+  \else
+    \iffom@appendixbreak\ifnum\value{fomappendix}>1 \clearpage\fi\fi
+    \addsec{\fom@s{appendix} \thefomappendix: #1}%
+    \input{#2}\par
+  \fi}
+\newcommand*\fom@appendixdone{\relax}
 \newcommand\fom@printappendix{%
   \ifx\fom@appendixlist\@empty\else
-    \clearpage
-    \fom@backchap{\fom@s{appendix}}%
+    \iffom@appendixonly\else
+      \clearpage
+      \fom@backchap{\fom@s{appendix}}%
+    \fi
     \fom@appendixlist
   \fi}
+\iffom@appendixonly
+  \AtBeginDocument{\renewcommand\maketitlepage{}\renewcommand\makefrontmatter{}}
+  \AtEndDocument{%
+    \ifx\fom@appendixdone\@empty\else
+      \ClassError{fom-latex}{No appendix part `\fomappendixonly' in this paper}{%
+        \string\fomappendixonly\space takes the numeral, II, or the number, 2.}%
+    \fi}
+\fi
 
 % ---------------------------------------------------- AI tools list --
 % KI-Hilfsmittelverzeichnis (LF 1.6, 2.9) or KI-Verzeichnis (ITM 6.2.4):
@@ -1253,6 +1294,12 @@
 \newcommand*\fom@textpages[1]{}
 \newcommand\makebackmatter{%
   \par
+  \iffom@appendixonly
+    \fom@printappendix
+  \else
+    \fom@makebackmatter
+  \fi}
+\newcommand\fom@makebackmatter{%
   \directlua{fom.counting = false}%
   \immediate\write\@auxout{\string\fom@textpages{\the\value{page}}}%
   \iffom@itm\else\fom@printappendix\fi

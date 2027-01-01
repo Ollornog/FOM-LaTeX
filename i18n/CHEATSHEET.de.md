@@ -267,7 +267,19 @@ In der Präambel (`thesis.tex`) für das KI-Hilfsmittelverzeichnis: `\aitool{Cha
 
 ## Anhang
 
-In der Präambel: `\addappendix{Fragebogen}{appendix/fragebogen}` ergibt „Anhang I: Fragebogen“.
+In der Präambel: `\addappendix{Fragebogen}{appendix/fragebogen}` ergibt „Anhang I: Fragebogen“. Die Teile laufen fortlaufend; `appendixbreak` in `\documentclass` lässt jeden Teil
+auf einer neuen Seite beginnen.
+
+Ein Teil als eigenes PDF (Fragebogen, Interviewtranskript zum getrennten Hochladen):
+
+```
+latexmk -jobname=anhang-II -usepretex='\def\fomappendixonly{II}' thesis.tex
+```
+
+Das PDF enthält nur diesen Teil („Anhang II: …“), ohne Titelblatt, Inhaltsverzeichnis, Text und Literaturverzeichnis;
+die Seiten zählen ab 1. `-jobname` lässt die Dateien der ganzen Arbeit unberührt. Der Teil wird mit Ziffer (`II`)
+oder Zahl (`2`) benannt; ein unbekannter Teil bricht mit einem Fehler ab. `\mainmatter` und `\makebackmatter` müssen
+in der Hauptdatei stehen, wie in `thesis.tex`.
 
 <br /><br />
 <p align="right"><img src="../docs/logo.png" alt="FOM-LaTeX" width="60" height="60"></p>

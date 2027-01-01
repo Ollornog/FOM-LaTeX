@@ -2,7 +2,7 @@
 type: Task
 title: 'Appendix: each part on a new page as an option, and a mode that sets one part as a PDF of its
   own'
-status: offen
+status: erledigt
 id: T-29
 milestone: M-4
 points: 3

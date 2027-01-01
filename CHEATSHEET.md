@@ -263,7 +263,19 @@ In the preamble (`thesis.tex`), for the list of AI tools: `\aitool{ChatGPT, Vers
 
 ## Appendix
 
-In the preamble: `\addappendix{Fragebogen}{appendix/fragebogen}` gives "Anhang I: Fragebogen".
+In the preamble: `\addappendix{Fragebogen}{appendix/fragebogen}` gives "Anhang I: Fragebogen". The parts run on; `appendixbreak` in `\documentclass` starts each part on a
+new page.
+
+One part as a PDF of its own (questionnaire, interview transcript to upload separately):
+
+```
+latexmk -jobname=anhang-II -usepretex='\def\fomappendixonly{II}' thesis.tex
+```
+
+The PDF holds only that part ("Anhang II: …"), without title page, contents, text and bibliography; the pages
+count from 1. `-jobname` keeps the whole paper's files untouched. The part is named by numeral (`II`) or number
+(`2`); an unknown part stops with an error. `\mainmatter` and `\makebackmatter` must stand in the main file, as in
+`thesis.tex`.
 
 <br /><br />
 <p align="right"><img src="docs/logo.png" alt="FOM-LaTeX" width="60" height="60"></p>

@@ -6,6 +6,17 @@ All notable changes are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Option `appendixbreak`: every appendix part (`\addappendix`) starts on a new page; the default is unchanged, the
+  parts run on (T-29). Both guides (LF 2.8, ITM 5.1) only ask that the parts are named separately, so the break stays
+  optional.
+- One appendix part as a PDF of its own: `latexmk -jobname=anhang-II -usepretex='\def\fomappendixonly{II}'
+  thesis.tex` (or the number, `{2}`). Title page, lists, text and bibliography are dropped, there is no second main
+  file (T-29). The pages count from 1, not as in the whole paper: the PDF is uploaded alone, and the page numbers of the
+  whole paper would need the `.aux` of a full run of the same paper (stale, or missing on a fresh clone), which is
+  more machinery than the separate file is worth. An unknown part is an error.
+
 ### Fixed
 
 - Bibliography: corporate authors that start with two letters and a hyphen (IT-Planungsrat, EU-Kommission,

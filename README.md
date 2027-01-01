@@ -88,6 +88,7 @@ AI tool (`\aitool`, LF 1.6, 2.9).
 | `legalsources` | `separate` (default), `bibliography` | court decisions and laws in their own lists (LF 2.7) or in the bibliography; with `guide=itm` one list unless `separate` is set (ITM 6.3) |
 | `backmatter` | `newpage` (default), `continuous` | the lists after the text each on a new page, or with `continuous` the court decisions, laws, other sources and the AI tools list running on below the list before; the first list after the text, the appendix and the declaration still start a new page ([ADR-16](backlog/ADR-16-lists-after-the-text-on-the-same-page.md)) |
 | `font` | `times` (default), `arial`, `calibri`, `sourcesans` | one font for the whole paper, the size adapted as the guides ask (LF 1.2 (2), ITM 5.2.2): Times New Roman 12 pt, footnotes 10 pt; Arial 11.5 pt (`guide=itm`: 11 pt), footnotes 9.5 pt; Calibri 12 pt, footnotes 10 pt; Source Sans 3 11.5 pt, footnotes 10 pt. Without the font installed its free twin of TeX Live (Tinos, Arimo, Carlito; Source Sans 3 is free itself); formulas in Fira Math with the sans-serif fonts ([ADR-17](backlog/ADR-17-font-presets.md)) |
+| `appendixbreak` | – | every appendix part starts on a new page (`\addappendix`); default: the parts run on |
 | `yearparens` | – | with `chicago-short`: "Vgl. Theisen (2021), S. 187." as in the example of ITM 6.2.1 |
 | `unofficial` | – | the mark "LaTeX-Vorlage inoffiziell" below the logo; for the template's own example PDFs, not for a paper (the release passes it with `latexmk -usepretex='\PassOptionsToClass{unofficial}{fom-latex}'`) |
 

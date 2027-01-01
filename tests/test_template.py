@@ -2205,6 +2205,52 @@ with tempfile.TemporaryDirectory() as tmp:
     #      from the class.
     font_checks(work, thesis)
 
+    # ---- Appendix (T-29): appendixbreak starts every part on a new page; \\fomappendixonly sets one part as a
+    #      PDF of its own (pages from 1, nothing of the rest of the paper); without both the paper is unchanged.
+    a_one = find_page(thesis, "Platzhaltertext für den ersten Anhang")
+    a_two = find_page(thesis, "Platzhaltertext für den zweiten Anhang")
+    r.check("appendix by default: the parts run on, 'Anhang II' on the page of 'Anhang I' (unchanged)",
+            a_one > 0 and a_one == a_two, f"{a_one} {a_two}")
+    ab = variant(work, "appendixbreak", **{"citestyle=chicago": "citestyle=chicago, appendixbreak"})
+    ab_res = build(ab, "thesis.tex")
+    ab_pdf = ab / "thesis.pdf"
+    ab_one = find_page(ab_pdf, "Platzhaltertext für den ersten Anhang") if ab_res.returncode == 0 else 0
+    ab_two = find_page(ab_pdf, "Platzhaltertext für den zweiten Anhang") if ab_res.returncode == 0 else 0
+    r.check("appendixbreak: 'Anhang II' starts on a later page than 'Anhang I' (T-29)",
+            ab_one > 0 and ab_two > ab_one, f"{ab_one} {ab_two} {ab_res.stdout[-300:]}")
+    r.check("appendixbreak: the heading of each part stays with its text",
+            ab_two > 0 and "Anhang II: Interviewleitfaden" in flat(page_text(ab_pdf, ab_two)))
+    ao = variant(work, "appendixonly")
+    ao_res = subprocess.run(["latexmk", "-jobname=only-two", "-usepretex=\\def\\fomappendixonly{II}", "thesis.tex"],
+                            cwd=ao, capture_output=True, text=True)
+    ao_pdf = ao / "only-two.pdf"
+    ao_text = pdf_flat(ao_pdf) if ao_res.returncode == 0 else ""
+    r.check("\\fomappendixonly{II}: a PDF of its own builds without warnings (T-29)",
+            ao_res.returncode == 0 and not warnings_of((ao / "only-two.log").read_text(encoding="utf-8", errors="replace")),
+            ao_res.stdout[-300:])
+    r.check("\\fomappendixonly{II}: only 'Anhang II' with its text, nothing of the other part, the text, "
+            "the lists or the bibliography",
+            "Anhang II: Interviewleitfaden" in ao_text and "Platzhaltertext für den zweiten Anhang" in ao_text
+            and not any(x in ao_text for x in ("Fragebogen", "Platzhaltertext: Die Einleitung", "Inhaltsverzeichnis",
+                                               "Literaturverzeichnis", "KI-Hilfsmittelverzeichnis", "Eigenständigkeit")),
+            ao_text[:300])
+    r.check("\\fomappendixonly{II}: pages count from 1 with Arabic numbers, one page for this part",
+            ao_res.returncode == 0 and page_count(ao_pdf) == 1 and "1" in page_text(ao_pdf, 1).split())
+    r.check("\\fomappendixonly: the whole paper is not overwritten (own jobname)",
+            not (ao / "thesis.pdf").exists() and not (ao / "thesis.aux").exists())
+    an = variant(work, "appendixnumber")
+    an_res = subprocess.run(["latexmk", "-jobname=only-one", "-usepretex=\\def\\fomappendixonly{1}", "thesis.tex"],
+                            cwd=an, capture_output=True, text=True)
+    an_text = pdf_flat(an / "only-one.pdf") if an_res.returncode == 0 else ""
+    r.check("\\fomappendixonly{1}: the part by its number, 'Anhang I: Fragebogen' alone",
+            "Anhang I: Fragebogen" in an_text and "Interviewleitfaden" not in an_text, an_res.stdout[-300:])
+    ax = variant(work, "appendixnone")
+    ax_res = subprocess.run(["latexmk", "-jobname=only-none", "-usepretex=\\def\\fomappendixonly{IX}", "thesis.tex"],
+                            cwd=ax, capture_output=True, text=True)
+    r.check("\\fomappendixonly{IX}: no such part is an error, not an empty PDF",
+            ax_res.returncode != 0 and "No appendix part" in (ax / "only-none.log").read_text(encoding="utf-8",
+                                                                                              errors="replace"))
+
     # ---- One title page (ADR-19, T-35): six authors in two columns, five, the fullest page, empty fields,
     #      a seventh author and the removed option and keys, signature lines, PDF metadata, the frame of
     #      \wordtarget in the build and in check-thesis.sh.
