@@ -149,6 +149,8 @@ FROM_PACKAGES = {
     "ref": "LaTeX", "vspace": "LaTeX (forbidden in AGENTS.md)",
     "newpage": "LaTeX (forbidden in AGENTS.md)", "enquote": "csquotes", "ac": "acro",
     "setmainfont": "fontspec (forbidden in AGENTS.md)",
+    "def": "TeX (only in the -usepretex call)",
+    "fomappendixonly": "set by the caller via -usepretex before the class loads; the class only reads it",
 }
 DEFINE = r"\\(?:NewDocumentCommand|newcommand\*?|renewcommand\*?|DeclareRobustCommand\*?|providecommand\*?)\s*\{?\\"
 commands = set(re.findall(r"\\([A-Za-z]+)", agents))
