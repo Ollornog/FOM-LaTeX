@@ -1,7 +1,7 @@
 ---
 type: Bug
 title: 'check-thesis.sh: citation page count ignores multi-source and other citation commands'
-status: offen
+status: erledigt
 id: B-5
 milestone: M-4
 created: '2026-12-09'

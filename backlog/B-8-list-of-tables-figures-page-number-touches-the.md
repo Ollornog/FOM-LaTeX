@@ -1,7 +1,7 @@
 ---
 type: Bug
 title: 'List of tables/figures: page number touches the entry text when the entry nearly fills the line'
-status: offen
+status: erledigt
 id: B-8
 milestone: M-4
 created: '2026-12-09'
